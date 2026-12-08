@@ -124,6 +124,21 @@ h1{font-size:clamp(28px,4vw,44px)}h2{font-size:clamp(22px,2.6vw,30px)}
 .cuh{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:6px 0;border-bottom:2px solid var(--gc);font-weight:800;color:color-mix(in srgb,var(--gc) 70%,var(--ink));font-size:14px}
 .crow{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--rule)}.crow .cq{font-weight:600;font-size:15px}.crow.dn .cq{color:var(--ok)}.crow .cq small{color:var(--mut);font-weight:400}
 .obtn.sm{min-height:32px;font-size:12px}
+.csec{border:1px solid color-mix(in srgb,var(--gc) 40%,transparent);border-left:6px solid var(--gc);border-radius:12px;padding:12px;margin-bottom:12px;display:grid;gap:8px;background:color-mix(in srgb,var(--gc) 6%,var(--bg))}
+.cst{font-weight:800;color:color-mix(in srgb,var(--gc) 65%,var(--ink))}.cd{font-size:13px;color:var(--mut)}
+.cli2{display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rule);padding:6px 0}.cli2 .cd{margin-left:auto}
+.cadd{display:flex;gap:8px}.cadd input{flex:1;min-height:44px;font:16px Inter,sans-serif;border:1px solid var(--rule);border-radius:8px;padding:0 10px;background:var(--bg);color:var(--ink)}.cadd button{min-height:44px;border-radius:8px;border:0;background:var(--ink);color:var(--bg);font-weight:700;padding:0 12px}
+.ctr{display:grid;gap:2px;border-bottom:1px solid var(--rule);padding:8px 0}.ctr b{color:var(--pa)}.ctr.in b{color:var(--ok)}.ctr .del,.ctr .pres{justify-self:start}
+.cp .inf{display:grid;gap:8px}.cp .inf label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}
+.cp .inf input,.cp .inf select{font:16px Inter,sans-serif;min-height:44px;border:1px solid var(--rule);border-radius:8px;padding:0 10px;background:var(--bg);color:var(--ink)}
+.cgo{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--gc) 14%,var(--bg));font-weight:700;font-size:14px;margin-bottom:6px}
+.cdd{display:block;font-size:12px;font-weight:400;color:var(--mut);margin-top:2px}
+.cmx{display:grid;gap:8px;padding:10px;background:color-mix(in srgb,var(--gc) 10%,var(--bg));border-left:5px solid var(--gc)}
+.ctcs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.ctcs span{font-size:12px;font-weight:700;color:var(--mut)}.ctcs .cseg button{font-size:11px;min-height:40px}
+.cmxs{width:100%;text-align:left;border:0;border-left:5px solid var(--gc);background:color-mix(in srgb,var(--gc) 8%,var(--bg));padding:8px 10px;font-size:13px;color:var(--mut);min-height:40px}.cmxs b{float:right}.cmxs.on{color:var(--ink);font-weight:700}
+.cmore{justify-self:start;border:0;background:none;color:var(--sl);font-size:12px;font-weight:700;min-height:30px;padding:0}
+.crx{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.cp .dts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cp .ctop{border-bottom:4px solid var(--ag)}
 .cp .crow{background:color-mix(in srgb,var(--gc) 9%,var(--bg));border-left:5px solid var(--gc);border-bottom:1px solid color-mix(in srgb,var(--gc) 30%,transparent);padding:10px 10px;margin:0}
 .cp .crow.dn{background:color-mix(in srgb,var(--gc) 18%,var(--bg))}.cp .crow.dn .cq{color:color-mix(in srgb,var(--gc) 60%,var(--ink))}.cp .crow.dn .cq::before{content:"✓ ";color:var(--ok)}
@@ -594,7 +609,7 @@ const cval=(l,it)=>{const i=it.key.lastIndexOf(".");return get(l,it.key.slice(0,
 const cdone=(l,it)=>{const i=it.key.lastIndexOf(".");return it.cli?cval(l,it)===2:val(l,it.b,it.key.slice(i+1),it.key.slice(0,i))>=1};
 const cpct=(l,g)=>g==="rec"?(()=>{const it=recOf(l);return it.length?it.filter(i=>recOk(l,i)).length/it.length*100:100})():blockPc(l,g==="ar"?arKey(l):g);
 const CORD=[["rec","Receb."],["lev","Levant."],["il","Ilum."],["ar","Ar"],["med","Medid."],["rs","RS485"],["net","Net"]];
-const CNM={geral:"Geral",rec:"Recebimento",lev:"Levantamento",il:"Iluminação",ar:"Ar-condicionado",med:"Medidores",rs:"Rede RS485",net:"Internet",obs:"Observação do dia"};
+const CNM={dados:"Dados da loja",geral:"Geral",rec:"Recebimento",lev:"Levantamento",il:"Iluminação",ar:"Ar-condicionado",med:"Medidores",rs:"Rede RS485",net:"Internet",obs:"Observação do dia"};
 function gItems(l,g){if(g==="geral")return CORD.flatMap(([x])=>gItems(l,x));
   if(g==="rec")return recOf(l).map(i=>({kind:"rec",g:"rec",key:i,unit:i.startsWith("QA")?"QAs":i.startsWith("ST-")?"Sensores":i.startsWith("TCs")?"TCs":"Medidores",q:i}));
   return citems(l,g).map(it=>Object.assign({kind:"act",g},it,{unit:it.unit}))}
@@ -614,31 +629,52 @@ function renderCampo(){const el=$("#vcampo");let h=`<div class="cp" style="--ag:
   const g=cm.g&&CNM[cm.g]?cm.g:"geral";cm.g=g;
   /* cabeçalho + abas */
   h+=`<div class="ctop"><div class="cph"><button type="button" class="bk" data-cv="home" aria-label="Voltar às lojas">‹</button><div class="t"><b>(${esc(l.cod)}) ${esc(l.nome)}</b><small>${fm(storePc(l))} concluído · ${esc(CID[l.cod]||"")}</small></div></div>
-  <div class="ctabs">${[["geral","Geral"],...CORD,["obs","Obs."]].map(([k,n])=>{const c=k==="obs"?((ST[l.cod]||{}).inst||[]).length:gItems(l,k).filter(x=>!iDone(l,x)).length;
-    return `<button type="button" class="ctab ${g===k?"on":""}" style="--gc:${CG[k]||"#121212"}" data-ctab="${k}">${n}${k==="obs"?(c?` <i>${c}</i>`:""):c?` <i>${c}</i>`:` <i class="ok">✓</i>`}</button>`}).join("")}</div>`;
-  if(g!=="obs")h+=`<div class="cmodes"><div class="cseg c2 mode"><button type="button" class="${cm.mode!=="passo"?"on b2":""}" data-cmode="grupo">☰ Grupo todo</button><button type="button" class="${cm.mode==="passo"?"on b2":""}" data-cmode="passo">▶ Passo a passo</button></div><label class="fl"><input type="checkbox" data-copt="falta" ${cm.falta?"checked":""}> Só o que falta</label></div>`;
+  <div class="ctabs">${[["dados","Dados da loja"],["geral","Geral"],...CORD,["obs","Obs."]].map(([k,n])=>{const c=k==="obs"?((ST[l.cod]||{}).inst||[]).length:k==="dados"?0:gItems(l,k).filter(x=>!iDone(l,x)).length;
+    return `<button type="button" class="ctab ${g===k?"on":""}" style="--gc:${CG[k]||"#121212"}" data-ctab="${k}">${n}${k==="obs"||k==="dados"?(c?` <i>${c}</i>`:""):c?` <i>${c}</i>`:` <i class="ok">✓</i>`}</button>`}).join("")}</div>`;
+  if(g!=="obs"&&g!=="dados")h+=`<div class="cmodes"><div class="cseg c2 mode"><button type="button" class="${cm.mode!=="passo"?"on b2":""}" data-cmode="grupo">☰ Grupo todo</button><button type="button" class="${cm.mode==="passo"?"on b2":""}" data-cmode="passo">▶ Passo a passo</button></div><label class="fl"><input type="checkbox" data-copt="falta" ${cm.falta?"checked":""}> Só o que falta</label></div>`;
   h+=`</div>`;
+  if(g==="dados"){const s=ST[l.cod]||{};
+    h+=`<div class="csec" style="--gc:#121212"><div class="cst">Datas</div><div class="dts"><label>Início<input type="date" data-dt="ini" value="${esc(s.ini||"")}"></label><label class="ent">Entrega da unidade<input type="date" data-dt="ent" value="${esc(s.ent||"")}"></label></div></div>`;
+    if(l.ar==="ch")h+=`<div class="csec" style="--gc:${CG.ar}"><div class="cst">Chiller</div><div class="cd">${isAuto(l)?"Automatizado: adequação do QD-CAG, chicote, ligação no QD-CAG e cabo de alimentação já existem — entra só a troca do QA e a validação.":"Sem automação anterior: exige adequação de comandos no QD-CAG."}</div><div class="cbtn"><button type="button" class="b2 ${isAuto(l)?"on":""}" data-auto="1">Automatizado</button><button type="button" class="b1 ${isAuto(l)?"":"on"}" data-auto="0">Sem automação</button></div></div>`;
+    h+=`<div class="csec" style="--gc:${CG.il}"><div class="cst">QAs de iluminação (${qasOf(l).length})</div>${qasOf(l).map(q=>`<div class="cli2"><b>QA-IL-${esc(q)}</b><button type="button" class="del" data-qdel="${esc(q)}" data-u="il">Remover</button></div>`).join("")}<div class="cadd"><input id="qnew_il" placeholder="Novo QA (ex.: SV3)"><button type="button" data-qadd="il">+ Adicionar</button></div></div>`;
+    h+=`<div class="csec" style="--gc:${CG.med}"><div class="cst">Medidores (${mmsOf(l).length})</div>${mmsOf(l).map(m=>`<div class="cli2"><b>MM-${esc(m)}</b><span class="cd">${reuse(l,m)?"pré-existente reutilizado":"novo"}</span><button type="button" class="del" data-qdel="${esc(m)}" data-u="med">Remover</button></div>`).join("")}<div class="cadd"><input id="qnew_med" placeholder="Novo medidor (ex.: QGBT2)"><button type="button" data-qadd="med">+ Adicionar</button></div><div class="cd">Novo/reutilizado e TCs de cada medidor: na aba Medid.</div></div>`;
+    const so=trOut(l.cod),si=trIn(l.cod);
+    h+=`<div class="csec" style="--gc:#d97706"><div class="cst">⇄ Transferências (${so.length} saída · ${si.length} entrada)</div>${so.map(t=>`<div class="ctr"><b>SAIU → ${esc(lnm(t.para))}</b><span>${esc(t.item)}${t.qtd>1?" × "+t.qtd:""} · ${esc(dmy(t.data))}</span><span class="cd">${t.ok?"✓ recebido no destino":"aguardando confirmação no destino"}</span><button type="button" class="del" data-trdel="${esc(t.id)}">Apagar</button></div>`).join("")}${si.map(t=>`<div class="ctr in"><b>← ENTROU de ${esc(lnm(t.de))}</b><span>${esc(t.item)}${t.qtd>1?" × "+t.qtd:""} · ${esc(dmy(t.data))}</span>${t.ok?`<span class="cd">✓ recebido</span>`:`<button type="button" class="pres" data-trok="${esc(t.id)}">✓ Confirmar recebimento</button>`}</div>`).join("")}
+    <div class="inf" style="border:0;padding:8px 0 0"><label>Item<select id="tItem">${recOf(l).map(i=>`<option>${esc(i)}</option>`).join("")}<option value="__outro">Outro material…</option></select></label><label>Para a unidade<select id="tPara">${LOJAS.filter(x=>x.cod!==l.cod).map(x=>`<option value="${esc(x.cod)}">(${esc(x.cod)}) ${esc(x.nome)}</option>`).join("")}</select></label><label>Data<input id="tData" type="date" value="${esc(hoje())}"></label><label>Outro material<input id="tOutro" placeholder="Ex.: 50 m de cabo PP"></label><label>Quantidade<input id="tQtd" type="number" min="1" value="1"></label><label>Observação<input id="tObs"></label><button type="button" class="add" data-tradd="1">⇄ Registrar transferência</button></div></div>`;
+    h+=`</div>`;el.innerHTML=h;cmSave();return}
   if(g==="obs"){const s=ST[l.cod]||{};
     h+=`<div class="ccard" style="--gc:${CG.obs}"><span class="u">OBSERVAÇÃO DO DIA</span><div class="cobs"><textarea id="cObsTxt" placeholder="O que foi feito hoje, o que travou, o que falta, material que precisa">${esc(iDraft[l.cod]||"")}</textarea></div>
     <div class="cbtn" style="grid-template-columns:1fr"><button type="button" class="on b2" data-cobs="1">Salvar observação</button></div></div>
     <div style="margin-top:14px;display:grid;gap:8px">${(s.inst||[]).slice().reverse().slice(0,15).map(x=>`<div class="ient" style="border:1px solid var(--rule);border-radius:10px"><div class="ih"><b>${esc(x.nome||"")}</b> · ${esc(dmy(x.data))}</div><div class="it">${esc(x.txt)}</div></div>`).join("")}</div>`;
     h+=`</div>`;el.innerHTML=h;cmSave();return}
   const all=gItems(l,g),list=cm.falta?all.filter(x=>!iDone(l,x)):all;
+  if(g!=="geral"){const gk=g==="rec"?"rec":g;const s=ST[l.cod]||{},gp=(s.gp||{})[gk],t=(s.gobs||{})[gk];h+=`<div class="cgo" style="--gc:${CG[g]}"><span>Observação geral — ${esc(CNM[g])}</span><button type="button" class="obtn sm" data-oopen="${gk}">${gp&&gp.on&&!gp.res?"⚑ pendência":t?"✎ obs.":"+ obs."}</button></div>${oOpen.has(gk)?obsBox(l,gk):""}`}
   if(!list.length){h+=`<div class="cdone"><b>✓ Nada faltando em ${CNM[g]}</b><span class="mut">Desmarque "Só o que falta" para revisar tudo.</span></div>`}
   else if(cm.mode==="passo"){if(cm.i>=list.length)cm.i=list.length-1;if(cm.i<0)cm.i=0;const it=list[cm.i];
     h+=`<div class="cdots">${list.map((x,ix)=>{const v=iVal(l,x);return `<i class="${iDone(l,x)?(v===3?"e":"f"):v===1?"p":""} ${ix===cm.i?"c":""}"></i>`}).join("")}</div>`;
     const ef=it.kind==="act"&&cdone(l,it),v=iVal(l,it);
     h+=`<div class="ccard" style="--gc:${CG[it.g]}"><span class="u">${g==="geral"?esc(CNM[it.g])+" · ":""}${esc(it.unit)} · ${cm.i+1} de ${list.length}</span><span class="q">${esc(it.q)}</span>${it.d?`<span class="d">${esc(it.d)}</span>`:""}${it.cli?`<span class="d"><b>Passo do cliente</b> — não entra no avanço</span>`:""}${it.kind==="act"&&!ef&&v>=2?`<span class="d" style="color:var(--pa)">Marcado, mas só conta com o QA instalado</span>`:it.kind==="act"&&ef&&v<2&&!it.cli?`<span class="d" style="color:var(--ok)">Conta como feito pela regra</span>`:""}
-    ${ctrl(l,it,true)}${obsLink(l,it)}</div>`;
+    ${ctrl(l,it,true)}${it.kind==="rec"?recExtra(l,it.key):""}${obsLink(l,it)}${it.g==="med"&&it.kk?mmExtra(l,it.kk.slice(4)):""}</div>`;
     h+=`<div class="cnav"><button type="button" data-cmv="-1" ${cm.i<=0?"disabled":""}>‹ Anterior</button><span>${cm.i+1} / ${list.length}</span><button type="button" class="nx" data-cmv="1" ${cm.i>=list.length-1?"disabled":""}>Próximo ›</button></div>`}
   else{let lastG="",lastU="";
     h+=`<div class="clist">`;list.forEach(it=>{if(g==="geral"&&it.g!==lastG){lastG=it.g;lastU="";h+=`<div class="cgh" style="--gc:${CG[it.g]}">${esc(CNM[it.g])}</div>`}
-      if(it.unit!==lastU){lastU=it.unit;h+=`<div class="cuh" style="--gc:${CG[it.g]}"><span>${esc(it.unit)}</span>${it.kk?obsLink(l,it,true):""}</div>${it.kk&&oOpen.has(it.kk)?obsBox(l,it.kk):""}`}
-      h+=`<div class="crow ${iDone(l,it)?"dn":""}" style="--gc:${CG[it.g]}"><div class="cq">${esc(it.q)}${it.cli?" <small>(passo do cliente)</small>":""}</div>${ctrl(l,it,false)}</div>`});
+      if(it.unit!==lastU){lastU=it.unit;h+=`<div class="cuh" style="--gc:${CG[it.g]}"><span>${esc(it.unit)}</span>${it.kk?obsLink(l,it,true):""}</div>${it.kk&&oOpen.has(it.kk)?obsBox(l,it.kk):""}${it.g==="med"&&it.kk?mmExtra(l,it.kk.slice(4)):""}`}
+      h+=`<div class="crow ${iDone(l,it)?"dn":""}" style="--gc:${CG[it.g]}"><div class="cq">${esc(it.q)}${it.cli?" <small>(passo do cliente — não entra no avanço)</small>":""}${it.d?`<small class="cdd">${esc(it.d)}</small>`:""}${it.kind==="act"&&!cdone(l,it)&&iVal(l,it)>=2?`<small class="cdd" style="color:var(--pa)">Marcado, mas só conta com o QA instalado</small>`:it.kind==="act"&&cdone(l,it)&&iVal(l,it)<2&&!it.cli?`<small class="cdd" style="color:var(--ok)">Conta como feito pela regra</small>`:""}</div>${ctrl(l,it,false)}${it.kind==="rec"?recExtra(l,it.key):""}</div>`});
     h+=`</div>`}
   const gi=[["geral"],...CORD].findIndex(x=>x[0]===g),nxt=[["geral"],...CORD,["obs"]][gi+1],prv=gi>0?[["geral"],...CORD][gi-1]:null;
   if(cm.mode!=="passo"||!list.length)h+=`<div class="cnav"><button type="button" data-ctab="${prv?prv[0]:""}" ${prv?"":"disabled"}>‹ ${prv?esc(CNM[prv[0]]):"Grupo"}</button><span></span><button type="button" class="nx" data-ctab="${nxt?nxt[0]:""}" ${nxt?"":"disabled"}>${nxt?esc(CNM[nxt[0]]):"Fim"} ›</button></div>`;
   h+=`</div>`;el.innerHTML=h;cmSave()}
+function mmExtra(l,m){const ru=reuse(l,m),tc=tcsOf(l,m),k="x.mm."+m,op=oOpen.has(k);
+  const sum=`${ru?"pré-existente":"novo"} · TCs ${tc.filter(x=>x==="N").length} novo(s), ${tc.filter(x=>x==="E").length} existente(s)${tc.includes("")?", "+tc.filter(x=>!x).length+" a informar":""}`;
+  if(!op)return `<button type="button" class="cmxs" data-oopen="${esc(k)}">⚙ Medidor ${esc(sum)} <b>▾</b></button>`;
+  return `<button type="button" class="cmxs on" data-oopen="${esc(k)}">⚙ Medidor ${esc(sum)} <b>▴</b></button><div class="cmx"><div class="cseg c2"><button type="button" class="b2 ${ru?"":"on"}" data-reu="${esc(m)}" data-v="0">Medidor novo</button><button type="button" class="b3 ${ru?"on":""}" data-reu="${esc(m)}" data-v="1">Pré-existente reutilizado</button></div>
+  <div class="ctcs">${["R","S","T"].map((f,ix)=>`<div><span>TC fase ${f}</span><div class="cseg c2"><button type="button" class="b3 ${tc[ix]==="E"?"on":""}" data-tc="${esc(m)}" data-ix="${ix}" data-v="E">Existente</button><button type="button" class="b2 ${tc[ix]==="N"?"on":""}" data-tc="${esc(m)}" data-ix="${ix}" data-v="N">Novo</button></div></div>`).join("")}</div></div>`}
+function recExtra(l,i){const to=trOutOf(l,i),ti=trIn(l.cod).find(t=>t.item===i),pre=isPre(l,i),k="x.rec."+i,gp=(((ST[l.cod]||{}).gp)||{})["rec."+i],ob=(((ST[l.cod]||{}).gobs)||{})["rec."+i];
+  const tag=(to?"⇄ ":"")+(gp&&gp.on&&!gp.res?"⚑ ":ob?"✎ ":"");
+  if(!oOpen.has(k)&&trPick!==i)return `${ti?`<span class="cdd">← veio de ${esc(lnm(ti.de))}${ti.ok?"":" (a confirmar)"}</span>`:""}<button type="button" class="cmore" data-oopen="${esc(k)}">${tag}mais ▾</button>`;
+  let x=`<div class="crx">${ti?`<span class="cd">← veio de ${esc(lnm(ti.de))}${ti.ok?"":" (a confirmar em Dados da loja)"}</span>`:""}${pre?"":`<button type="button" class="obtn sm" data-trpick="${esc(i)}">${to?"⇄ desfazer transferência":"⇄ Transferir para outra loja"}</button>`}<button type="button" class="obtn sm" data-oopen="rec.${esc(i)}">${(((ST[l.cod]||{}).gobs||{})["rec."+i])?"✎ obs.":"+ obs."}</button></div>`;
+  if(trPick===i)x+=`<div class="trp"><span>Para</span><select id="tpPara">${LOJAS.filter(y=>y.cod!==l.cod).map(y=>`<option value="${esc(y.cod)}">(${esc(y.cod)}) ${esc(y.nome)}</option>`).join("")}</select><input id="tpData" type="date" value="${esc(hoje())}"><button type="button" class="pres" data-trgo="${esc(i)}">Confirmar</button></div>`;
+  if(oOpen.has("rec."+i))x+=obsBox(l,"rec."+i);return x}
 function obsLink(l,it,small){if(!it.kk)return "";const s=ST[l.cod]||{},t=(s.gobs||{})[it.kk],gp=(s.gp||{})[it.kk],pd=gp&&gp.on&&!gp.res;
   return `<button type="button" class="obtn ${small?"sm":""}" data-oopen="${esc(it.kk)}">${pd?"⚑ pendência":t?"✎ obs.":"+ obs."}</button>`}
 function obsBox(l,k){const s=ST[l.cod]||{};return `<div class="rso"><textarea class="gobs" data-gk="${esc(k)}" placeholder="Observação">${esc((s.gobs||{})[k]||"")}</textarea>${pendCtl(l.cod,"g:"+k,(s.gp||{})[k])}</div>`}
@@ -831,6 +867,8 @@ document.addEventListener("click",e=>{
   const bl=e.target.closest("[data-blk]");if(bl){const s=touch(cur);B[bl.dataset.b][2].filter(t=>t[4]!=="cli"&&!(t[6]==="v"&&+bl.dataset.bv===3)).forEach(t=>s.e[bl.dataset.blk+"."+t[0]]=+bl.dataset.bv);renderStore();save(cur);return}
 });
 document.addEventListener("change",e=>{const dt=e.target.dataset&&e.target.dataset.dt;if(dt&&ready&&cur){const s=touch(cur);s[dt]=e.target.value||"";save(cur);renderStore()}});
+document.addEventListener("click",e=>{if(!CAMPO)return;const t=e.target.closest("button,input[type=checkbox],input[type=radio]");if(!t)return;if(t.dataset&&t.dataset.ok==="1")return;if(t.closest("[data-ck],[data-crk],[data-cl],[data-cv],[data-ctab],[data-cmode],[data-cmv],[data-copt],[data-oopen],[data-cobs]"))return;setTimeout(()=>renderCampo(),30)});
+document.addEventListener("change",e=>{if(CAMPO&&e.target.dataset&&e.target.dataset.dt)setTimeout(()=>renderCampo(),30)});
 document.addEventListener("input",e=>{if(e.target.id==="cObsTxt"&&cm.l)iDraft[cm.l]=e.target.value;if(e.target.id==="iTxt")iDraft[cur]=e.target.value;
   if(e.target.dataset.gk&&ready){const s=touch(cur);s.gobs=Object.assign({},s.gobs||{},{[e.target.dataset.gk]:e.target.value});save(cur)}if(e.target.id==="obs"&&ready){touch(cur).obs=e.target.value;save(cur)}});
 try{const hh=location.hash.slice(1);if(["gantt","pend","lista","painel"].includes(hh))mode=hh;const h=hh.slice(1);if(hh[0]==="l"&&LOJAS.find(l=>l.cod===h))cur=h}catch(_){}
