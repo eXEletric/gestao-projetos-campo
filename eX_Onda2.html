@@ -124,6 +124,15 @@ h1{font-size:clamp(28px,4vw,44px)}h2{font-size:clamp(22px,2.6vw,30px)}
 .cuh{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:6px 0;border-bottom:2px solid var(--gc);font-weight:800;color:color-mix(in srgb,var(--gc) 70%,var(--ink));font-size:14px}
 .crow{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--rule)}.crow .cq{font-weight:600;font-size:15px}.crow.dn .cq{color:var(--ok)}.crow .cq small{color:var(--mut);font-weight:400}
 .obtn.sm{min-height:32px;font-size:12px}
+.cp .ctop{border-bottom:4px solid var(--ag)}
+.cp .crow{background:color-mix(in srgb,var(--gc) 9%,var(--bg));border-left:5px solid var(--gc);border-bottom:1px solid color-mix(in srgb,var(--gc) 30%,transparent);padding:10px 10px;margin:0}
+.cp .crow.dn{background:color-mix(in srgb,var(--gc) 18%,var(--bg))}.cp .crow.dn .cq{color:color-mix(in srgb,var(--gc) 60%,var(--ink))}.cp .crow.dn .cq::before{content:"✓ ";color:var(--ok)}
+.cp .cuh{background:color-mix(in srgb,var(--gc) 28%,var(--bg));border:0;border-left:5px solid var(--gc);padding:8px 10px;margin-top:12px;border-radius:8px 8px 0 0;color:color-mix(in srgb,var(--gc) 55%,#000)}
+.cp .cseg{border-color:color-mix(in srgb,var(--gc) 45%,transparent)}.cp .cseg button{border-left-color:color-mix(in srgb,var(--gc) 30%,transparent)}
+.cp .ccard{background:color-mix(in srgb,var(--gc) 12%,var(--bg))}
+.cp .cnav{border-top:4px solid var(--ag)}.cp .cnav .nx{background:var(--ag);border-color:var(--ag);color:#fff}
+.cp .cdots i.c{outline-color:var(--ag)}
+
 </style>
 <section id="vcampo" hidden></section>
 <section class="band" id="vpainel" hidden style="padding-top:0;max-width:1340px"></section>
@@ -596,7 +605,7 @@ function ctrl(l,it,big){const v=iVal(l,it);
     return `<div class="${big?"cbtn":"cseg c4"}">${[["0","Aguardando",og==="cli"&&!ok],["2","Recebido",og==="cli"&&ok],["ex","Estoque eX",og==="ex"],["pre","Já existia",og==="pre"]].map(([k,x,on],ix)=>`<button type="button" class="${["b0","b2","b1","b3"][ix]} ${on&&!to?"on":""}" data-crk="${esc(it.key)}" data-crv="${k}">${x}</button>`).join("")}</div>${to?`<span class="d">⇄ transferido para ${esc(lnm(to.para))}</span>`:""}`}
   const opts=it.cli?[[0,"Pendente"],[2,"Confirmado"]]:it.bin?[[0,"Não"],[2,"Sim"]]:[[0,"Não"],[1,"Parcial"],[2,"Feito"],[3,"Existe"]];
   return `<div class="${big?"cbtn":"cseg c"+opts.length}">${opts.map(([n,x])=>`<button type="button" class="b${n} ${v===n?"on":""}" data-ck="${esc(it.key)}" data-cv2="${n}">${x}</button>`).join("")}</div>`}
-function renderCampo(){const el=$("#vcampo");let h=`<div class="cp">`;const l=LOJAS.find(x=>x.cod===cm.l);
+function renderCampo(){const el=$("#vcampo");let h=`<div class="cp" style="--ag:${CG[cm.g]||"#121212"}">`;const l=LOJAS.find(x=>x.cod===cm.l);
   if(cm.v==="home"||!l){cm.v="home";
     h+=`<div class="cph"><div class="t"><b>Operação diária · Onda 2</b><small>Olá${uname?", "+esc(uname):""} · ${esc(dmy(hoje()))} · toque na loja em que você está</small></div></div>`;
     const ls=LOJAS.slice().sort((a,b)=>{const ua=((ST[a.cod]||{}).upd||""),ub=((ST[b.cod]||{}).upd||"");return ub.localeCompare(ua)});
