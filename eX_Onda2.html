@@ -138,6 +138,7 @@ h1{font-size:clamp(28px,4vw,44px)}h2{font-size:clamp(22px,2.6vw,30px)}
 .cmxs{width:100%;text-align:left;border:0;border-left:5px solid var(--gc);background:color-mix(in srgb,var(--gc) 8%,var(--bg));padding:8px 10px;font-size:13px;color:var(--mut);min-height:40px}.cmxs b{float:right}.cmxs.on{color:var(--ink);font-weight:700}
 .cmore{justify-self:start;border:0;background:none;color:var(--sl);font-size:12px;font-weight:700;min-height:30px;padding:0}
 .crx{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.cseg.c3{grid-template-columns:repeat(3,1fr)}
 .cp .dts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cp .ctop{border-bottom:4px solid var(--ag)}
 .cp .crow{background:color-mix(in srgb,var(--gc) 9%,var(--bg));border-left:5px solid var(--gc);border-bottom:1px solid color-mix(in srgb,var(--gc) 30%,transparent);padding:10px 10px;margin:0}
@@ -380,6 +381,7 @@ const LOJAS=[
  ["900","13","Valparaíso","ch",false,"DF",2.6,31.4],["320","14","Recanto das Emas","mod",false,"DF",2.1,43],
  ["904","15","Itumbiara","ch",true,"GO",4.4,16.7],["295","16","Brasília SIA","spl",false,"DF",2.1,40.5]
 ].map(r=>({cod:r[0],n:r[1],nome:r[2],ar:r[3],auto:r[4],eq:r[5],prazo:r[6],ref:r[7]}));
+LOJAS.forEach(l=>{const base=l.ar;Object.defineProperty(l,"ar",{get(){const o=(typeof ST!=="undefined"&&ST[l.cod]||{}).artype;return o||base},enumerable:true,configurable:true})});
 // blocos: [chave, nome, peso, tarefas[chave, nome, peso, detalhe]]
 const B={
  lev:["Levantamento",10,[["geral","Levantamento geral",30,""],["det","Levantamento detalhado",70,"Circuitos, quadros e metragens"]]],
@@ -635,6 +637,13 @@ function renderCampo(){const el=$("#vcampo");let h=`<div class="cp" style="--ag:
   h+=`</div>`;
   if(g==="dados"){const s=ST[l.cod]||{};
     h+=`<div class="csec" style="--gc:#121212"><div class="cst">Datas</div><div class="dts"><label>Início<input type="date" data-dt="ini" value="${esc(s.ini||"")}"></label><label class="ent">Entrega da unidade<input type="date" data-dt="ent" value="${esc(s.ent||"")}"></label></div></div>`;
+    {const sk=senOf(arKey(l)).map(x=>x[0]),mm=mmsOf(l).filter(m=>["CH","FC"].includes(m)||m.startsWith("SPL")),s2=ST[l.cod]||{},gp=(s2.gp||{}).ar,ob=(s2.gobs||{}).ar;
+    h+=`<div class="csec" style="--gc:${CG.ar}"><div class="cst">Ar-condicionado</div><div class="cd">Tipo de ar da loja</div>
+    <div class="cseg c3"><button type="button" class="b2 ${l.ar==="ch"?"on":""}" data-artype="ch">Chiller</button><button type="button" class="b2 ${l.ar==="spl"?"on":""}" data-artype="spl">Splitão</button><button type="button" class="b2 ${l.ar==="mod"?"on":""}" data-artype="mod">Splitão Modbus</button></div>
+    <div class="cli2"><b>${esc(arItem(l))}</b><span class="cd">quadro do ar</span></div>
+    <div class="cli2"><b>Sensores (${sk.length})</b><span class="cd">${esc(sk.join(" · "))}</span></div>
+    <div class="cli2"><b>Medidores do ar</b><span class="cd">${mm.length?esc(mm.map(m=>"MM-"+m).join(" · ")):"—"}</span></div>
+    <div class="cgo" style="--gc:${CG.ar};margin:0"><span>Observação geral do ar</span><button type="button" class="obtn sm" data-oopen="ar">${gp&&gp.on&&!gp.res?"⚑ pendência":ob?"✎ obs.":"+ obs."}</button></div>${oOpen.has("ar")?obsBox(l,"ar"):""}</div>`}
     if(l.ar==="ch")h+=`<div class="csec" style="--gc:${CG.ar}"><div class="cst">Chiller</div><div class="cd">${isAuto(l)?"Automatizado: adequação do QD-CAG, chicote, ligação no QD-CAG e cabo de alimentação já existem — entra só a troca do QA e a validação.":"Sem automação anterior: exige adequação de comandos no QD-CAG."}</div><div class="cbtn"><button type="button" class="b2 ${isAuto(l)?"on":""}" data-auto="1">Automatizado</button><button type="button" class="b1 ${isAuto(l)?"":"on"}" data-auto="0">Sem automação</button></div></div>`;
     h+=`<div class="csec" style="--gc:${CG.il}"><div class="cst">QAs de iluminação (${qasOf(l).length})</div>${qasOf(l).map(q=>`<div class="cli2"><b>QA-IL-${esc(q)}</b><button type="button" class="del" data-qdel="${esc(q)}" data-u="il">Remover</button></div>`).join("")}<div class="cadd"><input id="qnew_il" placeholder="Novo QA (ex.: SV3)"><button type="button" data-qadd="il">+ Adicionar</button></div></div>`;
     h+=`<div class="csec" style="--gc:${CG.med}"><div class="cst">Medidores (${mmsOf(l).length})</div>${mmsOf(l).map(m=>`<div class="cli2"><b>MM-${esc(m)}</b><span class="cd">${reuse(l,m)?"pré-existente reutilizado":"novo"}</span><button type="button" class="del" data-qdel="${esc(m)}" data-u="med">Remover</button></div>`).join("")}<div class="cadd"><input id="qnew_med" placeholder="Novo medidor (ex.: QGBT2)"><button type="button" data-qadd="med">+ Adicionar</button></div><div class="cd">Novo/reutilizado e TCs de cada medidor: na aba Medid.</div></div>`;
@@ -786,7 +795,7 @@ function diffOf(l,s,o){o=o||{};const out=[];const e=s.e||{},oe=o.e||{};
   return out}
 function save(cod){if(!db){toast("Sem conexão: não salvou");return}
   clearTimeout(tm[cod]);tm[cod]=setTimeout(async()=>{const s=ST[cod];s.upd=nowLocal();s.por=uname||"";
-    const doc={e:s.e||{},auto:s.auto??null,obs:s.obs||"",inst:s.inst||[],gobs:s.gobs||{},gp:s.gp||{},op:s.op||{},qas:s.qas??null,mms:s.mms??null,rec:s.rec||{},reuse:s.reuse||{},tcs:s.tcs||{},orig:s.orig||{},ini:s.ini||"",ent:s.ent||"",upd:s.upd,por:s.por};
+    const doc={e:s.e||{},auto:s.auto??null,obs:s.obs||"",inst:s.inst||[],gobs:s.gobs||{},gp:s.gp||{},op:s.op||{},qas:s.qas??null,mms:s.mms??null,rec:s.rec||{},artype:s.artype||null,reuse:s.reuse||{},tcs:s.tcs||{},orig:s.orig||{},ini:s.ini||"",ent:s.ent||"",upd:s.upd,por:s.por};
     const l=LOJAS.find(x=>x.cod===cod);let df=[];try{df=diffOf(l,doc,BASE[cod])}catch(_){}
     try{await db.doc("lojas/"+cod).set(doc);BASE[cod]=JSON.parse(JSON.stringify(doc));toast("Salvo");
       if(df.length){try{await db.collection("hist").doc(s.upd.replace(/[^0-9]/g,"")+"_"+cod+"_"+Math.random().toString(36).slice(2,6)).set({ts:s.upd,cod,por:s.por,itens:df.slice(0,40),n:df.length,pct:Math.round(storePc(l)*10)/10})}catch(_){}}}catch(e){toast("Não salvou: "+(e&&e.message||"erro"))}},500)}
@@ -797,6 +806,7 @@ document.addEventListener("click",e=>{
     const cv=t.closest("[data-cv]");if(cv){cm.v=cv.dataset.cv;renderCampo();window.scrollTo(0,0);return}
     const tb=t.closest("[data-ctab]");if(tb){if(!tb.dataset.ctab)return;cm.g=tb.dataset.ctab;cm.i=0;cm.v="loja";renderCampo();window.scrollTo(0,0);return}
     const md=t.closest("[data-cmode]");if(md){cm.mode=md.dataset.cmode;cm.i=0;renderCampo();return}
+    const at=t.closest("[data-artype]");if(at){if(!ready)return;const s=touch(cm.l);cur=cm.l;s.artype=at.dataset.artype;save(cur);renderCampo();return}
     const mv=t.closest("[data-cmv]");if(mv){cm.i=Math.max(0,cm.i+(+mv.dataset.cmv));renderCampo();return}
     const co=t.closest("input[data-copt]");if(co){cm[co.dataset.copt]=co.checked;cm.i=0;renderCampo();return}
     const oo=t.closest("[data-oopen]");if(oo){const k=oo.dataset.oopen;oOpen.has(k)?oOpen.delete(k):oOpen.add(k);renderCampo();return}
