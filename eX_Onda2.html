@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eX · Onda 2 — Acompanhamento</title>
+<meta name="claude:search" content="Página de atualização das atividades concluídas em cada uma das 16 lojas Atacadão da Onda 2 Lote 1. Para cada loja, marca-se cada atividade como não feita, parcial ou feita, agrupada em levantamento, iluminação, ar-condicionado, medidores, rede RS485 e internet; o avanço ponderado e os dias restantes recalculam na hora. Funciona como um checklist de medição de obra com barras de progresso.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ferramenta de campo, direta, sem enfeite
+   IDEA: a ficha de medição da obra, uma loja por vez, marcada a caneta
+   PICTURE: a lista de lojas com barras; dentro da loja, os blocos com três botões grandes por atividade
+   COLOUR and TYPE: branco, tinta #121212, vermelho #e3120b, ardósia #2e6f8e; Source Serif 4 + Inter
+   LAYOUT: cabeçalho com avanço do lote, lista de lojas, ficha da loja */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eef1);--mut:light-dark(#5b6670,#9aa8b2);--red:#e3120b;--sl:light-dark(#2e6f8e,#6fb0cf);--pan:light-dark(#e3ecf0,#1a2830);--rule:light-dark(#d5dde2,#2a3a44);--ok:light-dark(#1f7a43,#6fd39a);--okb:light-dark(#d9f2e2,#173826);--pa:light-dark(#8a6a00,#f0cf6b);--pab:light-dark(#fbefc8,#3a3115)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,44px) max(5vw,14px);max-width:1100px;margin:0 auto}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,4vw,44px)}h2{font-size:clamp(22px,2.6vw,30px)}
+.mut{color:var(--mut)}button{font:inherit;color:inherit;cursor:pointer}
+.bar{height:10px;background:var(--pan);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--sl);transition:width .3s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head><body>
+
+<style>
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:13px;padding:4px 10px;margin-bottom:12px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
+.big{font-family:"Source Serif 4",serif;font-size:clamp(34px,5vw,52px);line-height:1;text-align:right}
+.big small{display:block;font:600 13px Inter,sans-serif;color:var(--mut);margin-top:4px}
+.how{background:var(--pan);border-radius:10px;padding:12px 14px;margin-top:16px;font-size:15px}
+.how b{white-space:nowrap}
+.sync{font-size:13px;margin-top:8px}
+</style>
+<header class="band">
+  <span class="tab">Copeland · Onda 2 Lote 1 · Atacadão</span>
+  <div class="top">
+    <div><h1>Atividades concluídas por loja</h1><p class="mut" style="margin:8px 0 0">Mesma estrutura e pesos da medição: Levantamento 10 · Iluminação 20 · Ar 25 · Medidores 20 · RS485 20 · Internet 5.</p></div>
+    <div class="big" id="lote">—<small>avanço do lote</small></div>
+  </div>
+  <div class="how"><b>Como usar:</b> 1) toque na loja · 2) em cada atividade toque em <b>Não</b>, <b>Parcial</b> ou <b>Feito</b> · 3) salva sozinho. Parcial vale metade. <b>Já existe</b> = pré-existente na loja: conta como executado e fica marcado em azul. Em qualquer observação, toque em <b>⚑ Marcar como pendência</b> para ela aparecer no <b>Gantt geral</b>.</div>
+  <div class="sync mut" id="sync">Conectando…</div>
+</header>
+
+<style>
+.list{display:grid;gap:10px}
+.st{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:6px 14px;align-items:center;text-align:left;background:var(--bg);border:1px solid var(--rule);border-left:5px solid var(--rule);border-radius:10px;padding:12px 14px;width:100%}
+.st:hover{border-color:var(--sl)}.st.done{border-left-color:var(--ok)}.st.go{border-left-color:var(--sl)}.st.df{border-left-color:#b35a12}
+.st .nm{font-weight:700}.st .nm small{font-weight:400;color:var(--mut)}
+.st .pc{font-family:"Source Serif 4",serif;font-size:26px;text-align:right;line-height:1}
+.st .meta{grid-column:1/-1;font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 14px}
+.st .bar{grid-column:1/-1}
+.flag{color:var(--red);font-weight:600}
+.st .nm{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.st .nmt{font-weight:700}.st .nmb{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.flg{display:inline-block;background:var(--red);color:#fff;border-radius:6px;padding:1px 8px;font:700 13px/1.5 Inter,sans-serif;white-space:nowrap}
+.st.hp{border-left-color:var(--red)!important}
+.teamh{font-weight:700;font-size:14px;margin:18px 0 2px;padding-bottom:4px;border-bottom:2px solid var(--ink)}
+</style>
+<style>
+.tabs{display:flex;flex-wrap:wrap;gap:8px;max-width:1100px;margin:0 auto;padding:0 max(5vw,14px) 14px}
+.tabs button{min-height:44px;padding:0 16px;border:1px solid var(--rule);background:var(--bg);border-radius:8px;font-weight:700}
+.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs .cnt{display:inline-block;min-width:22px;padding:0 6px;margin-left:6px;border-radius:99px;background:var(--red);color:#fff;font-size:12px;line-height:20px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;margin-bottom:10px}
+.legend i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px;border-radius:3px;font-style:normal}
+.legend i.lp{width:auto;padding:0 5px;background:var(--red);color:#fff;font-size:11px;line-height:14px;font-weight:700;border-radius:99px}
+.gantt{display:grid;font-size:13px}
+.gh{padding:6px 2px;text-align:center;border-bottom:2px solid var(--ink);line-height:1.2}.gh small{display:block;color:var(--mut);font-size:11px}
+.gh.sat,.cell.sat{background:var(--pan)}.gh.late,.cell.late{background:color-mix(in srgb,var(--red) 14%,transparent)}
+.team{grid-column:1/-1;font-weight:700;padding:14px 0 6px;border-bottom:1px solid var(--rule);font-size:14px}
+.lab{text-align:left;background:none;border:0;border-bottom:1px solid var(--rule);padding:7px 8px 7px 0;line-height:1.25}.lab small{color:var(--mut)}
+.cell{border-bottom:1px solid var(--rule);border-left:1px solid var(--rule)}
+.gbar{position:relative;width:calc(100% - 4px);margin:6px 2px;min-height:28px;border:0;border-radius:4px;color:#fff;font-weight:700;font-size:12px;white-space:nowrap}
+.gbar.go{background:var(--sl)}.gbar.df{background:#b35a12}.gbar.sel{outline:3px solid var(--ink);outline-offset:1px}
+.pb{position:absolute;top:-8px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--red);color:#fff;font-size:12px;line-height:20px;border:2px solid var(--bg)}
+.gpanel{border:2px solid var(--ink);border-radius:12px;padding:14px;margin-top:14px;display:grid;gap:10px}
+.ph{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.pcard{border:1px solid var(--rule);border-left:5px solid var(--red);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.pcard.done{border-left-color:var(--ok);opacity:.8}
+.pctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.pmark{min-height:36px;padding:0 12px;border:1px dashed var(--red);color:var(--red);background:none;border-radius:8px;font-size:13px;font-weight:600}
+.pres{min-height:40px;padding:0 14px;border:0;background:var(--ok);color:#fff;border-radius:8px;font-weight:700}
+.plink{border:0;background:none;color:var(--sl);text-decoration:underline;min-height:36px;font-size:13px}
+.ptag{background:var(--red);color:#fff;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700}.ptag.ok{background:var(--ok)}
+.pf{display:flex;gap:8px;margin-bottom:12px}.pf button{min-height:40px;padding:0 14px;border:1px solid var(--rule);background:var(--bg);border-radius:8px;font-weight:600}.pf button.on{background:var(--pan);border-color:var(--ink)}
+</style>
+<nav class="tabs" id="tabs"><button type="button" data-mode="painel">Painel geral</button><button type="button" data-mode="lista">Lojas</button><button type="button" data-mode="gantt">Gantt geral</button><button type="button" data-mode="pend">Pendências<span class="cnt" id="npend">0</span></button></nav>
+<main class="band" id="vlist" style="padding-top:0"></main>
+<section class="band" id="vgantt" hidden style="padding-top:0;max-width:1340px"></section>
+<section class="band" id="vpend" hidden style="padding-top:0"></section>
+<section class="band" id="vpainel" hidden style="padding-top:0;max-width:1340px"></section>
+
+<style>
+.back{border:1px solid var(--rule);background:var(--bg);border-radius:8px;min-height:44px;padding:0 14px;font-weight:600}
+.shead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:end;margin:14px 0 6px}
+.kp{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--mut);margin-bottom:12px}.kp b{color:var(--ink)}
+.opt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--pab);color:var(--pa);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px;font-weight:600}
+.opt button{border:1px solid currentColor;background:transparent;border-radius:8px;min-height:40px;padding:0 12px}
+.opt button.on{background:var(--pa);color:var(--bg)}
+.blk{border:1px solid var(--rule);border-radius:12px;margin-top:14px;overflow:hidden}
+.blk h3{margin:0;display:grid;grid-template-columns:minmax(0,1fr) 70px 64px;gap:10px;align-items:center;padding:12px 14px;background:var(--pan);font-size:16px}
+.blk h3 span:last-child{text-align:right;font-family:"Source Serif 4",serif;font-size:20px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;padding:10px 14px;border-top:1px solid var(--rule)}
+.row .tn{font-weight:600}.row .tn small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.row.s2{background:color-mix(in srgb,var(--okb) 45%,transparent)}.row.s1{background:color-mix(in srgb,var(--pab) 45%,transparent)}
+.tri{display:grid;grid-template-columns:repeat(4,74px);gap:6px}
+.tri button{min-height:44px;border:1px solid var(--rule);background:var(--bg);border-radius:8px;font-size:14px;font-weight:600;color:var(--mut)}
+.tri button.on.b0{background:var(--pan);color:var(--ink);border-color:var(--mut)}
+.tri button.on.b1{background:var(--pab);color:var(--pa);border-color:var(--pa)}
+.tri button.on.b2{background:var(--okb);color:var(--ok);border-color:var(--ok)}
+.tri button.b3{font-size:13px}.tri button.on.b3{background:var(--sl);color:#fff;border-color:var(--sl)}
+.row.s3{background:color-mix(in srgb,var(--sl) 12%,transparent)}
+.ex3{display:inline-block;background:var(--sl);color:#fff;border-radius:99px;padding:0 8px;font-size:12px;font-weight:700}
+.qah{display:grid;grid-template-columns:minmax(0,1fr) 90px 50px;gap:10px;align-items:center;padding:10px 14px;background:var(--ink);color:var(--bg);font-weight:700}.qah span:last-child{text-align:right}.qah .bar{background:color-mix(in srgb,var(--bg) 25%,transparent)}
+.rsr{padding:12px 14px;border-top:1px solid var(--rule);display:grid;gap:10px}
+.rsn{display:grid;grid-template-columns:minmax(0,1fr) 110px 44px;gap:10px;align-items:center}.rsn .bar{height:8px}.rsn span:last-child{text-align:right;font-weight:700}
+.rsg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 14px}
+.rsc{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.seg button{min-height:40px;border:0;border-left:1px solid var(--rule);background:var(--bg);font-size:13px;font-weight:600;color:var(--mut);padding:0 2px}
+.seg button:first-child{border-left:0}
+.seg.seg2{grid-template-columns:repeat(2,1fr)}
+.seg button.on.b0{background:var(--pan);color:var(--ink)}.seg button.on.b1{background:var(--pab);color:var(--pa)}.seg button.on.b2{background:var(--okb);color:var(--ok)}.seg button.on.b3{background:var(--sl);color:#fff}
+.rso textarea{min-height:44px}.rso .pctl{margin-top:4px}
+.obtn{justify-self:start;border:0;background:none;color:var(--sl);font-size:13px;font-weight:600;min-height:32px;padding:0;text-decoration:underline}
+.hbar{margin:4px 0 10px}.hbtn{min-height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--bg);border-radius:8px;font-weight:700}.hbtn.on{background:var(--ink);color:var(--bg)}
+.hlist{border:1px solid var(--rule);border-radius:12px;overflow:hidden;margin-bottom:14px}
+.hrow{display:grid;gap:4px;width:100%;text-align:left;background:var(--bg);border:0;border-top:1px solid var(--rule);padding:10px 14px}.hrow:first-child{border-top:0}.hrow:hover{background:var(--pan)}
+.hh{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.hh .mut{font-size:13px}
+.hi{display:grid;gap:2px;font-size:13px}
+.rtab{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
+.rtab th{font-size:11px;font-weight:700;color:var(--mut);text-align:center;padding:6px 4px;line-height:1.15;border-bottom:1px solid var(--rule)}.rtab th.rit{text-align:left}
+.rtab th.grpO{border-bottom:2px solid var(--ink);color:var(--ink)}.rtab th.grpS{border-bottom:2px solid var(--ink);color:var(--ink);border-left:2px solid var(--rule)}
+.rtab td.sit{border-left:2px solid var(--rule);padding-left:10px;min-width:280px}.rtab td.sit .seg button{min-height:36px}
+.rtab td{border-bottom:1px solid var(--rule);padding:6px 4px;vertical-align:middle}.rtab td.rit{padding-left:14px;min-width:150px}.rtab td.rit small{display:block;font-size:11px;margin-top:2px}
+.rtab td.cc{text-align:center;width:66px}.rtab td.cc input{width:20px;height:20px;cursor:pointer;accent-color:var(--ink)}.rtab td.cc input:disabled{cursor:default;opacity:.35}
+.rtab td.c-cli.on{background:var(--okb)}.rtab td.c-ex.on{background:var(--pab)}.rtab td.c-pre.on{background:color-mix(in srgb,var(--sl) 25%,transparent)}
+.rtab td.cc.on.s2{background:var(--okb)}.rtab td.cc.on.tr{background:var(--pab)}
+.rtab tr.rg td{background:var(--ink);color:var(--bg);font-weight:700;font-size:13px;padding:6px 14px}
+.rtab tr.rr.ok td.rit b{color:var(--ok)}.rtab tr.rr:hover td{background-color:color-mix(in srgb,var(--pan) 60%,transparent)}
+.ob{min-width:34px;padding:0 6px;height:34px;white-space:nowrap;font-size:12px;border-radius:6px;border:1px dashed var(--rule);background:var(--bg);color:var(--mut);font-weight:700}.ob.has{border-style:solid;border-color:var(--sl);background:color-mix(in srgb,var(--sl) 14%,var(--bg));color:var(--sl)}.ob.pd{background:var(--red);color:#fff;border-color:var(--red)}
+.rcr{display:grid;grid-template-columns:minmax(120px,1fr) minmax(200px,260px) auto;gap:8px 14px;align-items:center;padding:8px 14px;border-top:1px solid var(--rule)}.rcr.s2{background:color-mix(in srgb,var(--okb) 45%,transparent)}.rcr .rso{grid-column:1/-1}
+@media(max-width:600px){.rcr{grid-template-columns:1fr 1fr}.rcr .obtn{grid-column:1/-1}}
+.blk.rec{border-color:var(--ink)}
+.dts{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:0 0 12px}.dts label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}
+.dts input{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;min-height:44px}
+.dts .ent input{border:2px solid var(--ink);font-weight:700}.dts .ent{color:var(--ink)}
+.gbar.atr{outline:3px solid var(--red);outline-offset:-3px}.ent-m{display:block;text-align:center;color:var(--red);font-weight:700;line-height:40px}
+.tcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 14px;padding:10px 14px;border-top:1px solid var(--rule)}.tct{grid-column:1/-1;font-weight:700;font-size:14px}
+.reu{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,280px);gap:8px 14px;align-items:center;padding:10px 14px;border-top:2px solid var(--ink);font-size:14px}.reu.on{background:color-mix(in srgb,var(--sl) 12%,transparent)}.reu small{grid-column:1/-1;color:var(--mut)}
+@media(max-width:600px){.reu{grid-template-columns:1fr}}
+.recau{font-size:13px;font-weight:700;color:var(--ok)}
+.pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-top:2px solid var(--ink)}
+.pk div{padding:12px 12px 8px 0;border-right:1px solid var(--rule)}.pk div:last-child{border-right:0}
+.pk b{display:block;font-family:"Source Serif 4",serif;font-size:30px;line-height:1.05}.pk span{font-size:13px;color:var(--mut)}
+.pk .al b{color:var(--red)}.pk .wa b{color:var(--pa)}
+.pt{min-width:900px;font-size:14px}.pt th{white-space:nowrap}.pt tbody tr{cursor:pointer}.pt tbody tr:hover{background:var(--pan)}.pt tr.hp td:first-child{box-shadow:inset 4px 0 0 var(--red)}
+.pt td{padding:8px 8px 8px 6px;white-space:nowrap}.pt td.red{color:var(--red);font-weight:700}
+.pt td.pc{min-width:74px}.mb{display:block;height:6px;border-radius:3px;background:var(--pan);overflow:hidden;margin-bottom:3px}.mb i{display:block;height:100%}
+.pt td.pc span:last-child{font-size:12px;color:var(--mut)}.pt td.tot{min-width:90px}
+.pg2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px 32px;margin-bottom:14px}.sub{font-weight:700;font-size:14px;margin-bottom:6px}
+.hb{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(60px,1fr) 32px;gap:10px;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid var(--rule);padding:7px 0;text-align:left;font-size:14px}
+.hb:hover{background:var(--pan)}.hb span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hbb{height:10px;background:var(--pan);border-radius:5px;overflow:hidden}.hbb i{display:block;height:100%;background:var(--red)}.hb b{text-align:right}
+.pfl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px;font-weight:700}.chipx{border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:99px;min-height:34px;padding:0 12px;font-size:13px}
+.pwrap{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:start}.age{margin-top:12px;text-align:center;font-weight:700;font-size:13px;border-radius:6px;padding:4px 0;background:var(--pan)}.age.o3{background:var(--pab);color:var(--pa)}.age.o7{background:var(--red);color:#fff}
+.fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.dd{position:relative}
+.ddb{display:grid;grid-template-columns:auto auto 14px;gap:6px;align-items:center;min-height:40px;padding:0 10px;border:1px solid var(--rule);background:var(--bg);border-radius:6px;font-size:13px}
+.ddb .ddl{color:var(--mut);font-weight:600}.ddb .ddv{font-weight:700;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ddb .ddc{color:var(--mut)}
+.ddb.on{border-color:var(--sl);background:color-mix(in srgb,var(--sl) 10%,var(--bg))}.ddb.on .ddv{color:var(--sl)}.dd.open .ddb{border-color:var(--ink)}
+.ddp{position:absolute;z-index:20;top:calc(100% + 4px);left:0;min-width:240px;max-height:340px;overflow:auto;background:var(--bg);border:1px solid var(--ink);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px 0}
+.ddi{display:flex;gap:8px;align-items:center;padding:7px 12px;font-size:14px;cursor:pointer;white-space:nowrap}.ddi:hover{background:var(--pan)}.ddi input{width:18px;height:18px;accent-color:var(--sl)}
+.ddi.all{border-bottom:1px solid var(--rule)}.ddf{display:flex;justify-content:flex-end;padding:6px 10px 2px;border-top:1px solid var(--rule)}.ddok{min-height:34px;padding:0 16px;border:0;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:700}
+.fres{margin-left:auto;font-size:13px;color:var(--mut)}.fres b{color:var(--ink);font-size:16px}
+@media(max-width:600px){.fres{margin-left:0;width:100%}.ddp{min-width:220px}}
+.leg2{font-size:13px;color:var(--mut);margin-top:14px}.leg2 .fq{margin-left:6px}
+.fc2{white-space:normal!important;min-width:280px}
+.fq{display:inline-block;margin:2px 4px 2px 0;padding:1px 7px;border-radius:4px;font-size:12px;font-weight:700;line-height:1.6;white-space:nowrap}
+.fq.z{color:var(--red);border:1px solid color-mix(in srgb,var(--red) 55%,transparent)}
+.fq.m{color:var(--pa);background:var(--pab)}.fq i{font-style:normal;font-weight:600;opacity:.85}
+.fq.ok{color:var(--ok);background:var(--okb)}
+.trb{border-color:var(--sl)}
+.blk[class*=" g-"]{--gc:#888;border-color:color-mix(in srgb,var(--gc) 45%,transparent);border-left:6px solid var(--gc);background:color-mix(in srgb,var(--gc) 5%,var(--bg))}
+.blk[class*=" g-"]>h3{background:color-mix(in srgb,var(--gc) 20%,var(--bg));color:color-mix(in srgb,var(--gc) 55%,var(--ink))}
+.blk[class*=" g-"] .qah,.blk[class*=" g-"] .rtab tr.rg td{background:color-mix(in srgb,var(--gc) 13%,var(--bg));color:color-mix(in srgb,var(--gc) 60%,var(--ink));border-top:1px solid color-mix(in srgb,var(--gc) 35%,transparent)}
+.blk[class*=" g-"] .qah .bar{background:color-mix(in srgb,var(--gc) 18%,var(--bg))}.blk[class*=" g-"] .bar i,.blk[class*=" g-"] .mb i{background:var(--gc)!important}
+.blk[class*=" g-"] .row,.blk[class*=" g-"] .rsr,.blk[class*=" g-"] .note,.blk[class*=" g-"] .gob,.blk[class*=" g-"] .rtab td{border-color:color-mix(in srgb,var(--gc) 22%,transparent)}
+.blk[class*=" g-"] .note[style]{background:color-mix(in srgb,var(--gc) 10%,var(--bg))!important;color:var(--ink)!important}
+.blk[class*=" g-"] .uob{background:color-mix(in srgb,var(--gc) 8%,var(--bg))}
+.g-rec{--gc:#64748b}.g-tr{--gc:#d97706}.g-lev{--gc:#78716c}.g-il{--gc:#ca8a04}.g-ar{--gc:#0891b2}.g-med{--gc:#7c3aed}.g-rs{--gc:#16a34a}.g-net{--gc:#db2777}.g-inst{--gc:#2563eb}.g-obs{--gc:#475569}
+.aut{display:inline-block;font-size:11px;font-weight:800;padding:2px 7px;border-radius:4px;white-space:nowrap;margin-right:4px;letter-spacing:.02em}
+.aut.a1{background:#0f5132;color:#d1f7e0}.aut.a0{background:#fff;color:#b45309;border:1.5px solid #b45309}
+.optc{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,300px);gap:10px 16px;align-items:center;border-radius:10px;padding:12px 14px;margin:10px 0}
+.optc.a1{background:#0f5132;color:#fff}.optc.a0{background:#fff7ed;color:#7c2d12;border:2px solid #b45309}
+.optc b{display:block;font-size:16px}.optc small{display:block;font-size:13px;opacity:.9;margin-top:2px}.optc .seg{background:#fff}.optc .seg button{color:#333}
+@media(max-width:600px){.optc{grid-template-columns:1fr}}
+.sbar{position:sticky;top:0;z-index:15;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--bg);border-bottom:2px solid var(--ink);padding:10px 0;margin:0 0 4px}
+.sbn{display:grid;line-height:1.2}.sbn b{font-family:"Source Serif 4",serif;font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sbn small{color:var(--mut);font-size:13px}
+.sbt{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.sbp{font-family:"Source Serif 4",serif;font-size:24px;font-weight:600;min-width:70px;text-align:right}
+@media(max-width:600px){.sbar{grid-template-columns:auto minmax(0,1fr)}.sbt{grid-column:1/-1;justify-content:flex-start}.sbn b{font-size:17px}}
+.cop{display:inline-block;background:#3b1d5e;color:#ffd54a;font-size:11px;font-weight:800;letter-spacing:.02em;padding:2px 7px;border-radius:4px;white-space:nowrap;margin-right:4px}.cop.sm{padding:0 6px}
+.copb{display:grid;gap:4px;background:#3b1d5e;color:#fff;border-radius:10px;padding:12px 14px;margin:12px 0}.copb b{color:#ffd54a}.copb small{opacity:.85;font-size:12px}
+.copt{color:#6b2fa8!important;font-weight:800}
+.pk .cp b{color:#6b2fa8}
+.rctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.rctl .seg{flex:1;min-width:240px}
+.pck{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:700;padding:0 10px;min-height:40px;border:1px solid var(--rule);border-radius:8px;cursor:pointer;white-space:nowrap}
+.pck input{width:20px;height:20px;accent-color:var(--sl)}.pck.on{background:var(--sl);color:#fff;border-color:var(--sl)}.pck.onN{background:var(--okb);color:var(--ok);border-color:var(--ok)}
+.npx{display:grid;gap:4px;min-width:210px}.npx .pck{min-height:36px;align-items:center}.npx .pck span{display:grid;line-height:1.15}.npx .pck small{font-weight:500;font-size:11px;opacity:.8}
+.pck.o-cli.on{background:var(--okb);color:var(--ok);border-color:var(--ok)}.pck.o-ex.on{background:var(--pab);color:var(--pa);border-color:var(--pa)}.pck.o-pre.on{background:var(--sl);color:#fff;border-color:var(--sl)}
+.seg.dis{opacity:.35;pointer-events:none}
+.seg.seg3{grid-template-columns:1fr 1fr 1.2fr}.seg .bt{min-height:40px;border:0;border-left:1px solid var(--rule);background:var(--bg);font-size:13px;font-weight:600;color:var(--mut)}.seg .bt.on{background:var(--pa);color:#fff}
+.rcr{grid-template-columns:minmax(120px,1fr) minmax(300px,560px) auto!important}
+.trp{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--pab);border-radius:8px;padding:8px 10px;font-size:14px}
+.trp select,.trp input{font:15px Inter,sans-serif;min-height:40px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 8px}
+.trr{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 14px;border-top:1px solid var(--rule)}
+.trd{font-size:12px;font-weight:800;padding:3px 6px;border-radius:4px;text-align:center}.trr.out .trd{background:var(--pab);color:var(--pa)}.trr.in .trd{background:var(--okb);color:var(--ok)}
+.tra{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}
+@media(max-width:600px){.trr{grid-template-columns:1fr}.tra{justify-content:flex-start}}
+.trt{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:4px;margin-right:6px}.trt.out{background:var(--pab);color:var(--pa)}.trt.in{background:var(--okb);color:var(--ok)}
+.tri2{display:inline-block;font-size:12px;font-weight:700;padding:1px 6px;border-radius:4px;margin-right:4px}.tri2.out{background:var(--pab);color:var(--pa)}.tri2.in{background:var(--okb);color:var(--ok)}
+.row.cli{border-top:1px dashed var(--mut)}
+.tcli{display:inline-block;background:var(--ink);color:var(--bg);border-radius:99px;padding:0 8px;font-weight:700;font-size:12px}
+.tri.tri2{grid-template-columns:repeat(2,111px)}
+@media(max-width:600px){.tri.tri2{grid-template-columns:repeat(2,1fr)}}
+.auto{font-size:12px;color:var(--ok);font-weight:600}
+.note{font-size:13px;color:var(--mut);padding:8px 14px;border-top:1px dashed var(--rule)}
+textarea{width:100%;min-height:80px;font:16px/1.4 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:10px}
+.all{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.all button{border:1px solid var(--rule);background:var(--bg);border-radius:8px;min-height:40px;padding:0 12px;font-size:14px}
+@media(max-width:600px){.row{grid-template-columns:1fr}.tri{grid-template-columns:repeat(4,1fr)}.shead{grid-template-columns:1fr}}
+.gob{padding:10px 14px;border-top:1px solid var(--rule);display:grid;gap:4px}
+.uob{background:var(--pan);border-top:0}
+.gob label{font-size:13px;font-weight:600;color:var(--mut)}.gob textarea{min-height:60px}
+.inf{padding:12px 14px;display:grid;gap:10px;border-bottom:1px solid var(--rule)}
+.inf label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}
+.inf input,.inf select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+.g3{display:grid;grid-template-columns:2fr 1fr 1.3fr;gap:10px}
+@media(max-width:600px){.g3{grid-template-columns:1fr}}
+.add{justify-self:start;min-height:44px;padding:0 16px;border-radius:8px;border:0;background:var(--sl);color:#fff;font-weight:700}
+.ient{padding:10px 14px;border-top:1px solid var(--rule)}
+.ih{font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.ih b{color:var(--ink)}
+.tagb{background:var(--pan);border-radius:99px;padding:1px 8px;font-weight:600}
+.del{margin-left:auto;border:0;background:none;color:var(--mut);font-size:12px;text-decoration:underline;min-height:32px}
+.it{white-space:pre-wrap;margin-top:4px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;z-index:9}
+</style>
+<section class="band" id="vloja" hidden style="padding-top:0"></section>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* eX Controller — camada de dados: Supabase (função onda2-campo) com link por chave, sem login */
+(function(){
+const API="https://djguxdgaobtminatxkdr.supabase.co/functions/v1/onda2-campo";
+const ANON="sb_publishable_ERMLJI78W6ps_5Ppi9V0hg_OCAZwoIf";
+const K=new URLSearchParams(location.search).get("k")||"";
+let C={lojas:{},transf:[],hist:[]},L={lojas:[],transf:[],hist:[]},lastLocal=0,ok=false,err="";
+const snap=(arr)=>({docs:arr.map(([id,o])=>({id,data:()=>o})),metadata:{fromCache:false}});
+function emit(){L.lojas.forEach(f=>f(snap(Object.entries(C.lojas))));L.transf.forEach(f=>f(snap(C.transf.map(t=>[t.id,(({id,...r})=>r)(t)]))));L.hist.forEach(f=>f(snap(C.hist.map((h,i)=>[String(i),h]))))}
+async function call(method,body){const r=await fetch(API+(method==="GET"?"?k="+encodeURIComponent(K):""),{method,headers:{"Content-Type":"application/json","apikey":ANON,"Authorization":"Bearer "+ANON},body:method==="GET"?undefined:JSON.stringify(Object.assign({k:K,autor:NAME()},body))});
+  const j=await r.json().catch(()=>({error:"resposta inválida"}));if(!r.ok)throw new Error(j.error||("erro "+r.status));return j}
+async function pull(force){if(!force&&(Date.now()-lastLocal<4000))return;const a=document.activeElement;if(!force&&a&&a.matches&&a.matches("input,textarea,select"))return;
+  try{const j=await call("GET");C.lojas={};(j.lojas||[]).forEach(l=>C.lojas[l.cod]=l.dados||{});C.transf=j.transf||[];C.hist=j.hist||[];ok=true;emit()}
+  catch(e){err=String(e.message||e);const s=document.getElementById("sync");if(s)s.textContent=err.includes("invalido")?"Link inválido ou desligado — peça um novo link ao André.":"Sem conexão com o sistema — tentando de novo…"}}
+const NAME=()=>{try{return localStorage.getItem("onda2_nome")||""}catch(_){return ""}};
+function askName(){return new Promise(res=>{if(NAME())return res(NAME());const d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px";
+  d.innerHTML='<form style="background:#fff;color:#121212;border-radius:12px;padding:20px;max-width:360px;width:100%;display:grid;gap:12px;font:16px Inter,sans-serif"><b style="font-size:20px">eX · Onda 2 — Acompanhamento</b><label style="display:grid;gap:6px">Seu nome (fica registrado em cada alteração)<input name="n" required style="font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border:1px solid #bbb;border-radius:8px"></label><button style="min-height:48px;border:0;border-radius:8px;background:#121212;color:#fff;font-weight:700;font-size:16px">Entrar</button></form>';
+  document.body.appendChild(d);d.querySelector("input").focus();d.querySelector("form").onsubmit=e=>{e.preventDefault();const n=d.querySelector("input").value.trim();if(!n)return;try{localStorage.setItem("onda2_nome",n)}catch(_){}d.remove();res(n)}})}
+function docRef(path){const [col,id]=path.split("/");return{
+  set:async(o)=>{lastLocal=Date.now();if(col==="lojas"){C.lojas[id]=JSON.parse(JSON.stringify(o));await call("POST",{action:"loja",cod:id,dados:o})}
+    else if(col==="transf"){C.transf=C.transf.filter(t=>t.id!==id).concat([Object.assign({id},o)]);emit();await call("POST",{action:"transf_set",id,dados:o})}
+    else if(col==="hist"){await call("POST",{action:"hist",id,dados:o});C.hist=[o].concat(C.hist).slice(0,40)}
+    lastLocal=Date.now()},
+  delete:async()=>{lastLocal=Date.now();if(col==="transf"){C.transf=C.transf.filter(t=>t.id!==id);emit();await call("POST",{action:"transf_del",id})}}}}
+function colRef(name){const o={onSnapshot:(cb,eb)=>{(L[name]||(L[name]=[])).push(cb);if(ok)emit();return()=>{}},orderBy:()=>o,limit:()=>o,doc:(id)=>docRef(name+"/"+id)};return o}
+const DB={collection:colRef,doc:docRef};
+const USER={id:async()=>"campo:"+NAME(),me:async()=>({name:await askName()}),profiles:async()=>({}),can:async()=>true};
+window.claude={use:async(n)=>{if(n==="db"){if(!K){const s=document.getElementById("sync");if(s)s.textContent="Link sem chave — peça o link ao André.";return null}await askName();pull(true);setInterval(()=>pull(false),15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull(true)});return DB}if(n==="user")return USER;return null}};
+})();
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fm=v=>(Math.round(v*10)/10).toFixed(1).replace(".",",")+"%";
+const TXT=["Não","Parcial","Feito","Já existe"];
+// cod, nº, nome, ar (spl|ch|ex), chiller com automação, equipe, prazo estimado (dias), avanço boletim 18/11
+const LOJAS=[
+ ["903","01","Anápolis","ch",false,"GO",4.8,81.5],["817","02","Goiânia Av. Independência","spl",false,"GO",3.1,10],
+ ["930","03","Goiânia Av. Perimetral","spl",false,"GO",2.1,71.5],["936","04","Goiânia Romeiros","ch",true,"GO",3.2,85.6],
+ ["929","05","Goiânia Goiás Norte","ch",true,"GO",5.3,80.6],["61","06","Brasília Asa Norte","ch",false,"DF",4.6,34.2],
+ ["931","07","Aparecida BR-153","spl",false,"GO",2.4,100],["935","08","Aparecida Vera Cruz","ch",false,"GO",2.5,70.3],
+ ["922","09","Rio Verde","ch",false,"GO",5.0,10],["297","10","Gama","ch",true,"DF",2.5,31.4],
+ ["343","11","Taguatinga Pistão Sul","spl",false,"DF",2.3,40.5],["14","12","Taguatinga Via Estádio","ch",false,"DF",3.2,35.7],
+ ["900","13","Valparaíso","ch",false,"DF",2.6,31.4],["320","14","Recanto das Emas","mod",false,"DF",2.1,43],
+ ["904","15","Itumbiara","ch",true,"GO",4.4,16.7],["295","16","Brasília SIA","spl",false,"DF",2.1,40.5]
+].map(r=>({cod:r[0],n:r[1],nome:r[2],ar:r[3],auto:r[4],eq:r[5],prazo:r[6],ref:r[7]}));
+// blocos: [chave, nome, peso, tarefas[chave, nome, peso, detalhe]]
+const B={
+ lev:["Levantamento",10,[["geral","Levantamento geral",30,""],["det","Levantamento detalhado",70,"Circuitos, quadros e metragens"]]],
+ il:["Iluminação",20,[["adeq","Adequação de comandos no QDL",30,"Chave seletora pré-montada + tagueamento"],["chic","Chicote QDL ↔ QA",25,"Confeccionado e lançado"],["lqdl","Ligação do chicote lado QDL",20,""],["cabo","Cabo de alimentação do QA lançado",10,""],["alig","Alimentação ligada no QA",2,"Só conta com o QA instalado"],["mec","Instalação mecânica do QA",2,""],["lqa","Ligação do chicote lado QA",1,"Só conta com o QA instalado"],["val","Comissionamento e validação",10,""]]],
+ spl:["Ar-condicionado — splitão convencional",25,[["adeq","Adequação de comandos no QFAC",24,""],["chic","Chicote QA → caixa dos termostatos",16,""],["lqf","Ligação lado QFAC",12,""],["lter","Ligação lado termostatos",8,"Corte de alimentação + ventilador, compressor 1 e 2"],["cabo","Cabo de alimentação do QA lançado",8,""],["alig","Alimentação ligada no QA",4,"Só conta com o QA instalado"],["mec","Instalação mecânica do QA",8,""],["scab","Cabos dos sensores de salão lançados",14,"3 cápsulas no salão + 1 externo · PP 2x0,75"],["slig","Sensores de salão instalados e ligados",6,""]]],
+ mod:["Ar-condicionado — splitão Modbus",25,[["mec","Instalação mecânica do QA-SPL-MOD",10,""],["cabo","Cabo de alimentação do QA lançado",10,""],["alig","Alimentação ligada no QA",5,"Chicote de alimentação do QA · só conta com o QA instalado"],["r485","Cabo RS485 QA/X-WEB → termostatos lançado",25,"Passa por todos os termostatos"],["lter","Ligação da RS485 em cada termostato",15,""],["ender","Endereçamento e configuração dos termostatos",10,""],["scab","Cabos dos sensores de salão lançados",10,"3 cápsulas no salão + 1 externo · PP 2x0,75"],["slig","Sensores de salão instalados e ligados",5,""],["val","Teste de comunicação e validação de cada splitão",10,""]]],
+
+ chA:["Ar-condicionado — chiller com automação",25,[["chic","Chicote QA-CH ↔ QD-CAG",13.5,""],["lcag","Ligação do chicote lado QD-CAG",13.5,"Feita = ligação dos equipamentos também conta"],["cabo","Cabo de alimentação do QA lançado",4.5,""],["alig","Alimentação ligada no QA",2.25,"Só conta com o QA instalado"],["lqa","Ligação do chicote lado QA",6.75,"Só conta com o QA instalado"],["mec","Instalação mecânica do QA",4.5,""],["equi","Ligação dos equipamentos no QD-CAG",35,"BAG, BAC, torre, fancoils, chiller"],["scab","Cabos dos sensores lançados",14,"Salão e chiller"],["slig","Sensores ligados",6,""]]],
+ chS:["Ar-condicionado — chiller sem automação",25,[["adeqc","Adequação do QD-CAG",13.5,"Seletoras e blocos NA"],["chic","Chicote QA-CH ↔ QD-CAG",11.25,""],["lcag","Ligação do chicote lado QD-CAG",9,"Feita = ligação dos equipamentos também conta"],["cabo","Cabo de alimentação do QA lançado",3.15,""],["alig","Alimentação ligada no QA",1.35,"Só conta com o QA instalado"],["lqa","Ligação do chicote lado QA",4.5,"Só conta com o QA instalado"],["mec","Instalação mecânica do QA",2.25,""],["equi","Ligação dos equipamentos no QD-CAG",35,"BAG, BAC, torre, fancoils, chiller"],["scab","Cabos dos sensores lançados",14,"Salão e chiller"],["slig","Sensores ligados",6,""]]],
+ ex:["Ar-condicionado — automação existente",25,[["exist","Automação de ar existente (conta como executada)",100,"eX só liga a comunicação, na RS485"]]],
+ med:["Medidores de energia",20,[["ctc","Chicote de TC",18,""],["ctp","Chicote de TP",13.5,""],["mtc","Instalação mecânica dos TCs",18,""],["lq","Ligação lado quadro",18,""],["mmm","Instalação mecânica do medidor",9,""],["amm","Alimentação do medidor",4.5,""],["lmm","Ligação lado medidor",9,""],["val","Validação do medidor",10,"Leitura de tensão, corrente e sentido dos TCs + comunicação na RS485"]]],
+ rs:["Rede RS485",20,[["cabo","Cabo RS485 lançado até o dispositivo",72,""],["lig","Ligado",18,"Só a ligação física do cabo no dispositivo"],["val","Validação",10,"Endereçamento, comunicação e leitura conferidas no supervisório"]]],
+ net:["Internet (cabo UTP)",5,[["cabo","Cabo UTP lançado",70,"Peso provisório"],["sw","Ligado na porta do switch da loja",30,"Inclui cobrar a liberação da porta"],["redeloc","Comunicação na rede local da loja",0,"Confirmar com o cliente","cli"]]]
+};
+const SEN_CAP=[["ST-FRE","Salão — frente","Cápsula"],["ST-MEI","Salão — meio","Cápsula"],["ST-FUN","Salão — fundo","Cápsula"],["ST-EXT","Externo","Cápsula"]];
+const SEN_VAR=[["ST-EAG","Entrada de água gelada","Varão (fosso)"],["ST-SAG","Saída de água gelada","Varão (fosso)"],["ST-EAC","Entrada de água condensada","Varão (fosso)"],["ST-FC","Último fancoil","Varão (fosso)"]];
+const SPART=[["c","Cabo lançado",.7],["l","Instalado e ligado",.2],["v","Validação",.1]];
+const senOf=b=>b==="chA"||b==="chS"?SEN_CAP.concat(SEN_VAR):SEN_CAP;
+["chA","chS"].forEach(b=>{B[b][2].forEach(t=>t[2]=Math.round(t[2]*0.9*1000)/1000);B[b][2].push(["val","Validação do novo sistema (chiller em automático)",10,"Comandos, status e falhas conferidos no supervisório"])});
+["spl","mod","chA","chS"].forEach(b=>{const ts=B[b][2];const W=ts.filter(t=>t[0]==="scab"||t[0]==="slig").reduce((a,t)=>a+t[2],0);
+  B[b][2]=ts.filter(t=>t[0]!=="scab"&&t[0]!=="slig");const ss=senOf(b);
+  ss.forEach(s=>SPART.forEach(([pk,pn,f])=>B[b][2].push(["sen_"+s[0]+"_"+pk,s[0]+" · "+pn,W/ss.length*f,s[1],"sen",s,pk])))});
+const arKey=l=>l.ar==="spl"?"spl":l.ar==="mod"?"mod":l.ar==="ex"?"ex":(isAuto(l)?"chA":"chS");
+const blocks=l=>["lev","il",arKey(l),"med","rs","net"];
+let ST={},db=null,user=null,uid="",uname="",cur="",ready=false;
+const preSen=(l,b,t)=>b==="ar"&&l.ar==="ch"&&isAuto(l)&&(/^sen_ST-(?!EXT_)[A-Z]+_c$/.test(t)||["chic","lcag","cabo","equi"].includes(t));
+const get=(l,b,t)=>{const e=((ST[l.cod]||{}).e||{});let v=e[b+"."+t];if(v==null&&b.includes("."))v=e[b.split(".")[0]+"."+t];if(v==null&&preSen(l,b,t))return 3;if(v==null&&preOrig(l,b,t))return 3;return v||0};
+const arItem=l=>(l.ar==="ch"?"QA-CH":l.ar==="mod"?"QA-SPL-MOD":"QA-SPL")+" + X-WEB";
+function preOrig(l,b,t){const og=((ST[l.cod]||{}).orig)||{},s=ST[l.cod]||{};
+  if(b.startsWith("med.")){const m=b.slice(4);if(t!=="val"&&(og["MM-"+m]==="pre"||((s.reuse||{})[m])))return true;if(t==="mtc"&&(og["TCs de MM-"+m]==="pre"||(((s.tcs||{})[m]||[]).length===3&&s.tcs[m].every(x=>x==="E"))))return true;return false}
+  if(b.startsWith("il.")&&t==="mec")return og["QA-IL-"+b.slice(3)]==="pre";
+  if(b==="ar"){if(t==="mec")return og[arItem(l)]==="pre";const m=/^sen_(ST-[A-Z]+)_(c|l)$/.exec(t);if(m)return og[m[1]]==="pre"}
+  return false}
+const QDEF={"903":["SV1","SV2","Docas","Estacionamento"],"817":["SV1","SV2"],"930":["SV1","Docas"],"936":["SV1","SV2","Docas"],"929":["SV1","SV2","Docas","Depósito"],"61":["SV1","SV2","Docas"],"931":["SV1","SV2","D&D"],"935":["SV1","Docas"],"922":["SV1","SV2","D&D"],"297":["SV1","Docas"],"343":["SV1","Docas"],"14":["SV1","Docas","Estacionamento"],"900":["SV1","SV2+Docas"],"320":["SV1","Docas"],"904":["SV1","SV2","Docas"],"295":["SV1","SV2"]};
+const qasOf=l=>{const s=ST[l.cod];return (s&&Array.isArray(s.qas))?s.qas:(QDEF[l.cod]||["SV1"])};
+const mmsOf=l=>{const s=ST[l.cod];if(s&&Array.isArray(s.mms))return s.mms;const a=["QGBT"];if(["817","295"].includes(l.cod))a.push("QGBT2");
+  qasOf(l).forEach(q=>a.push(q));if(l.ar==="ch")a.push("CH","FC");else a.push("SPL");return a};
+const rsOf=l=>[...qasOf(l).map(q=>"QA-IL-"+q),(l.ar==="ch"?"QA-CH":l.ar==="mod"?"QA-SPL-MOD":"QA-SPL")+" (X-WEB)",...mmsOf(l).map(m=>"MM-"+m)];
+const UN={rs:{of:rsOf,pre:"RS485 · ",key:null,nm:"dispositivo"},il:{of:qasOf,pre:"QA-IL-",key:"qas",nm:"QA",ex:"SV3, Depósito"},med:{of:mmsOf,pre:"MM-",key:"mms",nm:"medidor",ex:"QGBT2, SV3"}};
+const isAuto=l=>(ST[l.cod]&&typeof ST[l.cod].auto==="boolean")?ST[l.cod].auto:l.auto;
+const reuse=(l,m)=>!!(((ST[l.cod]||{}).reuse||{})[m]);
+const tcsOf=(l,m)=>{const a=(((ST[l.cod]||{}).tcs||{})[m])||["","",""];return reuse(l,m)?a.map(x=>x||"E"):a};
+const tcAllE=(l,m)=>tcsOf(l,m).every(x=>x==="E");
+function val(l,b,t,kk){
+  if(b==="med"&&kk&&t!=="val"&&reuse(l,kk.slice(4)))return 1;
+  if(b==="med"&&kk&&t==="mtc"&&tcAllE(l,kk.slice(4)))return 1;
+  const k=kk||((b.startsWith("ch")||b==="spl"||b==="mod")?"ar":b);const g=get(l,k,t);const v=g>=2?1:g/2;
+  if((t==="alig"||t==="lqa")&&get(l,k,"mec")<2)return 0;
+  if(t==="equi"&&get(l,k,"lcag")>=2)return 1;
+  return v;
+}
+function uPc(l,b,q){let s=0,p=0;B[b][2].forEach(t=>{p+=t[2];s+=t[2]*val(l,b,t[0],b+"."+q)});return p?s/p*100:0}
+function blockPc(l,b){if(UN[b]){const qs=UN[b].of(l);return qs.length?qs.reduce((a,q)=>a+uPc(l,b,q),0)/qs.length:0}
+  const ts=B[b][2];let s=0,p=0;ts.forEach(t=>{p+=t[2];s+=t[2]*val(l,b,t[0])});return p?s/p*100:0}
+function storePc(l){let s=0;blocks(l).forEach(b=>s+=B[b][1]*blockPc(l,b)/100);return s}
+const resta=l=>{const p=storePc(l);return p>=99.95?0:Math.ceil(l.prazo*(1-p/100)*10)/10};
+function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,1600)}
+function renderList(){
+  const avg=LOJAS.reduce((a,l)=>a+storePc(l),0)/LOJAS.length;$("#lote").innerHTML=fm(avg)+"<small>avanço do lote (média das 16)</small>";
+  let h=filterBar()+`<div class="hbar"><button type="button" class="hbtn ${showH?"on":""}" data-hist="1">${showH?"✓ Ordenado pela última modificação — voltar para equipes":"Ordenar pela última modificação"}</button></div>`;
+  const ut=l=>((ST[l.cod]||{}).upd)||"";
+  (showH?[["*","Todas as lojas — modificada mais recentemente primeiro"]]:[["GO","Equipe GO"],["DF","Equipe DF"]]).forEach(([e0,t])=>{
+    const ls=(e0==="*"?LOJAS.slice().sort((a,b)=>ut(b).localeCompare(ut(a))):LOJAS.filter(l=>l.eq===e0)).filter(passF);if(!ls.length)return;const dias=ls.reduce((a,l)=>a+Math.ceil(resta(l)),0);
+    h+=`<div class="teamh">${t}${e0==='*'?'':` · ${dias} dias de equipe restantes`}</div><div class="list">`;
+    ls.forEach(l=>{const e=l.eq;const p=storePc(l),s=ST[l.cod];const conf=!s||!s.upd;
+      h+=`<button type="button" class="st ${p>=99.95?"done":e.toLowerCase()}${abertas(l).length?" hp":""}" data-l="${esc(l.cod)}"><span class="nm"><span class="nmt">${esc(l.n)} · (${esc(l.cod)}) ${esc(l.nome)} <small>· ${l.ar==="spl"?"Splitão":l.ar==="mod"?"Splitão Modbus":l.ar==="ex"?"Splitão Modbus existente":"Chiller"}</small></span><span class="nmb">${abertas(l).length?`<span class="flg" title="Pendências abertas">⚑ ${abertas(l).length}</span>`:""}${fBadge(l)}${autoBadge(l)}</span></span><span class="pc">${fm(p)}</span><span class="bar"><i style="width:${p}%"></i></span><span class="meta"><span>Boletim 18/11: ${fm(l.ref)}</span><span>Restam ~${resta(l).toFixed(1).replace(".",",")} d</span>${(()=>{const o=trOut(l.cod).length,i2=trIn(l.cod).length;return o||i2?`<span><b>⇄</b> ${o?o+" saída"+(o>1?"s":""):""}${o&&i2?" · ":""}${i2?i2+" entrada"+(i2>1?"s":""):""}</span>`:""})()}${s&&s.ent?`<span style="${s.ent<hoje()&&p<99.95?"color:var(--red);font-weight:700":""}">Entrega ${esc(dmy(s.ent).slice(0,5))}</span>`:""}${(()=>{const it=recOf(l),rc=(s&&s.rec)||{};const n=it.filter(i=>recOk(l,i)).length;return `<span>Recebido ${n}/${it.length}</span>`})()}${s&&s.inst&&s.inst.length?`<span><b>${s.inst.length}</b> obs. do instalador</span>`:""}${conf?'<span class="flag">A conferir</span>':`<span>Modificada ${esc((s.upd||"").slice(8,10)+"/"+(s.upd||"").slice(5,7)+" "+(s.upd||"").slice(11,16))}${s.por?" por "+esc(s.por):""}</span>`}</span></button>`});
+    h+="</div>"});
+  $("#vlist").innerHTML=h;
+}
+function renderStore(){
+  const l=LOJAS.find(x=>x.cod===cur);if(!l)return;const p=storePc(l),s=ST[l.cod]||{};
+  let h=`<div class="sbar"><button type="button" class="back" data-back="1">← Voltar</button><div class="sbn"><b>${esc(l.n)} · (${esc(l.cod)}) ${esc(l.nome)}</b><small>${esc(CID[l.cod]||"")} · Equipe ${l.eq}${s.ent?` · entrega ${esc(dmy(s.ent).slice(0,5))}`:""}</small></div><div class="sbt">${autoBadge(l)}${fBadge(l)}${abertas(l).length?`<span class="flg">⚑ ${abertas(l).length}</span>`:""}<span class="sbp">${fm(p)}</span></div></div>
+  <button type="button" class="back" data-back="1" hidden>← Todas as lojas</button>
+  <div class="shead"><h2>${esc(l.n)} · (${esc(l.cod)}) ${esc(l.nome)}${abertas(l).length?` <span class="flg" style="font-size:16px;vertical-align:middle">⚑ ${abertas(l).length} pendência${abertas(l).length>1?"s":""}</span>`:""}</h2><div class="big" style="font-size:40px">${fm(p)}<small>avanço da loja</small></div></div>
+  <div class="bar"><i style="width:${p}%"></i></div>
+  ${(()=>{const c=fCount(l);return c.n?`<div class="copb"><b>▲ Falta material — responsabilidade do cliente contratante (Copeland)</b><span>${c.qa?`${c.qa} QA${c.qa>1?"s":""}`:""}${c.qa&&c.d?" e ":""}${c.d?`${c.d} dispositivo(s)`:""} sem chegar à loja${s.ent&&s.ent<hoje()?" — <b>entrega já vencida</b>":""}. Isso compromete a entrega.</span><small>${c.f.map(esc).join(" · ")}</small></div>`:""})()}
+  <div class="kp" style="margin-top:10px"><span>Boletim 18/11: <b>${fm(l.ref)}</b></span><span>Prazo estimado: <b>${String(l.prazo).replace(".",",")} d</b></span><span>Restam: <b>~${resta(l).toFixed(1).replace(".",",")} d</b></span><span>Equipe <b>${l.eq}</b></span></div>
+  <div class="dts"><label>Início<input type="date" data-dt="ini" value="${esc(s.ini||"")}"></label><label class="ent">Entrega da unidade<input type="date" data-dt="ent" value="${esc(s.ent||"")}"></label>${s.ent&&s.ent<hoje()&&storePc(l)<99.95?`<span class="flg">Entrega vencida</span>`:""}</div>`;
+  {const its=recOf(l),rc=s.rec||{},nr=its.filter(i=>recOk(l,i)).length;
+   h+=`<div class="blk rec g-rec"><h3 data-rect="1" style="cursor:pointer"><span>Recebimento de QAs, sensores e medidores <span class="mut" style="font-weight:400;font-size:13px">· controle, não entra no avanço</span></span><span class="bar"><i style="width:${its.length?nr/its.length*100:0}%"></i></span><span>${nr}/${its.length} ${recOpen?"▲":"▼"}</span></h3>`;
+   if(recOpen){
+     h+=`<div class="scroll"><table class="rtab"><thead><tr><th class="rit">Item</th><th class="grpO" colspan="3">Origem</th><th class="grpS" rowspan="2">Situação</th><th rowspan="2">Obs.</th></tr>
+     <tr class="sub2"><th></th><th class="c-cli">Novo<br>cliente</th><th class="c-ex">Novo<br>estoque eX</th><th class="c-pre">Pré-<br>existente</th></tr></thead><tbody>`;
+     [["QAs",i=>i.startsWith("QA")],["Sensores",i=>i.startsWith("ST-")],["Medidores",i=>i.startsWith("MM-")],["TCs (3 por medidor)",i=>i.startsWith("TCs de ")]].forEach(([g,f])=>{const gi=its.filter(f);if(!gi.length)return;
+       h+=`<tr class="rg"><td colspan="6">${g} — ${gi.filter(i=>recOk(l,i)).length} de ${gi.length} recebidos${(()=>{const n=gi.filter(i=>isEx(l,i)).length,p=gi.filter(i=>isPre(l,i)).length;return (n?` · ${n} do estoque eX`:"")+(p?` · ${p} pré-existente(s)`:"")})()}</td></tr>`;
+       gi.forEach(i=>{const au=recAuto(l,i),v=au?2:(rc[i]||0),ok="rec."+i,ot=(s.gobs||{})[ok]||"",gp=(s.gp||{})[ok],showO=oOpen.has(ok);
+         const to=trOutOf(l,i),ti=trIn(l.cod).find(t=>t.item===i),pre=isPre(l,i),ex=isEx(l,i),og=pre?"pre":ex?"ex":"cli",lock=og!=="cli",inst=au&&!to&&og==="cli";
+         const mix=i.startsWith("TCs de ")?tcsOf(l,i.slice(10)):null,mixed=mix&&!pre&&mix.includes("E");
+         const ro=k=>`<td class="cc c-${k} ${og===k?"on":""}"><input type="radio" name="np_${esc(i)}" data-orig="${esc(i)}" value="${k}" ${og===k?"checked":""} aria-label="${k}"></td>`;
+         const rs=(n)=>`<td class="cc ${!to&&(inst||(!lock&&v===n))&&(n===2||!inst)?"on s"+n:""}"><input type="radio" name="st_${esc(i)}" data-rec="${esc(i)}" data-v="${n}" ${!to&&!lock&&(inst?n===2:v===n)?"checked":""} ${lock||inst?"disabled":""}></td>`;
+         const okRow=recOk(l,i)&&!to;
+         h+=`<tr class="rr ${okRow?"ok":""} ${to?"tro":""}"><td class="rit"><b>${esc(i)}</b>${og==="cli"&&(to||!recOk(l,i))&&storePc(l)<99.95?`<small class="copt">falta · Copeland</small>`:""}${inst?`<small class="recau">já instalado</small>`:""}${to?`<small class="trt out">→ ${esc(lnm(to.para))} ${esc(dmy(to.data).slice(0,5))}</small>`:""}${ti?`<small class="trt in">← ${esc(lnm(ti.de))}${ti.ok?"":" (a confirmar)"}</small>`:""}${mixed?`<small class="mut">TCs mistos: ${mix.filter(x=>x==="E").length} exist., ${mix.filter(x=>x==="N").length} novo(s)</small>`:""}</td>
+           ${ro("cli")}${ro("ex")}${ro("pre")}<td class="sit">${inst?`<span class="recau">✓ Recebido — já instalado</span>`:`<div class="seg seg3 ${lock&&og==="pre"?"dis":""}">${[[0,"Aguardando"],[2,"Recebido"]].map(([n,x])=>`<button type="button" class="b${n} ${!to&&(lock?n===2:v===n)?"on":""}" data-rec="${esc(i)}" data-v="${n}" ${lock?"disabled":""}>${x}</button>`).join("")}<button type="button" class="bt ${to?"on":""}" data-trpick="${esc(i)}" ${og==="pre"?"disabled":""}>⇄ Transferido</button></div>`}</td>
+           <td class="cc"><button type="button" class="ob ${ot||(gp&&gp.on)?"has":""} ${gp&&gp.on&&!gp.res?"pd":""}" data-oopen="${esc(ok)}" title="${showO?"Recolher":"Abrir observação / pendência"}">${gp&&gp.on&&!gp.res?"⚑":ot?"✎ obs":"+"}${showO?" ▲":""}</button></td></tr>`;
+         if(trPick===i)h+=`<tr><td colspan="6"><div class="trp"><span>Transferir <b>${esc(i)}</b> para</span><select id="tpPara">${LOJAS.filter(x=>x.cod!==l.cod).map(x=>`<option value="${esc(x.cod)}">(${esc(x.cod)}) ${esc(x.nome)}</option>`).join("")}</select><input id="tpData" type="date" value="${esc(hoje())}"><button type="button" class="pres" data-trgo="${esc(i)}">Confirmar</button><button type="button" class="plink" data-trpick="">Cancelar</button></div></td></tr>`;
+         if(showO)h+=`<tr><td colspan="6"><div class="rso"><textarea class="gobs" data-gk="${esc(ok)}" placeholder="Observação — ${esc(i)} (falta, avaria, quantidade)">${esc(ot)}</textarea>${pendCtl(l.cod,"g:"+ok,gp)}</div></td></tr>`;
+       })});
+     h+=`</tbody></table></div>`;
+     h+=`<div class="note all"><button type="button" data-recall="2">Marcar tudo recebido</button><button type="button" data-recall="0">Limpar</button></div>`}
+   h+=`</div>`}
+  {const so=trOut(l.cod),si=trIn(l.cod);
+   h+=`<div class="blk trb g-tr"><h3 data-trt="1" style="cursor:pointer"><span>⇄ Transferências de material ou QA <span class="mut" style="font-weight:400;font-size:13px">· ${so.length} saída(s) · ${si.length} entrada(s)</span></span><span></span><span>${trOpen?"▲":"▼"}</span></h3>`;
+   if(trOpen){
+     h+=`<div class="inf"><div class="g3"><label>Item<select id="tItem">${recOf(l).map(i=>`<option>${esc(i)}</option>`).join("")}<option value="__outro">Outro material…</option></select></label><label>Para a unidade<select id="tPara">${LOJAS.filter(x=>x.cod!==l.cod).map(x=>`<option value="${esc(x.cod)}">(${esc(x.cod)}) ${esc(x.nome)}</option>`).join("")}</select></label><label>Data<input id="tData" type="date" value="${esc(hoje())}"></label></div>
+     <div class="g3"><label>Outro material (se escolheu "Outro")<input id="tOutro" placeholder="Ex.: 50 m de cabo PP 2x0,75"></label><label>Quantidade<input id="tQtd" type="number" min="1" value="1"></label><label>Observação<input id="tObs" placeholder="Motivo, quem levou…"></label></div>
+     <button type="button" class="add" data-tradd="1">⇄ Registrar transferência</button></div>`;
+     const row=(t,dir)=>`<div class="trr ${dir}"><span class="trd">${dir==="out"?"SAIU →":"← ENTROU"}</span><div><b>${esc(t.item)}</b>${t.qtd>1?` × ${t.qtd}`:""} <span class="mut">· ${dir==="out"?"para "+esc(lnm(t.para)):"de "+esc(lnm(t.de))} · ${esc(dmy(t.data))}${t.por?" · "+esc(t.por):""}</span>${t.obs?`<div class="it">${esc(t.obs)}</div>`:""}</div>
+       <div class="tra">${t.ok?`<span class="recau">✓ Recebido no destino${t.okdt?" "+esc(dmy(t.okdt).slice(0,5)):""}</span>`:(dir==="in"?`<button type="button" class="pres" data-trok="${esc(t.id)}">✓ Confirmar recebimento</button>`:`<span class="ptag" style="background:var(--pa)">Aguardando confirmação no destino</span>`)}<button type="button" class="del" data-trdel="${esc(t.id)}">Apagar</button></div></div>`;
+     h+=(so.map(t=>row(t,"out")).join("")+si.map(t=>row(t,"in")).join(""))||'<div class="note">Nenhuma transferência registrada nesta unidade.</div>'}
+   h+=`</div>`}
+  if(l.ar==="ch")h+=`<div class="optc ${isAuto(l)?"a1":"a0"}"><div><b>${isAuto(l)?"● Chiller AUTOMATIZADO (automação anterior)":"○ Chiller SEM automação anterior"}</b><small>${isAuto(l)?"Já existem (pré-marcados): adequação do QD-CAG, chicote e ligação do lado do QD-CAG, ligação dos equipamentos e cabo de alimentação do QA. Entra só a troca do QA (mecânica, alimentação ligada, chicote do lado do QA) e a validação do novo sistema.":"Exige adequação de comandos no QD-CAG (seletoras, blocos NA) — só no chiller."}</small></div><div class="seg seg2"><button type="button" class="b2 ${isAuto(l)?"on":""}" data-auto="1">Automatizado</button><button type="button" class="b1 ${isAuto(l)?"":"on"}" data-auto="0">Sem automação</button></div></div>`;
+  blocks(l).forEach(b=>{const [nm,peso,ts]=B[b];const k=(b.startsWith("ch")||b==="spl"||b==="mod")?"ar":b;const bp=blockPc(l,b);
+    h+=`<div class="blk g-${k==="ex"?"ar":k}"><h3><span>${esc(nm)} <span class="mut" style="font-weight:400;font-size:13px">· peso ${peso}</span></span><span class="bar"><i style="width:${bp}%"></i></span><span>${Math.round(bp)}%</span></h3>`;
+    const rowsOf=(kk)=>{let r="";ts.forEach(t=>{if(t[4]==="sen")return;const v=get(l,kk,t[0]);
+      if(t[4]==="cli"){r+=`<div class="row cli ${v===2?"s2":""}"><div class="tn">${esc(t[1])}<small><span class="tcli">Passo do cliente</span> · ${esc(t[3])} · não entra no avanço nem na entrega da eX</small></div><div class="tri tri2">${[[0,"Pendente"],[2,"Confirmado"]].map(([i,x])=>`<button type="button" class="b${i} ${v===i?"on":""}" data-k="${kk}.${t[0]}" data-v="${i}">${x}</button>`).join("")}</div></div>`;return}const ef=val(l,b,t[0],kk);const ruled=(v>=2?1:v/2)!==ef;
+      r+=`<div class="row s${v}"><div class="tn">${esc(t[1])}<small>${v===3?`<span class="ex3">Pré-existente — conta como executado</span> · `:""}${t[3]?esc(t[3])+" · ":""}${String(t[2]).replace(".",",")}% ${b==="il"?"do "+UN[b].nm:"do bloco"}${ruled?` · <span class="auto">${ef?"conta como feita pela regra":"não conta: QA não instalado"}</span>`:""}</small></div><div class="tri">${TXT.map((x,i)=>`<button type="button" class="b${i} ${v===i?"on":""}" data-k="${kk}.${t[0]}" data-v="${i}">${x}</button>`).join("")}</div></div>`});return r};
+    if(b==="rs"){const ds=rsOf(l);
+      h+=`<div class="note">Uma linha por dispositivo na rede: cada QA de iluminação, o QA do ar (onde fica o X-WEB) e cada medidor. A lista acompanha os QAs e medidores da loja.</div>`;
+      ds.forEach(d=>{const kk="rs."+d,dp=uPc(l,"rs",d);
+        const ot=(s.gobs||{})[kk]||"",gp=(s.gp||{})[kk],showO=ot||(gp&&gp.on)||oOpen.has(kk);
+        h+=`<div class="rsr"><div class="rsn"><b>${esc(d)}</b><span class="bar"><i style="width:${dp}%"></i></span><span>${Math.round(dp)}%</span></div>
+        <div class="rsg">${B.rs[2].map(t=>{const v=get(l,kk,t[0]);return `<div class="rsc"><span>${({cabo:"Cabo lançado",lig:"Ligado (só a ligação)",val:"Validação (comunicação)"})[t[0]]}</span><div class="seg${t[0]==="val"?" seg2":""}">${(t[0]==="val"?[[0,"Não"],[2,"Sim"]]:[[0,"Não"],[1,"Parcial"],[2,"Feito"],[3,"Existe"]]).map(([i,x])=>`<button type="button" class="b${i} ${v===i?"on":""}" data-k="${esc(kk)}.${t[0]}" data-v="${i}">${x}</button>`).join("")}</div></div>`}).join("")}</div>
+        ${showO?`<div class="rso"><textarea class="gobs" data-gk="${esc(kk)}" placeholder="Observação — ${esc(d)}">${esc(ot)}</textarea>${pendCtl(l.cod,"g:"+kk,gp)}</div>`:`<button type="button" class="obtn" data-oopen="${esc(kk)}">+ Observação / pendência</button>`}</div>`});
+      h+=`<div class="note all"><span style="align-self:center">Rede inteira:</span><button type="button" data-rsall="2">Marcar tudo feito</button><button type="button" data-rsall="0">Limpar</button><button type="button" data-rsall="3">Tudo já existe</button></div>`;
+    }else if(UN[b]){const U=UN[b],qs=U.of(l);
+      h+=`<div class="note">Cada ${U.nm} é pontuado separado. O avanço do grupo é a média dos ${qs.length}.${b==="med"?" Lista padrão: QGBT + um por QA de iluminação + ar (chiller: CH e FC no QD-CAG; splitão: SPL).":""}</div>`;
+      qs.forEach(q=>{const qp=uPc(l,b,q);const kk=b+"."+q;
+        const ru=b==="med"&&reuse(l,q);
+        if(b==="med")h+=`<div class="reu ${ru?"on":""}"><span>MM-${esc(q)} é <b>pré-existente e será reutilizado</b>?</span><div class="seg seg2"><button type="button" class="b0 ${ru?"":"on"}" data-reu="${esc(q)}" data-v="0">Não, novo</button><button type="button" class="b3 ${ru?"on":""}" data-reu="${esc(q)}" data-v="1">Sim, reutilizado</button></div>${ru?`<small>A eX não troca TCs nem refaz a ligação: as atividades de instalação contam como executadas. Falta só a validação e a RS485.</small>`:""}</div>`;
+        if(b==="med"){const tc=tcsOf(l,q);h+=`<div class="tcs"><span class="tct">TCs do MM-${esc(q)} <small class="mut">· ${tc.filter(x=>x==="N").length} novo(s), ${tc.filter(x=>x==="E").length} existente(s)${tc.includes("")?`, ${tc.filter(x=>!x).length} a informar`:""}</small></span>${["R","S","T"].map((f,ix)=>`<div class="rsc"><span>TC fase ${f}</span><div class="seg seg2">${[["E","Existente"],["N","Novo"]].map(([c,x])=>`<button type="button" class="${c==="E"?"b3":"b2"} ${tc[ix]===c?"on":""}" data-tc="${esc(q)}" data-ix="${ix}" data-v="${c}">${x}</button>`).join("")}</div></div>`).join("")}${tcAllE(l,q)?`<small class="mut" style="grid-column:1/-1">Os 3 TCs existem: a instalação mecânica dos TCs conta como executada.</small>`:""}</div>`}
+        h+=`<div class="qah"><span>${U.pre}${esc(q)}${ru?" · pré-existente reutilizado":""}</span><span class="bar"><i style="width:${qp}%"></i></span><span>${Math.round(qp)}%</span></div>${rowsOf(kk)}
+        <div class="note all"><span style="align-self:center">${U.pre}${esc(q)}:</span><button type="button" data-blk="${esc(kk)}" data-bv="2" data-b="${b}">Marcar tudo feito</button><button type="button" data-blk="${esc(kk)}" data-bv="0" data-b="${b}">Limpar</button><button type="button" data-blk="${esc(kk)}" data-bv="3" data-b="${b}">Tudo já existe</button><button type="button" data-qdel="${esc(q)}" data-u="${b}">Remover este ${U.nm}</button></div>
+        <div class="gob uob"><label>Observação — ${U.pre}${esc(q)}</label><textarea class="gobs" data-gk="${esc(kk)}" placeholder="Pendências, impedimentos ou detalhes deste ${U.nm}">${esc((s.gobs||{})[kk]||"")}</textarea>${pendCtl(l.cod,"g:"+kk,(s.gp||{})[kk])}</div>`});
+      h+=`<div class="note all"><input id="qnew_${b}" placeholder="Nome do ${U.nm} (ex.: ${U.ex})" style="font:16px Inter,sans-serif;min-height:40px;padding:0 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);flex:1;min-width:160px"><button type="button" data-qadd="${b}">+ Adicionar ${U.nm}</button></div>`;
+    }else{h+=rowsOf(k);
+      const st=ts.filter(t=>t[4]==="sen");if(st.length){const ss=senOf(b),W=st.reduce((a,t)=>a+t[2],0);
+        h+=`<div class="qah"><span>Sensores de temperatura — ${ss.length} sensores · ${String(Math.round(W*10)/10).replace(".",",")}% do bloco</span><span></span><span></span></div>${l.ar==="ch"&&isAuto(l)?`<div class="note" style="background:#0f5132;color:#d1f7e0;border:0">Chiller automatizado: os <b>cabos</b> dos sensores vêm pré-marcados como <b>Já existe</b> (chiller e salão), <b>exceto o ST-EXT</b>, que não existe. Confira no preenchimento — instalação, ligação e validação continuam para marcar.</div>`:""}`;
+        ss.forEach(sn=>{const parts=st.filter(t=>t[5][0]===sn[0]);let pp=0,pw=0;parts.forEach(t=>{pw+=t[2];pp+=t[2]*val(l,b,t[0])});const dp=pw?pp/pw*100:0;
+          const ok="sen."+sn[0],ot=(s.gobs||{})[ok]||"",gp=(s.gp||{})[ok],showO=ot||(gp&&gp.on)||oOpen.has(ok);
+          h+=`<div class="rsr"><div class="rsn"><span><b>${esc(sn[0])}</b> · ${esc(sn[1])} <span class="mut" style="font-size:13px">· ${esc(sn[2])}</span></span><span class="bar"><i style="width:${dp}%"></i></span><span>${Math.round(dp)}%</span></div>
+          <div class="rsg">${parts.map(t=>{const v=get(l,k,t[0]);const bin=t[6]==="v";return `<div class="rsc"><span>${esc(SPART.find(x=>x[0]===t[6])[1])}${bin?" (leitura conferida)":""}</span><div class="seg${bin?" seg2":""}">${(bin?[[0,"Não"],[2,"Sim"]]:[[0,"Não"],[1,"Parcial"],[2,"Feito"],[3,"Existe"]]).map(([i,x])=>`<button type="button" class="b${i} ${v===i?"on":""}" data-k="${k}.${t[0]}" data-v="${i}">${x}</button>`).join("")}</div></div>`}).join("")}</div>
+          ${showO?`<div class="rso"><textarea class="gobs" data-gk="${esc(ok)}" placeholder="Observação — ${esc(sn[0])}">${esc(ot)}</textarea>${pendCtl(l.cod,"g:"+ok,gp)}</div>`:`<button type="button" class="obtn" data-oopen="${esc(ok)}">+ Observação / pendência</button>`}</div>`})}
+    }
+    h+=`<div class="gob"><label for="go_${k}">Observação do grupo — ${esc(nm)}</label><textarea class="gobs" id="go_${k}" data-gk="${k}" placeholder="Pendências, impedimentos ou detalhes deste grupo">${esc((s.gobs||{})[k]||"")}</textarea>${pendCtl(l.cod,"g:"+k,(s.gp||{})[k])}</div>`;
+    if(!UN[b])h+=`<div class="note all"><span style="align-self:center">Bloco inteiro:</span><button type="button" data-blk="${k}" data-bv="2" data-b="${b}">Marcar tudo feito</button><button type="button" data-blk="${k}" data-bv="0" data-b="${b}">Limpar</button><button type="button" data-blk="${k}" data-bv="3" data-b="${b}">Tudo já existe</button></div></div>`});
+  const ins=(s.inst||[]).slice().sort((a,b)=>String(b.data+b.ts).localeCompare(String(a.data+a.ts)));
+  h+=`<div class="blk g-inst" id="instb"><h3><span>Observações do instalador <span class="mut" style="font-weight:400;font-size:13px">· ${ins.length} registro${ins.length===1?"":"s"}</span></span><span></span><span></span></h3>
+  <div class="inf"><div class="g3"><label>Instalador<input id="iNome" value="${esc(lastInst)}" placeholder="Nome de quem passou a informação"></label><label>Data<input id="iData" type="date" value="${esc(hoje())}"></label><label>Assunto<select id="iBlk">${["Geral",...blocks(l).map(b=>B[b][0])].map(x=>`<option>${esc(x)}</option>`).join("")}</select></label></div>
+  <label>Observação<textarea id="iTxt" placeholder="O que o instalador informou: o que fez, o que travou, o que falta, material que precisa">${esc(iDraft[cur]||"")}</textarea></label>
+  <button type="button" class="add" data-addi="1">+ Adicionar observação</button></div>
+  ${ins.map(x=>`<div class="ient"><div class="ih"><b>${esc(x.nome||"Instalador")}</b> · ${esc(String(x.data||"").split("-").reverse().join("/"))} · <span class="tagb">${esc(x.blk||"Geral")}</span><button type="button" class="del" data-deli="${esc(x.ts)}" aria-label="Apagar">Apagar</button></div><div class="it">${esc(x.txt)}</div>${pendCtl(l.cod,"i:"+x.ts,x.pend?{on:1,res:x.res,rdt:x.rdt}:null)}</div>`).join("")||'<div class="note">Nenhuma observação do instalador ainda.</div>'}</div>`;
+  h+=`<div class="blk g-obs"><h3><span>Observações da eX (internas)</span><span></span><span></span></h3><div style="padding:12px 14px"><textarea id="obs" placeholder="Impedimentos, pendências, o que falta para fechar">${esc(s.obs)}</textarea>${pendCtl(l.cod,"o",s.op)}</div></div>
+  <p class="mut" style="font-size:13px">${s.upd?`Última atualização ${esc(s.upd.slice(0,16).replace("T"," "))}${s.por?" por "+esc(s.por):""}.`:"Ainda não conferida nesta página."}</p>
+  <button type="button" class="back" data-back="1">← Todas as lojas</button>`;
+  $("#vloja").innerHTML=h;
+}
+/* ---------- pendências ---------- */
+const dmy=s=>s?String(s).slice(0,10).split("-").reverse().join("/"):"";
+function pendCtl(cod,id,p){const a=`data-pc="${esc(cod)}" data-pid="${esc(id)}"`;
+  if(!p||!p.on)return `<div class="pctl"><button type="button" class="pmark" ${a} data-pa="on">⚑ Marcar como pendência</button></div>`;
+  if(p.res)return `<div class="pctl"><span class="ptag ok">Pendência resolvida ${esc(dmy(p.rdt))}</span><button type="button" class="plink" ${a} data-pa="reab">Reabrir</button></div>`;
+  return `<div class="pctl"><span class="ptag">⚑ Pendência aberta — aparece no Gantt</span><button type="button" class="pres" ${a} data-pa="res">✓ Resolver</button><button type="button" class="plink" ${a} data-pa="off">Desmarcar</button></div>`}
+function blkName(l,k){if(k.startsWith("rec."))return "Recebimento · "+k.slice(4);if(k.includes(".")){const [b,u]=[k.slice(0,k.indexOf(".")),k.slice(k.indexOf(".")+1)];return (UN[b]?UN[b].pre:"")+u}if(k==="ar")return B[arKey(l)][0];if(k==="ex")return B.ex[0];return B[k]?B[k][0]:k}
+function pends(l){const s=ST[l.cod]||{},out=[];
+  (s.inst||[]).forEach(x=>{if(x.pend)out.push({id:"i:"+x.ts,txt:x.txt,orig:"Instalador"+(x.nome?" — "+x.nome:""),blk:x.blk||"Geral",dt:x.data,res:!!x.res,rdt:x.rdt})});
+  Object.entries(s.gp||{}).forEach(([k,v])=>{if(v&&v.on)out.push({id:"g:"+k,txt:(s.gobs||{})[k]||"(sem texto)",orig:"Obs. do grupo",blk:blkName(l,k),dt:v.dt,res:!!v.res,rdt:v.rdt})});
+  if(s.op&&s.op.on)out.push({id:"o",txt:s.obs||"(sem texto)",orig:"Obs. da eX",blk:"Geral",dt:s.op.dt,res:!!s.op.res,rdt:s.op.rdt});
+  return out}
+const abertas=l=>pends(l).filter(p=>!p.res);
+function setPend(cod,id,act){const s=touch(cod);const now=nowLocal();
+  const ap=o=>{if(act==="on"){o.on=true;o.res=false;o.dt=now.slice(0,10)}else if(act==="off"){o.on=false;o.res=false}else if(act==="res"){o.res=true;o.rdt=now}else if(act==="reab"){o.res=false;o.rdt=""}return o};
+  if(id.startsWith("i:")){const x=(s.inst||[]).find(y=>y.ts===id.slice(2));if(!x)return;const o=ap({on:x.pend,res:x.res,dt:x.pdt,rdt:x.rdt});x.pend=!!o.on;x.res=!!o.res;x.rdt=o.rdt||"";}
+  else if(id.startsWith("g:")){const k=id.slice(2);s.gp=Object.assign({},s.gp||{});s.gp[k]=ap(Object.assign({},s.gp[k]||{}))}
+  else{s.op=ap(Object.assign({},s.op||{}))}
+  save(cod);show()}
+function pendCard(l,p){const a=`data-pc="${esc(l.cod)}" data-pid="${esc(p.id)}"`;
+  return `<div class="pcard ${p.res?"done":""}"><div class="ph"><b>(${esc(l.cod)}) ${esc(l.nome)}</b><span class="tagb">${esc(p.blk)}</span><span class="mut">${esc(p.orig)} · ${esc(dmy(p.dt))}</span></div><div class="it">${esc(p.txt)}</div>
+  <div class="pctl">${p.res?`<span class="ptag ok">Resolvida ${esc(dmy(p.rdt))}</span><button type="button" class="plink" ${a} data-pa="reab">Reabrir</button>`:`<button type="button" class="pres" ${a} data-pa="res">✓ Resolver</button>`}<button type="button" class="plink" data-l="${esc(l.cod)}">Abrir ficha da loja</button></div></div>`}
+/* ---------- Gantt ---------- */
+const ORD={GO:["936","930","935","903","929","922","904","817"],DF:["295","320","297","900","14","61","343"]};
+const FIM="2026-12-30";
+function wdays(n){const out=[];const d=new Date();d.setHours(12,0,0,0);let g=0;
+  while(out.length<n&&g++<400){const iso=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    if(d.getDay()!==0&&!["12-25","01-01"].includes(iso.slice(5)))out.push({iso,wd:d.getDay()});d.setDate(d.getDate()+1)}return out}
+const dur=l=>{const r=resta(l);return r>0?Math.max(1,Math.ceil(r)):0};
+let gsel="";
+function renderGantt(){
+  const tot={};Object.keys(ORD).forEach(e=>tot[e]=ORD[e].reduce((a,c)=>a+dur(LOJAS.find(l=>l.cod===c)),0));
+  const ate=wdays(60).filter(d=>d.iso<=FIM).length;const N=Math.max(ate,tot.GO,tot.DF,1);const D=wdays(N);
+  const WD=["dom","seg","ter","qua","qui","sex","sáb"];
+  let h=`<div class="legend"><span><i style="background:var(--sl)"></i>Equipe GO</span><span><i style="background:#b35a12"></i>Equipe DF</span><span><i class="lp">3</i>Pendências abertas — toque na barra</span><span><i style="background:color-mix(in srgb,var(--red) 18%,transparent)"></i>Depois de 30/12 (fim do contrato)</span><span><b style="color:var(--red)">◆</b> Data de entrega da unidade · barra com borda vermelha = termina depois da entrega</span></div>`;
+  h+=`<div class="scroll"><div class="gantt" style="grid-template-columns:minmax(150px,200px) repeat(${N},minmax(34px,1fr));min-width:${200+N*38}px">`;
+  h+=`<div class="gh" style="text-align:left">Loja</div>`+D.map(d=>`<div class="gh ${d.iso>FIM?"late":d.wd===6?"sat":""}">${d.iso.slice(8)}<small>${WD[d.wd]}</small></div>`).join("");
+  Object.entries(ORD).forEach(([e,cods])=>{const over=tot[e]-ate;
+    h+=`<div class="team ${e.toLowerCase()}">Equipe ${e} — ${tot[e]} dias de trabalho · ${over>0?`<span style="color:var(--red)">${over} dia${over>1?"s":""} além de 30/12</span>`:`${-over} dia${-over===1?"":"s"} de folga até 30/12`}</div>`;
+    let pos=0;cods.forEach(c=>{const l=LOJAS.find(x=>x.cod===c);const d=dur(l),pa=abertas(l).length,p=storePc(l);
+      const ent=(ST[l.cod]||{}).ent||"",fimP=d?(D[pos+d-1]||{}).iso:"",atr=ent&&fimP&&fimP>ent,ei=ent?D.findIndex(x=>x.iso===ent):-1;
+      h+=`<button type="button" class="lab" data-gs="${esc(c)}"><b>(${esc(c)})</b> ${esc(l.nome)} ${pa?`<span class="flg">⚑ ${pa}</span> `:""}${fCount(l).n?`<span class="cop sm" title="Falta material Copeland">▲ ${fCount(l).n}</span>`:""}<br><small>${fm(p)} · ${d} d${ent?` · <span style="${atr?"color:var(--red);font-weight:700":""}">entrega ${esc(dmy(ent).slice(0,5))}${atr?" — atrasa":""}</span>`:""}${pa?` · <span style="color:var(--red);font-weight:700">${pa} pendência${pa>1?"s":""}</span>`:""}</small></button>`;
+      for(let i=0;i<N;i++){const cls=D[i].iso>FIM?"late":D[i].wd===6?"sat":"";
+        if(d&&i===pos){h+=`<div class="cell" style="grid-column:span ${d}"><button type="button" class="gbar ${e.toLowerCase()} ${gsel===c?"sel":""} ${atr?"atr":""}" data-gs="${esc(c)}"${ent?` title="Entrega ${esc(dmy(ent))}"`:""}>${d>1?`${fm(p)}`:""}${pa?`<span class="pb">${pa}</span>`:""}</button></div>`;i+=d-1}
+        else h+=`<div class="cell ${cls}">${i===ei?`<span class="ent-m" title="Entrega">◆</span>`:""}</div>`}
+      pos+=d});
+  });
+  h+=`</div></div><p class="mut" style="font-size:13px">Começa hoje (${dmy(D[0].iso)}), segunda a sábado, sem 25/12. Duração = prazo estimado × (1 − avanço marcado nesta página), arredondado para cima. 931 concluída fica fora.</p>`;
+  if(gsel){const l=LOJAS.find(x=>x.cod===gsel);const ps=pends(l);
+    h+=`<div class="gpanel"><div class="ph"><h2 style="font-size:22px">(${esc(l.cod)}) ${esc(l.nome)} · ${fm(storePc(l))}</h2><button type="button" class="plink" data-gs="">Fechar</button></div>
+    ${ps.filter(p=>!p.res).map(p=>pendCard(l,p)).join("")||'<p class="mut">Nenhuma pendência aberta nesta loja.</p>'}
+    <button type="button" class="add" data-l="${esc(l.cod)}">Abrir ficha da loja →</button></div>`}
+  $("#vgantt").innerHTML=h}
+let pf="ab";
+function renderPend(){let h=`<div class="pf"><button type="button" data-pf="ab" class="${pf==="ab"?"on":""}">Abertas</button><button type="button" data-pf="res" class="${pf==="res"?"on":""}">Resolvidas</button></div>`;let n=0;
+  LOJAS.forEach(l=>{const ps=pends(l).filter(p=>pf==="ab"?!p.res:p.res);if(!ps.length)return;n+=ps.length;h+=ps.map(p=>pendCard(l,p)).join("")});
+  if(!n)h+=`<p class="mut">${pf==="ab"?"Nenhuma pendência aberta. Para criar uma, abra a loja e toque em “Marcar como pendência” numa observação.":"Nenhuma pendência resolvida ainda."}</p>`;
+  $("#vpend").innerHTML=h}
+let mode="painel";const pfil={l:"",g:""};
+const CID={"903":"Anápolis","817":"Goiânia","930":"Goiânia","936":"Goiânia","929":"Goiânia","61":"Brasília","931":"Aparecida de Goiânia","935":"Aparecida de Goiânia","922":"Rio Verde","297":"Gama","343":"Taguatinga","14":"Taguatinga","900":"Valparaíso de Goiás","320":"Recanto das Emas","904":"Itumbiara","295":"Brasília"};
+const UFC={"Valparaíso de Goiás":"GO (entorno DF)"};
+const ufOf=l=>{const c=CID[l.cod];return UFC[c]||(["Brasília","Gama","Taguatinga","Recanto das Emas"].includes(c)?"DF":"GO")};
+const FL0=()=>({cid:[],uf:[],eq:[],ar:[],sit:[]});let FL=FL0();try{const o=JSON.parse(localStorage.getItem("onda2_fl")||"{}");Object.keys(FL).forEach(k=>{const v=o[k];FL[k]=Array.isArray(v)?v:(v?[v]:[])});if(FL.ar.includes("ch"))FL.ar=FL.ar.filter(x=>x!=="ch").concat(["chA","chS"])}catch(_){}
+const SIT=[["","Todas as situações"],["falta","Falta material Copeland"],["pend","Com pendência aberta"],["venc","Entrega vencida"],["semdt","Sem data de entrega"],["conf","A conferir"],["exec","Em execução"],["ini","Até 10% (não iniciadas)"],["conc","Concluídas"],["rec","Recebimento incompleto"]];
+function sitOk(l,k){const s=ST[l.cod]||{},p=storePc(l);switch(k){case"pend":return abertas(l).length>0;case"venc":return !!s.ent&&s.ent<hoje()&&p<99.95;case"semdt":return !s.ent;case"conf":return !s.upd;
+    case"exec":return p>10&&p<99.95;case"ini":return p<=10;case"conc":return p>=99.95;case"falta":return fCount(l).n>0;case"rec":return recOf(l).some(i=>!recOk(l,i))}return true}
+function passF(l){
+  if(FL.cid.length&&!FL.cid.includes(CID[l.cod]))return false;if(FL.uf.length&&!FL.uf.includes(ufOf(l)))return false;if(FL.eq.length&&!FL.eq.includes(l.eq))return false;
+  if(FL.ar.length&&!FL.ar.includes(l.ar==="ch"?(isAuto(l)?"chA":"chS"):"spl"))return false;
+  if(FL.sit.length&&!FL.sit.some(k=>sitOk(l,k)))return false;return true}
+const fLojas=()=>LOJAS.filter(passF);
+let fOpen="";
+function filterBar(){const cids=[...new Set(LOJAS.map(l=>CID[l.cod]))].sort((a,b)=>a.localeCompare(b));const ufs=[...new Set(LOJAS.map(ufOf))].sort();
+  const dd=(k,opts,lbl)=>{const sel=FL[k],on=sel.length>0,txt=on?(sel.length===1?(opts.find(o=>o[0]===sel[0])||[0,sel[0]])[1].replace(/ \(\d+\)$/,""):`${sel.length} selecionados`):"Todos";
+    return `<div class="dd ${fOpen===k?"open":""}"><button type="button" class="ddb ${on?"on":""}" data-fo="${k}"><span class="ddl">${lbl}</span><span class="ddv">${esc(txt)}</span><span class="ddc">▾</span></button>
+    ${fOpen===k?`<div class="ddp"><label class="ddi all"><input type="checkbox" data-fall="${k}" ${!on?"checked":""}> <b>(Selecionar tudo)</b></label>${opts.map(([v,t])=>`<label class="ddi"><input type="checkbox" data-fk="${k}" data-fv="${esc(v)}" ${sel.includes(v)?"checked":""}> ${esc(t)}</label>`).join("")}<div class="ddf"><button type="button" class="ddok" data-fo="">OK</button></div></div>`:""}</div>`};
+  const n=fLojas().length,act=Object.values(FL).some(a=>a.length);
+  return `<div class="fbar">${dd("cid",cids.map(c=>[c,`${c} (${LOJAS.filter(l=>CID[l.cod]===c).length})`]),"Cidade")}${dd("uf",ufs.map(u=>[u,u]),"Estado")}${dd("eq",[["GO","Equipe GO"],["DF","Equipe DF"]],"Equipe")}${dd("ar",[["chA","Chiller automatizado"],["chS","Chiller sem automação"],["spl","Splitão"]],"Ar")}${dd("sit",SIT.filter(x=>x[0]),"Situação")}
+  <span class="fres"><b>${n}</b> de ${LOJAS.length} lojas${act?` · <button type="button" class="plink" data-fclr="1">Limpar filtros</button>`:""}</span></div>`}
+const BL=[["lev","Lev."],["il","Ilum."],["ar","Ar"],["med","Medid."],["rs","RS485"],["net","Internet"]];
+const bOf=(l,k)=>k==="ar"?arKey(l):k;
+function cellPc(v){const c=v>=99.95?"var(--ok)":v>0?"var(--sl)":"var(--rule)";return `<td class="pc"><span class="mb"><i style="width:${v}%;background:${c}"></i></span><span>${Math.round(v)}%</span></td>`}
+function renderPainel(){
+  const LJ=fLojas(),tot=Math.max(1,LJ.length),avg=LJ.reduce((a,l)=>a+storePc(l),0)/tot,np=LJ.reduce((a,l)=>a+abertas(l).length,0);
+  const venc=LJ.filter(l=>{const e=(ST[l.cod]||{}).ent;return e&&e<hoje()&&storePc(l)<99.95}).length;
+  let ri=0,rt=0;LJ.forEach(l=>{const it=recOf(l);rt+=it.length;ri+=it.filter(i=>recOk(l,i)).length});
+  const conc=LJ.filter(l=>storePc(l)>=99.95).length,conf=LJ.filter(l=>!(ST[l.cod]||{}).upd).length;
+  let h=filterBar()+`<div class="pk"><div><b>${fm(avg)}</b><span>avanço ${LJ.length===LOJAS.length?"do lote":"das lojas filtradas"}</span></div><div><b>${conc}/${LJ.length}</b><span>lojas concluídas</span></div><div class="${np?"al":""}"><b>⚑ ${np}</b><span>pendências abertas</span></div><div class="${venc?"al":""}"><b>${venc}</b><span>entregas vencidas</span></div><div class="${LJ.some(l=>fCount(l).n)?"cp":""}"><b>${LJ.filter(l=>fCount(l).n).length}</b><span>lojas com falta de material Copeland (${LJ.reduce((a,l)=>a+fCount(l).n,0)} itens)</span></div><div><b>${ri}/${rt}</b><span>itens recebidos</span></div><div class="${conf?"wa":""}"><b>${conf}</b><span>lojas a conferir</span></div></div>`;
+  const ord=LJ.slice().sort((a,b)=>{const ea=(ST[a.cod]||{}).ent||"9",eb=(ST[b.cod]||{}).ent||"9";return ea.localeCompare(eb)||storePc(a)-storePc(b)});
+  h+=`<div class="leg2"><span class="fq z">⚑ Grupo</span> não iniciado <span class="fq m">⚑ Grupo <i>40%</i></span> em andamento · grupo concluído some da linha</div><h2 style="font-size:22px;margin:18px 0 8px">${LJ.length===LOJAS.length?"Todas as lojas":`${LJ.length} loja${LJ.length===1?"":"s"} no filtro`} <span class="mut" style="font:400 14px Inter,sans-serif">· ordenadas pela entrega · toque na linha para abrir</span></h2>
+  <div class="scroll"><table class="pt"><thead><tr><th>Loja</th><th>Entrega</th><th>Total</th><th>Falta concluir</th><th>Falta Copeland</th><th>⚑</th><th>⇄</th><th>Receb.</th><th>Modificada</th></tr></thead><tbody>`;
+  ord.forEach(l=>{const s=ST[l.cod]||{},p=storePc(l),pa=abertas(l).length,it=recOf(l),rok=it.filter(i=>recOk(l,i)).length,ent=s.ent||"",vc=ent&&ent<hoje()&&p<99.95;
+    h+=`<tr data-l="${esc(l.cod)}" class="${pa?"hp":""}"><td><b>(${esc(l.cod)})</b> ${esc(l.nome)} <small class="mut">${esc(CID[l.cod])} · ${l.eq}</small>${l.ar==="ch"?`<br>${autoBadge(l)}`:""}</td><td class="${vc?"red":""}">${ent?esc(dmy(ent).slice(0,5)):"—"}${vc?" vencida":""}</td>
+    <td class="pc tot"><span class="mb"><i style="width:${p}%;background:${p>=99.95?"var(--ok)":"var(--ink)"}"></i></span><b>${fm(p)}</b></td><td class="fc2">${(()=>{const f=BL.map(b=>[b[1],blockPc(l,bOf(l,b[0]))]).filter(x=>x[1]<99.95);return f.length?f.map(([n,v])=>`<span class="fq ${v<=0?"z":"m"}" title="${esc(n)}: ${Math.round(v)}%">⚑ ${esc(n)}${v>0?` <i>${Math.round(v)}%</i>`:""}</span>`).join(""):`<span class="fq ok">✓ Tudo concluído</span>`})()}</td>
+    <td>${fBadge(l)}</td><td>${pa?`<span class="flg">⚑ ${pa}</span>`:""}</td><td>${(()=>{const o=trOut(l.cod).length,i2=trIn(l.cod).length;return (o?`<span class="tri2 out" title="Saídas">⇄ ${o}↑</span>`:"")+(i2?`<span class="tri2 in" title="Entradas">⇄ ${i2}↓</span>`:"")})()}</td><td>${rok}/${it.length}</td><td class="mut">${s.upd?esc(s.upd.slice(8,10)+"/"+s.upd.slice(5,7)+" "+s.upd.slice(11,16)):"a conferir"}</td></tr>`});
+  h+=`</tbody></table></div>`;
+  const pl=[];LJ.forEach(l=>abertas(l).forEach(p=>pl.push([l,p])));
+  const grp=p=>{const b=String(p.blk||"Geral");return b.startsWith("RS485")||b.startsWith("Rede")?"Rede RS485":b.startsWith("QA-IL")?"Iluminação":b.startsWith("MM-")||b.startsWith("Medidores")?"Medidores":b.startsWith("ST-")||b.startsWith("Ar")||b.startsWith("QA-CH")||b.startsWith("QA-SPL")?"Ar-condicionado":b.startsWith("Recebimento")?"Recebimento":b.startsWith("Rede")||/^(QA|MM)-.*/.test(b)?"Rede RS485":b.startsWith("Internet")?"Internet":b.startsWith("Ilum")?"Iluminação":b.startsWith("Levant")?"Levantamento":"Geral"};
+  const dias=p=>{const d=p.dt?Math.floor((new Date(hoje()+"T12:00")-new Date(String(p.dt).slice(0,10)+"T12:00"))/864e5):0;return Math.max(0,d)};
+  const byL={},byG={};pl.forEach(([l,p])=>{byL[l.cod]=(byL[l.cod]||0)+1;const g=grp(p);byG[g]=(byG[g]||0)+1});
+  const mxL=Math.max(1,...Object.values(byL)),mxG=Math.max(1,...Object.values(byG));
+  const old=pl.length?Math.max(...pl.map(([,p])=>dias(p))):0;
+  h+=`<h2 style="font-size:22px;margin:24px 0 8px">Pendências <span class="mut" style="font:400 14px Inter,sans-serif">· ${pl.length} abertas${pl.length?` · mais antiga com ${old} dia${old===1?"":"s"}`:""}</span></h2>`;
+  if(pl.length){
+    h+=`<div class="pg2"><div><div class="sub">Lojas com mais pendências</div>${Object.entries(byL).sort((a,b)=>b[1]-a[1]).map(([c,n])=>{const l=LOJAS.find(x=>x.cod===c);return `<button type="button" class="hb" data-fl="${esc(c)}"><span>(${esc(c)}) ${esc(l.nome)}</span><span class="hbb"><i style="width:${n/mxL*100}%"></i></span><b>${n}</b></button>`}).join("")}</div>
+    <div><div class="sub">Pendências por grupo</div>${Object.entries(byG).sort((a,b)=>b[1]-a[1]).map(([g,n])=>`<button type="button" class="hb" data-fg="${esc(g)}"><span>${esc(g)}</span><span class="hbb"><i style="width:${n/mxG*100}%"></i></span><b>${n}</b></button>`).join("")}</div></div>`;
+    const fl=pfil.l,fg=pfil.g;const lst=pl.filter(([l,p])=>(!fl||l.cod===fl)&&(!fg||grp(p)===fg)).sort((a,b)=>dias(b[1])-dias(a[1]));
+    h+=`<div class="pfl"><span>Lista — mais antigas primeiro</span>${fl?`<button type="button" class="chipx" data-fl="">Loja ${esc(fl)} ✕</button>`:""}${fg?`<button type="button" class="chipx" data-fg="">${esc(fg)} ✕</button>`:""}${!fl&&!fg?`<span class="mut" style="font-size:13px">toque numa barra acima para filtrar</span>`:""}</div>`;
+    h+=lst.map(([l,p])=>{const d=dias(p);return `<div class="pwrap"><span class="age ${d>=7?"o7":d>=3?"o3":""}">${d} d</span>${pendCard(l,p)}</div>`}).join("")||'<p class="mut">Nada com esse filtro.</p>';
+  }else h+='<p class="mut">Nenhuma pendência aberta.</p>';
+  $("#vpainel").innerHTML=h}
+function show(){const on=!!cur;$("#vloja").hidden=!on;document.querySelector("header").hidden=on;$("#tabs").hidden=on;
+  $("#vlist").hidden=on||mode!=="lista";$("#vgantt").hidden=on||mode!=="gantt";$("#vpend").hidden=on||mode!=="pend";$("#vpainel").hidden=on||mode!=="painel";
+  const np=LOJAS.reduce((a,l)=>a+abertas(l).length,0);$("#npend").textContent=np;
+  document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("on",b.dataset.mode===mode));
+  try{if(on)renderStore();else if(mode==="gantt")renderGantt();else if(mode==="pend")renderPend();else if(mode==="painel")renderPainel();else renderList()}catch(err){const t=on?"#vloja":"#v"+(mode==="lista"?"list":mode);const el=$(t);if(el)el.innerHTML=`<p class="flg" style="padding:10px">Erro ao montar esta tela: ${esc(err&&err.message||err)} — recarregue a página.</p>`;console.error(err)}}
+function go(c){cur=c;try{history.replaceState(null,"",c?"#l"+c:(mode!=="painel"?"#"+mode:location.pathname))}catch(_){}show();window.scrollTo(0,0)}
+const iDraft={},oOpen=new Set();let trPick="";let trOpen=true;try{trOpen=localStorage.getItem("onda2_tr")!=="0"}catch(_){}let recOpen=true;try{recOpen=localStorage.getItem("onda2_rec")!=="0"}catch(_){}
+const recAuto=(l,i)=>{if(storePc(l)>=99.95)return true;if(i.startsWith("QA-IL-"))return get(l,"il."+i.slice(6),"mec")>=2;if(i.startsWith("QA"))return get(l,"ar","mec")>=2;
+  if(i.startsWith("TCs de MM-"))return get(l,"med."+i.slice(10),"mtc")>=2;if(i.startsWith("MM-"))return reuse(l,i.slice(3))||get(l,"med."+i.slice(3),"mmm")>=2;if(i.startsWith("ST-"))return get(l,"ar","sen_"+i+"_l")>=2;return false};
+let TR=[];const trOut=c=>TR.filter(t=>t.de===c),trIn=c=>TR.filter(t=>t.para===c);
+const trInOk=(l,i)=>trIn(l.cod).some(t=>t.ok&&t.item===i);
+const trOutOf=(l,i)=>trOut(l.cod).find(t=>t.item===i);
+const lnm=c=>{const l=LOJAS.find(x=>x.cod===c);return l?`(${l.cod}) ${l.nome}`:c};
+const origOf=(l,i)=>(((ST[l.cod]||{}).orig||{})[i])||"";
+const isPre=(l,i)=>i.startsWith("MM-")?reuse(l,i.slice(3)):i.startsWith("TCs de MM-")?tcAllE(l,i.slice(10)):origOf(l,i)==="pre";
+const isEx=(l,i)=>!isPre(l,i)&&origOf(l,i)==="ex";
+const recOk=(l,i)=>isPre(l,i)||isEx(l,i)||trInOk(l,i)||recAuto(l,i)||(((ST[l.cod]||{}).rec||{})[i]===2);
+const autoBadge=(l,big)=>l.ar!=="ch"?"":(isAuto(l)?`<span class="aut a1${big?" big":""}" title="Chiller com automação anterior: sem adequação de comandos no QD-CAG">● CHILLER AUTOMATIZADO</span>`:`<span class="aut a0${big?" big":""}" title="Chiller sem automação: exige adequação de comandos no QD-CAG">○ CHILLER SEM AUTOMAÇÃO</span>`);
+const faltas=l=>storePc(l)>=99.95?[]:recOf(l).filter(i=>origOf(l,i)!=="ex"&&!isPre(l,i)&&(!!trOutOf(l,i)||!recOk(l,i)));
+const fCount=l=>{const f=faltas(l);return {n:f.length,qa:f.filter(i=>i.startsWith("QA")).length,d:f.filter(i=>!i.startsWith("QA")).length,f}};
+const fBadge=(l,big)=>{const c=fCount(l);if(!c.n)return "";return `<span class="cop${big?" big":""}" title="Falta material — responsabilidade Copeland: ${esc(c.f.join(", "))}">▲ FALTA COPELAND${c.qa?` · ${c.qa} QA${c.qa>1?"s":""}`:""}${c.d?` · ${c.d} disp.`:""}</span>`};
+const recOf=l=>{const r=rsOf(l);const mm=r.filter(i=>i.startsWith("MM-"));const tc=mm.map(i=>"TCs de "+i);
+  return [...r.filter(i=>i.startsWith("QA")).map(i=>i.replace(" (X-WEB)"," + X-WEB")),...senOf(arKey(l)).map(x=>x[0]),...mm,...tc]};let lastInst="";try{lastInst=localStorage.getItem("onda2_inst")||""}catch(_){}
+function hoje(){return nowLocal().slice(0,10)}
+function nowLocal(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,19)}
+const tm={};
+const BASE={};let HIST=[],showH=false;try{showH=localStorage.getItem("onda2_showh")==="1"}catch(_){}
+const VN=["Não","Parcial","Feito","Já existe"];
+function keyLabel(l,key){const ps=key.split(".");const b=ps[0];const tk=ps[ps.length-1];const unit=ps.length>2?ps.slice(1,-1).join("."):"";
+  const bk=b==="ar"?arKey(l):b;const t=(B[bk]&&B[bk][2].find(x=>x[0]===tk));const tn=t?t[1]:tk;
+  const bn=b==="ar"?"Ar":b==="ex"?"Ar":(B[bk]?B[bk][0]:b);const un=unit?((UN[b]?UN[b].pre:"")+unit+" · "):"";return `${bn} · ${un}${tn}`}
+function diffOf(l,s,o){o=o||{};const out=[];const e=s.e||{},oe=o.e||{};
+  new Set([...Object.keys(e),...Object.keys(oe)]).forEach(k=>{const a=oe[k]||0,b=e[k]||0;if(a!==b)out.push(`${keyLabel(l,k)}: ${VN[a]||a} → ${VN[b]||b}`)});
+  if((s.obs||"")!==(o.obs||""))out.push("Observação da eX editada");
+  const g=s.gobs||{},og=o.gobs||{};new Set([...Object.keys(g),...Object.keys(og)]).forEach(k=>{if((g[k]||"")!==(og[k]||""))out.push(`Observação editada — ${blkName(l,k)}`)});
+  const ni=(s.inst||[]).length,oi=(o.inst||[]).length;if(ni>oi)out.push(`${ni-oi} obs. do instalador adicionada(s)`);if(ni<oi)out.push(`${oi-ni} obs. do instalador apagada(s)`);
+  const pa=pends(l).filter(p=>!p.res).length;const st0=ST[l.cod];ST[l.cod]=o;const pb=pends(l).filter(p=>!p.res).length;ST[l.cod]=st0;
+  if(pa>pb)out.push(`⚑ ${pa-pb} pendência(s) aberta(s)`);if(pa<pb)out.push(`✓ ${pb-pa} pendência(s) resolvida(s) ou desmarcada(s)`);
+  if(JSON.stringify(s.qas||null)!==JSON.stringify(o.qas||null))out.push("Lista de QAs alterada");
+  if(JSON.stringify(s.mms||null)!==JSON.stringify(o.mms||null))out.push("Lista de medidores alterada");
+  const rc=s.rec||{},orc=o.rec||{};new Set([...Object.keys(rc),...Object.keys(orc)]).forEach(k=>{if((rc[k]||0)!==(orc[k]||0))out.push(`Recebimento · ${k}: ${(rc[k]||0)===2?"Recebido":"Aguardando"}`)});
+  if((s.ent||"")!==(o.ent||""))out.push(`Entrega: ${dmy(s.ent)||"—"}`);if((s.ini||"")!==(o.ini||""))out.push(`Início: ${dmy(s.ini)||"—"}`);
+  {const g1=s.orig||{},g0=o.orig||{};new Set([...Object.keys(g1),...Object.keys(g0)]).forEach(k=>{if((g1[k]||"")!==(g0[k]||""))out.push(`Origem · ${k}: ${({cli:"novo do cliente",ex:"estoque eX",pre:"pré-existente"})[g1[k]]||"—"}`)})}
+  const tc=s.tcs||{},otc=o.tcs||{};new Set([...Object.keys(tc),...Object.keys(otc)]).forEach(k=>{if(JSON.stringify(tc[k]||[])!==JSON.stringify(otc[k]||[]))out.push(`TCs do MM-${k} alterados`)});
+  const ru=s.reuse||{},oru=o.reuse||{};new Set([...Object.keys(ru),...Object.keys(oru)]).forEach(k=>{if(!!ru[k]!==!!oru[k])out.push(`MM-${k}: ${ru[k]?"pré-existente reutilizado":"medidor novo"}`)});
+  if((s.auto??null)!==(o.auto??null))out.push("Configuração do chiller (automação anterior) alterada");
+  return out}
+function save(cod){if(!db){toast("Sem conexão: não salvou");return}
+  clearTimeout(tm[cod]);tm[cod]=setTimeout(async()=>{const s=ST[cod];s.upd=nowLocal();s.por=uname||"";
+    const doc={e:s.e||{},auto:s.auto??null,obs:s.obs||"",inst:s.inst||[],gobs:s.gobs||{},gp:s.gp||{},op:s.op||{},qas:s.qas??null,mms:s.mms??null,rec:s.rec||{},reuse:s.reuse||{},tcs:s.tcs||{},orig:s.orig||{},ini:s.ini||"",ent:s.ent||"",upd:s.upd,por:s.por};
+    const l=LOJAS.find(x=>x.cod===cod);let df=[];try{df=diffOf(l,doc,BASE[cod])}catch(_){}
+    try{await db.doc("lojas/"+cod).set(doc);BASE[cod]=JSON.parse(JSON.stringify(doc));toast("Salvo");
+      if(df.length){try{await db.collection("hist").doc(s.upd.replace(/[^0-9]/g,"")+"_"+cod+"_"+Math.random().toString(36).slice(2,6)).set({ts:s.upd,cod,por:s.por,itens:df.slice(0,40),n:df.length,pct:Math.round(storePc(l)*10)/10})}catch(_){}}}catch(e){toast("Não salvou: "+(e&&e.message||"erro"))}},500)}
+function touch(cod){if(!ST[cod])ST[cod]={e:{}};if(!ST[cod].e)ST[cod].e={};return ST[cod]}
+document.addEventListener("click",e=>{
+  const svF=()=>{try{localStorage.setItem("onda2_fl",JSON.stringify(FL))}catch(_){}show()};
+  if(e.target.closest("[data-fclr]")){FL=FL0();svF();return}
+  const fo=e.target.closest("[data-fo]");if(fo){fOpen=fo.dataset.fo===fOpen?"":fo.dataset.fo;show();return}
+  const fall=e.target.closest("[data-fall]");if(fall){FL[fall.dataset.fall]=[];svF();return}
+  const fcb=e.target.closest("[data-fk]");if(fcb){const k=fcb.dataset.fk,v=fcb.dataset.fv;FL[k]=FL[k].includes(v)?FL[k].filter(x=>x!==v):FL[k].concat([v]);svF();return}
+  if(fOpen&&!e.target.closest(".ddp")){fOpen="";show()}
+  const fL=e.target.closest("[data-fl]");if(fL){pfil.l=fL.dataset.fl===pfil.l?"":fL.dataset.fl;renderPainel();return}
+  const fG=e.target.closest("[data-fg]");if(fG){pfil.g=fG.dataset.fg===pfil.g?"":fG.dataset.fg;renderPainel();return}
+  const md=e.target.closest("[data-mode]");if(md){mode=md.dataset.mode;go("");return}
+  const gs=e.target.closest("[data-gs]");if(gs){gsel=gs.dataset.gs===gsel?"":gs.dataset.gs;renderGantt();if(gsel){const p=document.querySelector(".gpanel");if(p)p.scrollIntoView({behavior:"smooth",block:"nearest"})}return}
+  const pfb=e.target.closest("[data-pf]");if(pfb){pf=pfb.dataset.pf;renderPend();return}
+  const pa=e.target.closest("[data-pa]");if(pa){if(!ready){toast("Aguarde carregar os dados");return}setPend(pa.dataset.pc,pa.dataset.pid,pa.dataset.pa);toast(pa.dataset.pa==="res"?"Pendência resolvida":pa.dataset.pa==="on"?"Marcada como pendência":"Atualizado");return}
+  const a=e.target.closest("[data-l]");if(a){go(a.dataset.l);return}
+  if(e.target.closest("[data-back]")){go("");return}
+  if(!ready){if(e.target.closest("[data-k],[data-auto],[data-blk]"))toast("Aguarde carregar os dados");return}
+  const b=e.target.closest("[data-k]");if(b){const s=touch(cur);s.e[b.dataset.k]=+b.dataset.v;renderStore();save(cur);return}
+  const au=e.target.closest("[data-auto]");if(au){const s=touch(cur);s.auto=au.dataset.auto==="1";renderStore();save(cur);return}
+  if(e.target.closest("[data-addi]")){const txt=$("#iTxt").value.trim();if(!txt){toast("Escreva a observação");$("#iTxt").focus();return}
+    const nome=$("#iNome").value.trim();lastInst=nome;try{localStorage.setItem("onda2_inst",nome)}catch(_){}
+    iDraft[cur]="";const s=touch(cur);s.inst=(s.inst||[]).concat([{nome,data:$("#iData").value||hoje(),blk:$("#iBlk").value,txt,ts:nowLocal(),por:uname||""}]);renderStore();save(cur);document.getElementById("instb").scrollIntoView({block:"start"});return}
+  const dl=e.target.closest("[data-deli]");if(dl){const s=touch(cur);const i=(s.inst||[]).findIndex(x=>x.ts===dl.dataset.deli);if(i<0)return;
+    if(dl.dataset.ok!=="1"){dl.dataset.ok="1";dl.textContent="Toque de novo para apagar";setTimeout(()=>{if(dl.isConnected){dl.dataset.ok="";dl.textContent="Apagar"}},3000);return}
+    s.inst.splice(i,1);renderStore();save(cur);return}
+  const qa=e.target.closest("[data-qadd]");if(qa){const b=qa.dataset.qadd,U=UN[b];const nm=($("#qnew_"+b).value||"").trim().replace(/[.]/g,"-");if(!nm){toast("Escreva o nome");return}const s=touch(cur),l=LOJAS.find(x=>x.cod===cur);const qs=U.of(l).slice();if(qs.includes(nm)){toast("Já existe na lista");return}
+    if(b==="med"||!Array.isArray(s.mms))s.mms=mmsOf(l).slice();qs.push(nm);s[U.key]=qs;if(b==="il"&&!s.mms.includes(nm))s.mms.push(nm);renderStore();save(cur);return}
+  const qd=e.target.closest("[data-qdel]");if(qd){if(qd.dataset.ok!=="1"){qd.dataset.ok="1";qd.textContent="Toque de novo para remover";setTimeout(()=>{if(qd.isConnected){qd.dataset.ok="";qd.textContent="Remover este "+UN[qd.dataset.u].nm}},3000);return}
+    const s=touch(cur),l=LOJAS.find(x=>x.cod===cur),U=UN[qd.dataset.u];if(!Array.isArray(s.mms))s.mms=mmsOf(l).slice();s[U.key]=U.of(l).filter(q=>q!==qd.dataset.qdel);renderStore();save(cur);return}
+  const oo=e.target.closest("[data-oopen]");if(oo){if(oOpen.has(oo.dataset.oopen)&&(oo.dataset.oopen.startsWith("rec.")||!((touch(cur).gobs||{})[oo.dataset.oopen]))){oOpen.delete(oo.dataset.oopen);renderStore();return}oOpen.add(oo.dataset.oopen);renderStore();const t=document.querySelector(`textarea[data-gk="${CSS.escape(oo.dataset.oopen)}"]`);if(t)t.focus();return}
+  if(e.target.closest("[data-hist]")){showH=!showH;try{localStorage.setItem("onda2_showh",showH?"1":"0")}catch(_){}renderList();return}
+  if(e.target.closest("[data-rect]")){recOpen=!recOpen;try{localStorage.setItem("onda2_rec",recOpen?"1":"0")}catch(_){}renderStore();return}
+  if(e.target.closest("[data-trt]")){trOpen=!trOpen;try{localStorage.setItem("onda2_tr",trOpen?"1":"0")}catch(_){}renderStore();return}
+  if(e.target.closest("[data-tradd]")){if(!db||!ready){toast("Aguarde carregar");return}let item=$("#tItem").value;if(item==="__outro"){item=($("#tOutro").value||"").trim();if(!item){toast("Descreva o material");return}}
+    const t={de:cur,para:$("#tPara").value,item,qtd:Math.max(1,+$("#tQtd").value||1),data:$("#tData").value||hoje(),obs:($("#tObs").value||"").trim(),por:uname||"",ts:nowLocal(),ok:false};
+    const id=t.ts.replace(/[^0-9]/g,"")+"_"+cur+"_"+Math.random().toString(36).slice(2,6);
+    db.doc("transf/"+id).set(t).then(()=>{toast("Transferência registrada nas duas unidades");const lo=LOJAS.find(x=>x.cod===cur);try{db.collection("hist").doc(id).set({ts:t.ts,cod:cur,por:t.por,itens:[`⇄ ${item} transferido para ${lnm(t.para)}`],n:1,pct:Math.round(storePc(lo)*10)/10})}catch(_){}}).catch(er=>toast("Não salvou: "+(er&&er.message||"erro")));return}
+  const tok=e.target.closest("[data-trok]");if(tok){const t=TR.find(x=>x.id===tok.dataset.trok);if(!t)return;const {id,...d}=t;db.doc("transf/"+id).set(Object.assign({},d,{ok:true,okdt:hoje(),okpor:uname||""})).then(()=>toast("Recebimento confirmado")).catch(()=>toast("Não salvou"));return}
+  const tdl=e.target.closest("[data-trdel]");if(tdl){if(tdl.dataset.ok!=="1"){tdl.dataset.ok="1";tdl.textContent="Toque de novo para apagar";setTimeout(()=>{if(tdl.isConnected){tdl.dataset.ok="";tdl.textContent="Apagar"}},3000);return}db.doc("transf/"+tdl.dataset.trdel).delete().then(()=>toast("Apagada")).catch(()=>toast("Não apagou"));return}
+  const tpk=e.target.closest("[data-trpick]");if(tpk){const i=tpk.dataset.trpick;const tx=i&&trOutOf(LOJAS.find(x=>x.cod===cur),i);if(tx){db.doc("transf/"+tx.id).delete().then(()=>toast("Transferência desfeita")).catch(()=>{});return}trPick=trPick===i?"":i;renderStore();return}
+  const tgo=e.target.closest("[data-trgo]");if(tgo){if(!db||!ready)return;const item=tgo.dataset.trgo;const t={de:cur,para:$("#tpPara").value,item,qtd:1,data:$("#tpData").value||hoje(),obs:"",por:uname||"",ts:nowLocal(),ok:false};
+    const id=t.ts.replace(/[^0-9]/g,"")+"_"+cur+"_"+Math.random().toString(36).slice(2,6);trPick="";
+    db.doc("transf/"+id).set(t).then(()=>{toast("Transferência registrada nas duas unidades");const lo=LOJAS.find(x=>x.cod===cur);try{db.collection("hist").doc(id).set({ts:t.ts,cod:cur,por:t.por,itens:[`⇄ ${item} transferido para ${lnm(t.para)}`],n:1,pct:Math.round(storePc(lo)*10)/10})}catch(_){}}).catch(er=>toast("Não salvou: "+(er&&er.message||"erro")));renderStore();return}
+  const ror=e.target.closest("input[data-orig]");if(ror){if(!ready)return;const lo=LOJAS.find(x=>x.cod===cur),i=ror.dataset.orig,k=ror.value,s=touch(cur);
+    const tx=trOutOf(lo,i);if(k==="pre"&&tx)db.doc("transf/"+tx.id).delete().catch(()=>{});
+    s.orig=Object.assign({},s.orig||{},{[i]:k});
+    if(i.startsWith("MM-"))s.reuse=Object.assign({},s.reuse||{},{[i.slice(3)]:k==="pre"});
+    if(i.startsWith("TCs de MM-"))s.tcs=Object.assign({},s.tcs||{},{[i.slice(10)]:k==="pre"?["E","E","E"]:["N","N","N"]});
+    renderStore();save(cur);return}
+  const rcb=e.target.closest("[data-rec]");if(rcb){const lo=LOJAS.find(x=>x.cod===cur),tx=trOutOf(lo,rcb.dataset.rec);if(tx){db.doc("transf/"+tx.id).delete().then(()=>toast("Transferência desfeita")).catch(()=>{})}
+    {const i=rcb.dataset.rec,s0=touch(cur);if(i.startsWith("MM-")&&reuse(lo,i.slice(3)))s0.reuse=Object.assign({},s0.reuse||{},{[i.slice(3)]:false});if(i.startsWith("TCs de MM-"))s0.tcs=Object.assign({},s0.tcs||{},{[i.slice(10)]:["N","N","N"]})}if(!ready){toast("Aguarde carregar os dados");return}const s=touch(cur);s.rec=Object.assign({},s.rec||{},{[rcb.dataset.rec]:+rcb.dataset.v});renderStore();save(cur);return}
+  const rca=e.target.closest("[data-recall]");if(rca){if(!ready)return;const s=touch(cur),l=LOJAS.find(x=>x.cod===cur);s.rec={};recOf(l).forEach(i=>s.rec[i]=+rca.dataset.recall);renderStore();save(cur);return}
+  const tcb=e.target.closest("[data-tc]");if(tcb){if(!ready)return;const s=touch(cur),l=LOJAS.find(x=>x.cod===cur),m=tcb.dataset.tc;const a=(((s.tcs||{})[m])||["","",""]).slice();const ix=+tcb.dataset.ix;a[ix]=a[ix]===tcb.dataset.v?"":tcb.dataset.v;s.tcs=Object.assign({},s.tcs||{},{[m]:a});renderStore();save(cur);return}
+  const rub=e.target.closest("[data-reu]");if(rub){if(!ready)return;const s=touch(cur);s.reuse=Object.assign({},s.reuse||{},{[rub.dataset.reu]:rub.dataset.v==="1"});renderStore();save(cur);return}
+  const ra=e.target.closest("[data-rsall]");if(ra){const s=touch(cur),l=LOJAS.find(x=>x.cod===cur);rsOf(l).forEach(d=>B.rs[2].forEach(t=>{const v=+ra.dataset.rsall;if(t[0]==="val"&&v===3)return;s.e["rs."+d+"."+t[0]]=v}));renderStore();save(cur);return}
+  const bl=e.target.closest("[data-blk]");if(bl){const s=touch(cur);B[bl.dataset.b][2].filter(t=>t[4]!=="cli"&&!(t[6]==="v"&&+bl.dataset.bv===3)).forEach(t=>s.e[bl.dataset.blk+"."+t[0]]=+bl.dataset.bv);renderStore();save(cur);return}
+});
+document.addEventListener("change",e=>{const dt=e.target.dataset&&e.target.dataset.dt;if(dt&&ready&&cur){const s=touch(cur);s[dt]=e.target.value||"";save(cur);renderStore()}});
+document.addEventListener("input",e=>{if(e.target.id==="iTxt")iDraft[cur]=e.target.value;
+  if(e.target.dataset.gk&&ready){const s=touch(cur);s.gobs=Object.assign({},s.gobs||{},{[e.target.dataset.gk]:e.target.value});save(cur)}if(e.target.id==="obs"&&ready){touch(cur).obs=e.target.value;save(cur)}});
+try{const hh=location.hash.slice(1);if(["gantt","pend","lista","painel"].includes(hh))mode=hh;const h=hh.slice(1);if(hh[0]==="l"&&LOJAS.find(l=>l.cod===h))cur=h}catch(_){}
+show();
+(async()=>{
+  if(!window.claude||!claude.use){$("#sync").textContent="Abra no Claude para carregar e salvar.";return}
+  db=await claude.use("db");user=await claude.use("user");
+  if(!db){$("#sync").textContent="Entre na conta para carregar e salvar.";return}
+  try{if(user){uid=await user.id();const m=await user.me();uname=(m&&m.name)||""}}catch(_){}
+  const to=setTimeout(()=>{if(!ready)$("#sync").textContent="Demorando para carregar…"},10000);
+  try{db.collection("transf").onSnapshot(s=>{TR=s.docs.map(d=>Object.assign({id:d.id},JSON.parse(JSON.stringify(d.data()))));const a=document.activeElement;if(a&&a.closest&&a.closest(".inf"))return;show()},()=>{})}catch(_){}
+  try{db.collection("hist").orderBy("ts","desc").limit(40).onSnapshot(s=>{HIST=s.docs.map(d=>JSON.parse(JSON.stringify(d.data())));if(!cur&&mode==="lista")renderList()},()=>{})}catch(_){}
+  db.collection("lojas").onSnapshot(s=>{clearTimeout(to);ready=true;const n={};s.docs.forEach(d=>{n[d.id]=JSON.parse(JSON.stringify(d.data()))});
+    const a=document.activeElement;Object.keys(n).forEach(k=>{if(!tm[k]||!tm[k]._p)BASE[k]=JSON.parse(JSON.stringify(n[k]))});ST=n;$("#sync").textContent="● Sincronizado com o eX Controller — atualiza a cada 15 s";
+    if(a&&(a.id==="obs"||a.closest(".inf")||a.classList.contains("gobs")))return;show()},()=>{$("#sync").textContent="Sincronização interrompida — recarregue a página"});
+})();
+}
+</script>
+</body></html>
