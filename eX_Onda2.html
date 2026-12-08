@@ -180,6 +180,31 @@ h1{font-size:clamp(28px,4vw,44px)}h2{font-size:clamp(22px,2.6vw,30px)}
 .fq.m{color:var(--pa);background:var(--pab)}.fq i{font-style:normal;font-weight:600;opacity:.85}
 .fq.ok{color:var(--ok);background:var(--okb)}
 .trb{border-color:var(--sl)}
+.pcards{display:none}
+@media(max-width:700px){
+ .tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}.tabs button{flex:none}
+ #vpainel .scroll:has(.pt){display:none}.pcards{display:grid;gap:10px}
+ .pcard2{display:grid;gap:6px;text-align:left;width:100%;background:var(--bg);border:1px solid var(--rule);border-left:5px solid var(--ink);border-radius:10px;padding:12px}
+ .pcard2.hp{border-left-color:var(--red)}.pc2h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.pc2p{font-family:"Source Serif 4",serif;font-size:22px}
+ .pc2m{font-size:13px;color:var(--mut)}.pc2m .red{color:var(--red);font-weight:700}.pc2b,.pc2f{display:flex;flex-wrap:wrap;gap:4px}
+ .pk{grid-template-columns:repeat(2,minmax(0,1fr))}.pk div{border-right:0;border-bottom:1px solid var(--rule)}.pk b{font-size:24px}
+ .rtab{min-width:0}.rtab thead{display:none}
+ .rtab tr.rr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 48px;gap:6px;padding:10px 10px;border-bottom:1px solid var(--rule)}
+ .rtab tr.rr td{border:0!important;padding:0}
+ .rtab tr.rr td.rit{grid-column:1/-1;padding:0;min-width:0}
+ .rtab tr.rr td.cc{width:auto;display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--rule)!important;border-radius:8px;padding:6px 2px}
+ .rtab tr.rr td.c-cli::after{content:"Novo cliente"}.rtab tr.rr td.c-ex::after{content:"Estoque eX"}.rtab tr.rr td.c-pre::after{content:"Pré-existente"}
+ .rtab tr.rr td.cc::after{font-size:11px;font-weight:700;color:var(--mut);text-align:center;line-height:1.1}
+ .rtab tr.rr td.sit{grid-column:1/-1;border-left:0!important;padding:0;min-width:0}
+ .rtab tr.rr td:last-child{grid-column:4;grid-row:2;border:0!important;justify-content:center}
+ .rtab tr.rr td:last-child::after{content:""}
+ .rtab tr.rg td{display:block}
+ .sbar{padding:8px 0}.sbp{font-size:20px;min-width:0}
+ .kp{gap:4px 14px;font-size:13px}
+ .blk h3{grid-template-columns:minmax(0,1fr) 50px 44px;font-size:15px}
+ .gob textarea,.rso textarea{font-size:16px}
+}
+
 .blk[class*=" g-"]{--gc:#888;border-color:color-mix(in srgb,var(--gc) 45%,transparent);border-left:6px solid var(--gc);background:color-mix(in srgb,var(--gc) 5%,var(--bg))}
 .blk[class*=" g-"]>h3{background:color-mix(in srgb,var(--gc) 20%,var(--bg));color:color-mix(in srgb,var(--gc) 55%,var(--ink))}
 .blk[class*=" g-"] .qah,.blk[class*=" g-"] .rtab tr.rg td{background:color-mix(in srgb,var(--gc) 13%,var(--bg));color:color-mix(in srgb,var(--gc) 60%,var(--ink));border-top:1px solid color-mix(in srgb,var(--gc) 35%,transparent)}
@@ -545,6 +570,11 @@ function renderPainel(){
     <td class="pc tot"><span class="mb"><i style="width:${p}%;background:${p>=99.95?"var(--ok)":"var(--ink)"}"></i></span><b>${fm(p)}</b></td><td class="fc2">${(()=>{const f=BL.map(b=>[b[1],blockPc(l,bOf(l,b[0]))]).filter(x=>x[1]<99.95);return f.length?f.map(([n,v])=>`<span class="fq ${v<=0?"z":"m"}" title="${esc(n)}: ${Math.round(v)}%">⚑ ${esc(n)}${v>0?` <i>${Math.round(v)}%</i>`:""}</span>`).join(""):`<span class="fq ok">✓ Tudo concluído</span>`})()}</td>
     <td>${fBadge(l)}</td><td>${pa?`<span class="flg">⚑ ${pa}</span>`:""}</td><td>${(()=>{const o=trOut(l.cod).length,i2=trIn(l.cod).length;return (o?`<span class="tri2 out" title="Saídas">⇄ ${o}↑</span>`:"")+(i2?`<span class="tri2 in" title="Entradas">⇄ ${i2}↓</span>`:"")})()}</td><td>${rok}/${it.length}</td><td class="mut">${s.upd?esc(s.upd.slice(8,10)+"/"+s.upd.slice(5,7)+" "+s.upd.slice(11,16)):"a conferir"}</td></tr>`});
   h+=`</tbody></table></div>`;
+  h+=`<div class="pcards">${ord.map(l=>{const s=ST[l.cod]||{},p=storePc(l),pa=abertas(l).length,ent=s.ent||"",vc=ent&&ent<hoje()&&p<99.95,f=BL.map(b=>[b[1],blockPc(l,bOf(l,b[0]))]).filter(x=>x[1]<99.95);
+    return `<button type="button" class="pcard2 ${pa?"hp":""}" data-l="${esc(l.cod)}"><span class="pc2h"><b>(${esc(l.cod)}) ${esc(l.nome)}</b><span class="pc2p">${fm(p)}</span></span><span class="mb"><i style="width:${p}%;background:${p>=99.95?"var(--ok)":"var(--ink)"}"></i></span>
+    <span class="pc2m">${esc(CID[l.cod])} · ${l.eq}${ent?` · <span class="${vc?"red":""}">entrega ${esc(dmy(ent).slice(0,5))}${vc?" vencida":""}</span>`:""}</span>
+    <span class="pc2b">${pa?`<span class="flg">⚑ ${pa}</span>`:""}${fBadge(l)}${autoBadge(l)}</span>
+    <span class="pc2f">${f.length?f.map(([n,v])=>`<span class="fq ${v<=0?"z":"m"}">⚑ ${esc(n)}${v>0?` <i>${Math.round(v)}%</i>`:""}</span>`).join(""):`<span class="fq ok">✓ Tudo concluído</span>`}</span></button>`}).join("")}</div>`;
   const pl=[];LJ.forEach(l=>abertas(l).forEach(p=>pl.push([l,p])));
   const grp=p=>{const b=String(p.blk||"Geral");return b.startsWith("RS485")||b.startsWith("Rede")?"Rede RS485":b.startsWith("QA-IL")?"Iluminação":b.startsWith("MM-")||b.startsWith("Medidores")?"Medidores":b.startsWith("ST-")||b.startsWith("Ar")||b.startsWith("QA-CH")||b.startsWith("QA-SPL")?"Ar-condicionado":b.startsWith("Recebimento")?"Recebimento":b.startsWith("Rede")||/^(QA|MM)-.*/.test(b)?"Rede RS485":b.startsWith("Internet")?"Internet":b.startsWith("Ilum")?"Iluminação":b.startsWith("Levant")?"Levantamento":"Geral"};
   const dias=p=>{const d=p.dt?Math.floor((new Date(hoje()+"T12:00")-new Date(String(p.dt).slice(0,10)+"T12:00"))/864e5):0;return Math.max(0,d)};
