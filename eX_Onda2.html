@@ -108,6 +108,22 @@ h1{font-size:clamp(28px,4vw,44px)}h2{font-size:clamp(22px,2.6vw,30px)}
 .cdone{text-align:center;padding:30px 10px;display:grid;gap:12px}.cdone b{font-size:22px}
 .cobs textarea{width:100%;min-height:90px;font:16px Inter,sans-serif;border:1px solid var(--rule);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)}
 .chi{font-size:13px;color:var(--mut);margin:-4px 0 10px}
+.ctop{position:sticky;top:0;z-index:20;background:var(--bg);padding:6px 0 8px;margin:-12px -14px 10px;padding-left:14px;padding-right:14px;border-bottom:1px solid var(--rule)}
+.ctop .cph{margin:2px 0 8px}
+.ctabs{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px;scrollbar-width:none}.ctabs::-webkit-scrollbar{display:none}
+.ctab{flex:none;min-height:40px;padding:0 12px;border-radius:999px;border:2px solid var(--gc);background:var(--bg);color:color-mix(in srgb,var(--gc) 75%,var(--ink));font-weight:800;font-size:14px;white-space:nowrap}
+.ctab i{font-style:normal;display:inline-block;min-width:20px;padding:0 5px;margin-left:4px;border-radius:99px;background:color-mix(in srgb,var(--gc) 18%,var(--bg));font-size:12px;line-height:20px}.ctab i.ok{background:var(--okb);color:var(--ok)}
+.ctab.on{background:var(--gc);color:#fff}.ctab.on i{background:rgba(255,255,255,.25);color:#fff}
+.cmodes{display:flex;gap:8px;align-items:center;margin-top:8px}.cmodes .mode{flex:1}.cmodes .fl{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600;white-space:nowrap}.cmodes .fl input{width:18px;height:18px}
+.cseg{display:grid;border:1px solid var(--rule);border-radius:10px;overflow:hidden}.cseg.c2{grid-template-columns:1fr 1fr}.cseg.c4{grid-template-columns:repeat(4,1fr)}
+.cseg button{min-height:44px;border:0;border-left:1px solid var(--rule);background:var(--bg);font-size:13px;font-weight:700;color:var(--mut);padding:0 2px}.cseg button:first-child{border-left:0}
+.cseg button.on.b0{background:var(--pan);color:var(--ink)}.cseg button.on.b1{background:var(--pab);color:var(--pa)}.cseg button.on.b2{background:var(--ok);color:#fff}.cseg button.on.b3{background:var(--sl);color:#fff}
+.mode button.on{background:var(--ink)!important;color:var(--bg)!important}
+.clist{display:grid;gap:0;padding-bottom:20px}
+.cgh{margin:14px 0 4px;padding:8px 12px;border-radius:8px;background:var(--gc);color:#fff;font-weight:800}
+.cuh{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:6px 0;border-bottom:2px solid var(--gc);font-weight:800;color:color-mix(in srgb,var(--gc) 70%,var(--ink));font-size:14px}
+.crow{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--rule)}.crow .cq{font-weight:600;font-size:15px}.crow.dn .cq{color:var(--ok)}.crow .cq small{color:var(--mut);font-weight:400}
+.obtn.sm{min-height:32px;font-size:12px}
 </style>
 <section id="vcampo" hidden></section>
 <section class="band" id="vpainel" hidden style="padding-top:0;max-width:1340px"></section>
@@ -568,43 +584,55 @@ function citems(l,g){const out=[];const push=(key,b,t,unit,extra)=>out.push(Obje
 const cval=(l,it)=>{const i=it.key.lastIndexOf(".");return get(l,it.key.slice(0,i),it.key.slice(i+1))};
 const cdone=(l,it)=>{const i=it.key.lastIndexOf(".");return it.cli?cval(l,it)===2:val(l,it.b,it.key.slice(i+1),it.key.slice(0,i))>=1};
 const cpct=(l,g)=>g==="rec"?(()=>{const it=recOf(l);return it.length?it.filter(i=>recOk(l,i)).length/it.length*100:100})():blockPc(l,g==="ar"?arKey(l):g);
+const CORD=[["rec","Receb."],["lev","Levant."],["il","Ilum."],["ar","Ar"],["med","Medid."],["rs","RS485"],["net","Net"]];
+const CNM={geral:"Geral",rec:"Recebimento",lev:"Levantamento",il:"Iluminação",ar:"Ar-condicionado",med:"Medidores",rs:"Rede RS485",net:"Internet",obs:"Observação do dia"};
+function gItems(l,g){if(g==="geral")return CORD.flatMap(([x])=>gItems(l,x));
+  if(g==="rec")return recOf(l).map(i=>({kind:"rec",g:"rec",key:i,unit:i.startsWith("QA")?"QAs":i.startsWith("ST-")?"Sensores":i.startsWith("TCs")?"TCs":"Medidores",q:i}));
+  return citems(l,g).map(it=>Object.assign({kind:"act",g},it,{unit:it.unit}))}
+const iDone=(l,it)=>it.kind==="rec"?(recOk(l,it.key)&&!trOutOf(l,it.key)):cdone(l,it);
+const iVal=(l,it)=>it.kind==="rec"?(isPre(l,it.key)?3:origOf(l,it.key)==="ex"?4:recOk(l,it.key)?2:0):cval(l,it);
+function ctrl(l,it,big){const v=iVal(l,it);
+  if(it.kind==="rec"){const to=trOutOf(l,it.key),og=isPre(l,it.key)?"pre":origOf(l,it.key)==="ex"?"ex":"cli",ok=recOk(l,it.key);
+    return `<div class="${big?"cbtn":"cseg c4"}">${[["0","Aguardando",og==="cli"&&!ok],["2","Recebido",og==="cli"&&ok],["ex","Estoque eX",og==="ex"],["pre","Já existia",og==="pre"]].map(([k,x,on],ix)=>`<button type="button" class="${["b0","b2","b1","b3"][ix]} ${on&&!to?"on":""}" data-crk="${esc(it.key)}" data-crv="${k}">${x}</button>`).join("")}</div>${to?`<span class="d">⇄ transferido para ${esc(lnm(to.para))}</span>`:""}`}
+  const opts=it.cli?[[0,"Pendente"],[2,"Confirmado"]]:it.bin?[[0,"Não"],[2,"Sim"]]:[[0,"Não"],[1,"Parcial"],[2,"Feito"],[3,"Existe"]];
+  return `<div class="${big?"cbtn":"cseg c"+opts.length}">${opts.map(([n,x])=>`<button type="button" class="b${n} ${v===n?"on":""}" data-ck="${esc(it.key)}" data-cv2="${n}">${x}</button>`).join("")}</div>`}
 function renderCampo(){const el=$("#vcampo");let h=`<div class="cp">`;const l=LOJAS.find(x=>x.cod===cm.l);
   if(cm.v==="home"||!l){cm.v="home";
     h+=`<div class="cph"><div class="t"><b>Operação diária · Onda 2</b><small>Olá${uname?", "+esc(uname):""} · ${esc(dmy(hoje()))} · toque na loja em que você está</small></div></div>`;
     const ls=LOJAS.slice().sort((a,b)=>{const ua=((ST[a.cod]||{}).upd||""),ub=((ST[b.cod]||{}).upd||"");return ub.localeCompare(ua)});
     h+=`<div class="cbig">${ls.map(x=>{const p=storePc(x),pa=abertas(x).length;return `<button type="button" class="ctile" data-cl="${esc(x.cod)}"><b>(${esc(x.cod)}) ${esc(x.nome)}</b><span class="p">${fm(p)}</span><span class="mb"><i style="width:${p}%"></i></span><small>${esc(CID[x.cod]||"")} · Equipe ${x.eq}${pa?` · <span style="color:var(--red);font-weight:700">⚑ ${pa} pendência${pa>1?"s":""}</span>`:""}${fCount(x).n?` · <span style="color:#6b2fa8;font-weight:700">▲ falta material</span>`:""}</small></button>`}).join("")}</div>`;
-  }else if(cm.v==="loja"){
-    h+=`<div class="cph"><button type="button" class="bk" data-cv="home">‹</button><div class="t"><b>(${esc(l.cod)}) ${esc(l.nome)}</b><small>${fm(storePc(l))} concluído · escolha o que vai preencher</small></div></div>${autoBadge(l)}${fBadge(l)}`;
-    const G=[["rec","Recebimento de material"],["lev","Levantamento"],["il","Iluminação"],["ar","Ar-condicionado"],["med","Medidores de energia"],["rs","Rede RS485"],["net","Internet"],["obs","Observação do dia (instalador)"]];
-    h+=`<div class="cbig" style="margin-top:10px">${G.map(([g,n])=>{if(g==="obs")return `<button type="button" class="ctile" style="--gc:${CG.obs}" data-cg="obs"><b>✎ ${n}</b><span></span><small>${((ST[l.cod]||{}).inst||[]).length} registro(s) · anote o que fez, o que travou, o que falta</small></button>`;
-      const p=cpct(l,g),its=g==="rec"?recOf(l):citems(l,g),falta=g==="rec"?its.filter(i=>!recOk(l,i)).length:its.filter(i=>!cdone(l,i)).length;
-      return `<button type="button" class="ctile" style="--gc:${CG[g]}" data-cg="${g}"><b>${n}</b><span class="p">${Math.round(p)}%</span><span class="mb"><i style="width:${p}%"></i></span><small>${falta?`faltam ${falta} de ${its.length}`:`✓ tudo feito (${its.length})`}</small></button>`}).join("")}</div>`;
-  }else if(cm.v==="obs"){const s=ST[l.cod]||{};
-    h+=`<div class="cph"><button type="button" class="bk" data-cv="loja">‹</button><div class="t"><b>Observação do dia</b><small>(${esc(l.cod)}) ${esc(l.nome)}</small></div></div>
-    <div class="ccard" style="--gc:${CG.obs}"><div class="cobs"><textarea id="cObsTxt" placeholder="O que foi feito hoje, o que travou, o que falta, material que precisa">${esc(iDraft[l.cod]||"")}</textarea></div>
+    h+=`</div>`;el.innerHTML=h;cmSave();return}
+  const g=cm.g&&CNM[cm.g]?cm.g:"geral";cm.g=g;
+  /* cabeçalho + abas */
+  h+=`<div class="ctop"><div class="cph"><button type="button" class="bk" data-cv="home" aria-label="Voltar às lojas">‹</button><div class="t"><b>(${esc(l.cod)}) ${esc(l.nome)}</b><small>${fm(storePc(l))} concluído · ${esc(CID[l.cod]||"")}</small></div></div>
+  <div class="ctabs">${[["geral","Geral"],...CORD,["obs","Obs."]].map(([k,n])=>{const c=k==="obs"?((ST[l.cod]||{}).inst||[]).length:gItems(l,k).filter(x=>!iDone(l,x)).length;
+    return `<button type="button" class="ctab ${g===k?"on":""}" style="--gc:${CG[k]||"#121212"}" data-ctab="${k}">${n}${k==="obs"?(c?` <i>${c}</i>`:""):c?` <i>${c}</i>`:` <i class="ok">✓</i>`}</button>`}).join("")}</div>`;
+  if(g!=="obs")h+=`<div class="cmodes"><div class="cseg c2 mode"><button type="button" class="${cm.mode!=="passo"?"on b2":""}" data-cmode="grupo">☰ Grupo todo</button><button type="button" class="${cm.mode==="passo"?"on b2":""}" data-cmode="passo">▶ Passo a passo</button></div><label class="fl"><input type="checkbox" data-copt="falta" ${cm.falta?"checked":""}> Só o que falta</label></div>`;
+  h+=`</div>`;
+  if(g==="obs"){const s=ST[l.cod]||{};
+    h+=`<div class="ccard" style="--gc:${CG.obs}"><span class="u">OBSERVAÇÃO DO DIA</span><div class="cobs"><textarea id="cObsTxt" placeholder="O que foi feito hoje, o que travou, o que falta, material que precisa">${esc(iDraft[l.cod]||"")}</textarea></div>
     <div class="cbtn" style="grid-template-columns:1fr"><button type="button" class="on b2" data-cobs="1">Salvar observação</button></div></div>
-    <div style="margin-top:14px;display:grid;gap:8px">${(s.inst||[]).slice().reverse().slice(0,10).map(x=>`<div class="ient" style="border:1px solid var(--rule);border-radius:10px"><div class="ih"><b>${esc(x.nome||"")}</b> · ${esc(dmy(x.data))}</div><div class="it">${esc(x.txt)}</div></div>`).join("")}</div>`;
-  }else{const g=cm.g,isRec=g==="rec";
-    const all=isRec?recOf(l).map(i=>({rec:1,key:i,q:i,unit:"Recebimento"})):citems(l,g);
-    const list=cm.falta?all.filter(it=>isRec?!recOk(l,it.key):!cdone(l,it)):all;
-    const n=list.length;if(cm.i>=n)cm.i=Math.max(0,n-1);const it=list[cm.i];
-    const nm=({rec:"Recebimento",lev:"Levantamento",il:"Iluminação",ar:"Ar-condicionado",med:"Medidores",rs:"Rede RS485",net:"Internet"})[g];
-    h+=`<div class="cph"><button type="button" class="bk" data-cv="loja">‹</button><div class="t"><b>${nm}</b><small>(${esc(l.cod)}) ${esc(l.nome)} · ${Math.round(cpct(l,g))}% do grupo</small></div></div>
-    <div class="copt"><label><input type="checkbox" data-copt="falta" ${cm.falta?"checked":""}> Só o que falta</label><label><input type="checkbox" data-copt="auto" ${cm.auto?"checked":""}> Avançar sozinho</label></div>`;
-    h+=`<div class="cdots">${list.map((x,ix)=>{const v=isRec?(recOk(l,x.key)?2:0):cval(l,x);return `<i class="${v===3?"e":v===2?"f":v===1?"p":""} ${ix===cm.i?"c":""}"></i>`}).join("")}</div>`;
-    if(!it){h+=`<div class="cdone"><b>✓ Nada faltando em ${nm}</b><span class="mut">Desmarque "Só o que falta" para revisar tudo.</span><button type="button" class="pres" data-cv="loja" style="min-height:52px">Voltar à loja</button></div>`}
-    else if(isRec){const ok=recOk(l,it.key),og=origOf(l,it.key)||"cli",to=trOutOf(l,it.key);
-      h+=`<div class="ccard" style="--gc:${CG.rec}"><span class="u">RECEBIMENTO · ${cm.i+1} de ${n}</span><span class="q">${esc(it.key)}</span>${to?`<span class="d">⇄ transferido para ${esc(lnm(to.para))}</span>`:""}
-      <div class="cbtn"><button type="button" class="b0 ${!ok&&og==="cli"?"on":""}" data-crec="0">Aguardando</button><button type="button" class="b2 ${ok&&og==="cli"?"on":""}" data-crec="2">Recebido</button><button type="button" class="b1 ${og==="ex"?"on":""}" data-corig="ex">Estoque eX</button><button type="button" class="b3 ${og==="pre"?"on":""}" data-corig="pre">Já existia</button></div></div>`}
-    else{const v=cval(l,it),ef=cdone(l,it),opts=it.cli?[[0,"Pendente"],[2,"Confirmado"]]:it.bin?[[0,"Não"],[2,"Sim"]]:[[0,"Não"],[1,"Parcial"],[2,"Feito"],[3,"Já existe"]];
-      h+=`<div class="ccard" style="--gc:${CG[g]}"><span class="u">${esc(it.unit)} · ${cm.i+1} de ${n}</span><span class="q">${esc(it.q)}</span>${it.d?`<span class="d">${esc(it.d)}</span>`:""}${it.cli?`<span class="d"><b>Passo do cliente</b> — não entra no avanço</span>`:""}${!ef&&v>=2?`<span class="d" style="color:var(--pa)">Marcado, mas só conta com o QA instalado</span>`:ef&&v<2&&!it.cli?`<span class="d" style="color:var(--ok)">Conta como feito pela regra</span>`:""}
-      <div class="cbtn">${opts.map(([n2,x])=>`<button type="button" class="b${n2} ${v===n2?"on":""}" data-cset="${n2}">${x}</button>`).join("")}</div>
-      ${it.kk?`<button type="button" class="obtn" data-oopen="${esc(it.kk)}">${(ST[l.cod]||{}).gobs&&(ST[l.cod].gobs[it.kk])?"✎ ver/editar observação de "+esc(it.unit.split(" · ")[0]):"+ Observação / pendência de "+esc(it.unit.split(" · ")[0])}</button>`:""}
-      ${it.kk&&oOpen.has(it.kk)?`<div class="rso"><textarea class="gobs" data-gk="${esc(it.kk)}" placeholder="Observação">${esc(((ST[l.cod]||{}).gobs||{})[it.kk]||"")}</textarea>${pendCtl(l.cod,"g:"+it.kk,((ST[l.cod]||{}).gp||{})[it.kk])}</div>`:""}</div>`}
-    h+=`<div class="cnav"><button type="button" data-cmv="-1" ${cm.i<=0?"disabled":""}>‹ Anterior</button><span>${n?cm.i+1:0} / ${n}</span><button type="button" class="nx" data-cmv="1" ${cm.i>=n-1?"disabled":""}>Próximo ›</button></div>`;
-    h+=`<div class="chi">Tudo salva sozinho no eX Controller.</div>`}
+    <div style="margin-top:14px;display:grid;gap:8px">${(s.inst||[]).slice().reverse().slice(0,15).map(x=>`<div class="ient" style="border:1px solid var(--rule);border-radius:10px"><div class="ih"><b>${esc(x.nome||"")}</b> · ${esc(dmy(x.data))}</div><div class="it">${esc(x.txt)}</div></div>`).join("")}</div>`;
+    h+=`</div>`;el.innerHTML=h;cmSave();return}
+  const all=gItems(l,g),list=cm.falta?all.filter(x=>!iDone(l,x)):all;
+  if(!list.length){h+=`<div class="cdone"><b>✓ Nada faltando em ${CNM[g]}</b><span class="mut">Desmarque "Só o que falta" para revisar tudo.</span></div>`}
+  else if(cm.mode==="passo"){if(cm.i>=list.length)cm.i=list.length-1;if(cm.i<0)cm.i=0;const it=list[cm.i];
+    h+=`<div class="cdots">${list.map((x,ix)=>{const v=iVal(l,x);return `<i class="${iDone(l,x)?(v===3?"e":"f"):v===1?"p":""} ${ix===cm.i?"c":""}"></i>`}).join("")}</div>`;
+    const ef=it.kind==="act"&&cdone(l,it),v=iVal(l,it);
+    h+=`<div class="ccard" style="--gc:${CG[it.g]}"><span class="u">${g==="geral"?esc(CNM[it.g])+" · ":""}${esc(it.unit)} · ${cm.i+1} de ${list.length}</span><span class="q">${esc(it.q)}</span>${it.d?`<span class="d">${esc(it.d)}</span>`:""}${it.cli?`<span class="d"><b>Passo do cliente</b> — não entra no avanço</span>`:""}${it.kind==="act"&&!ef&&v>=2?`<span class="d" style="color:var(--pa)">Marcado, mas só conta com o QA instalado</span>`:it.kind==="act"&&ef&&v<2&&!it.cli?`<span class="d" style="color:var(--ok)">Conta como feito pela regra</span>`:""}
+    ${ctrl(l,it,true)}${obsLink(l,it)}</div>`;
+    h+=`<div class="cnav"><button type="button" data-cmv="-1" ${cm.i<=0?"disabled":""}>‹ Anterior</button><span>${cm.i+1} / ${list.length}</span><button type="button" class="nx" data-cmv="1" ${cm.i>=list.length-1?"disabled":""}>Próximo ›</button></div>`}
+  else{let lastG="",lastU="";
+    h+=`<div class="clist">`;list.forEach(it=>{if(g==="geral"&&it.g!==lastG){lastG=it.g;lastU="";h+=`<div class="cgh" style="--gc:${CG[it.g]}">${esc(CNM[it.g])}</div>`}
+      if(it.unit!==lastU){lastU=it.unit;h+=`<div class="cuh" style="--gc:${CG[it.g]}"><span>${esc(it.unit)}</span>${it.kk?obsLink(l,it,true):""}</div>${it.kk&&oOpen.has(it.kk)?obsBox(l,it.kk):""}`}
+      h+=`<div class="crow ${iDone(l,it)?"dn":""}" style="--gc:${CG[it.g]}"><div class="cq">${esc(it.q)}${it.cli?" <small>(passo do cliente)</small>":""}</div>${ctrl(l,it,false)}</div>`});
+    h+=`</div>`}
+  const gi=[["geral"],...CORD].findIndex(x=>x[0]===g),nxt=[["geral"],...CORD,["obs"]][gi+1],prv=gi>0?[["geral"],...CORD][gi-1]:null;
+  if(cm.mode!=="passo"||!list.length)h+=`<div class="cnav"><button type="button" data-ctab="${prv?prv[0]:""}" ${prv?"":"disabled"}>‹ ${prv?esc(CNM[prv[0]]):"Grupo"}</button><span></span><button type="button" class="nx" data-ctab="${nxt?nxt[0]:""}" ${nxt?"":"disabled"}>${nxt?esc(CNM[nxt[0]]):"Fim"} ›</button></div>`;
   h+=`</div>`;el.innerHTML=h;cmSave()}
-function cAfter(v){if(cm.auto&&(!cm.falta||v<2))cm.i++;renderCampo()}
+function obsLink(l,it,small){if(!it.kk)return "";const s=ST[l.cod]||{},t=(s.gobs||{})[it.kk],gp=(s.gp||{})[it.kk],pd=gp&&gp.on&&!gp.res;
+  return `<button type="button" class="obtn ${small?"sm":""}" data-oopen="${esc(it.kk)}">${pd?"⚑ pendência":t?"✎ obs.":"+ obs."}</button>`}
+function obsBox(l,k){const s=ST[l.cod]||{};return `<div class="rso"><textarea class="gobs" data-gk="${esc(k)}" placeholder="Observação">${esc((s.gobs||{})[k]||"")}</textarea>${pendCtl(l.cod,"g:"+k,(s.gp||{})[k])}</div>`}
 let mode="painel";const pfil={l:"",g:""};
 const CID={"903":"Anápolis","817":"Goiânia","930":"Goiânia","936":"Goiânia","929":"Goiânia","61":"Brasília","931":"Aparecida de Goiânia","935":"Aparecida de Goiânia","922":"Rio Verde","297":"Gama","343":"Taguatinga","14":"Taguatinga","900":"Valparaíso de Goiás","320":"Recanto das Emas","904":"Itumbiara","295":"Brasília"};
 const UFC={"Valparaíso de Goiás":"GO (entorno DF)"};
@@ -720,18 +748,23 @@ function save(cod){if(!db){toast("Sem conexão: não salvou");return}
 function touch(cod){if(!ST[cod])ST[cod]={e:{}};if(!ST[cod].e)ST[cod].e={};return ST[cod]}
 document.addEventListener("click",e=>{
   if(CAMPO){const t=e.target;
-    const cl=t.closest("[data-cl]");if(cl){cm.l=cl.dataset.cl;cm.v="loja";renderCampo();window.scrollTo(0,0);return}
+    const cl=t.closest("[data-cl]");if(cl){cm.l=cl.dataset.cl;cm.v="loja";cm.g=cm.g||"geral";cm.i=0;cur=cm.l;renderCampo();window.scrollTo(0,0);return}
     const cv=t.closest("[data-cv]");if(cv){cm.v=cv.dataset.cv;renderCampo();window.scrollTo(0,0);return}
-    const cg=t.closest("[data-cg]");if(cg){cm.g=cg.dataset.cg;cm.i=0;cm.v=cg.dataset.cg==="obs"?"obs":"grupo";cur=cm.l;renderCampo();window.scrollTo(0,0);return}
+    const tb=t.closest("[data-ctab]");if(tb){if(!tb.dataset.ctab)return;cm.g=tb.dataset.ctab;cm.i=0;cm.v="loja";renderCampo();window.scrollTo(0,0);return}
+    const md=t.closest("[data-cmode]");if(md){cm.mode=md.dataset.cmode;cm.i=0;renderCampo();return}
     const mv=t.closest("[data-cmv]");if(mv){cm.i=Math.max(0,cm.i+(+mv.dataset.cmv));renderCampo();return}
     const co=t.closest("input[data-copt]");if(co){cm[co.dataset.copt]=co.checked;cm.i=0;renderCampo();return}
-    if(!ready&&t.closest("[data-cset],[data-crec],[data-corig],[data-cobs]")){toast("Aguarde carregar");return}
-    const l=LOJAS.find(x=>x.cod===cm.l);cur=cm.l;
-    const cs=t.closest("[data-cset]");if(cs&&l){const its=citems(l,cm.g),list=cm.falta?its.filter(x=>!cdone(l,x)):its,it=list[cm.i];if(!it)return;const s=touch(cur);s.e[it.key]=+cs.dataset.cset;save(cur);cAfter(+cs.dataset.cset);return}
-    const cr=t.closest("[data-crec]");if(cr&&l){const all=recOf(l),list=cm.falta?all.filter(i=>!recOk(l,i)):all,i=list[cm.i];if(!i)return;const s=touch(cur);s.orig=Object.assign({},s.orig||{},{[i]:"cli"});s.rec=Object.assign({},s.rec||{},{[i]:+cr.dataset.crec});if(i.startsWith("MM-"))s.reuse=Object.assign({},s.reuse||{},{[i.slice(3)]:false});save(cur);cAfter(+cr.dataset.crec);return}
-    const cor=t.closest("[data-corig]");if(cor&&l){const all=recOf(l),list=cm.falta?all.filter(i=>!recOk(l,i)):all,i=list[cm.i];if(!i)return;const k=cor.dataset.corig,s=touch(cur);s.orig=Object.assign({},s.orig||{},{[i]:k});if(i.startsWith("MM-"))s.reuse=Object.assign({},s.reuse||{},{[i.slice(3)]:k==="pre"});if(i.startsWith("TCs de MM-"))s.tcs=Object.assign({},s.tcs||{},{[i.slice(10)]:k==="pre"?["E","E","E"]:["N","N","N"]});save(cur);cAfter(2);return}
-    const cob=t.closest("[data-cobs]");if(cob&&l){const tx=($("#cObsTxt").value||"").trim();if(!tx){toast("Escreva a observação");return}const s=touch(cur);s.inst=(s.inst||[]).concat([{nome:uname||"",data:hoje(),blk:"Geral",txt:tx,ts:nowLocal(),por:uname||""}]);iDraft[cur]="";save(cur);toast("Observação salva");renderCampo();return}
     const oo=t.closest("[data-oopen]");if(oo){const k=oo.dataset.oopen;oOpen.has(k)?oOpen.delete(k):oOpen.add(k);renderCampo();return}
+    const l=LOJAS.find(x=>x.cod===cm.l);if(l)cur=cm.l;
+    const ck=t.closest("[data-ck]");const crk=t.closest("[data-crk]");const cob=t.closest("[data-cobs]");
+    if((ck||crk||cob)&&!ready){toast("Aguarde carregar");return}
+    const step=()=>{if(cm.mode==="passo"&&!cm.falta)cm.i++;renderCampo()};
+    if(ck&&l){const s=touch(cur);s.e[ck.dataset.ck]=+ck.dataset.cv2;save(cur);if(cm.mode==="passo"&&cm.falta&&+ck.dataset.cv2<2)cm.i++;step();return}
+    if(crk&&l){const i=crk.dataset.crk,k=crk.dataset.crv,s=touch(cur);const tx=trOutOf(l,i);if(tx)db.doc("transf/"+tx.id).delete().catch(()=>{});
+      if(k==="ex"||k==="pre"){s.orig=Object.assign({},s.orig||{},{[i]:k});if(i.startsWith("MM-"))s.reuse=Object.assign({},s.reuse||{},{[i.slice(3)]:k==="pre"});if(i.startsWith("TCs de MM-"))s.tcs=Object.assign({},s.tcs||{},{[i.slice(10)]:k==="pre"?["E","E","E"]:["N","N","N"]})}
+      else{s.orig=Object.assign({},s.orig||{},{[i]:"cli"});s.rec=Object.assign({},s.rec||{},{[i]:+k});if(i.startsWith("MM-"))s.reuse=Object.assign({},s.reuse||{},{[i.slice(3)]:false});if(cm.mode==="passo"&&cm.falta&&k==="0")cm.i++}
+      save(cur);step();return}
+    if(cob&&l){const tx=($("#cObsTxt").value||"").trim();if(!tx){toast("Escreva a observação");return}const s=touch(cur);s.inst=(s.inst||[]).concat([{nome:uname||"",data:hoje(),blk:"Geral",txt:tx,ts:nowLocal(),por:uname||""}]);iDraft[cur]="";save(cur);toast("Observação salva");renderCampo();return}
   }
   const svF=()=>{try{localStorage.setItem("onda2_fl",JSON.stringify(FL))}catch(_){}show()};
   if(e.target.closest("[data-fclr]")){FL=FL0();svF();return}
