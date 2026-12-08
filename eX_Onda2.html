@@ -138,6 +138,7 @@ h1{font-size:clamp(28px,4vw,44px)}h2{font-size:clamp(22px,2.6vw,30px)}
 .cmxs{width:100%;text-align:left;border:0;border-left:5px solid var(--gc);background:color-mix(in srgb,var(--gc) 8%,var(--bg));padding:8px 10px;font-size:13px;color:var(--mut);min-height:40px}.cmxs b{float:right}.cmxs.on{color:var(--ink);font-weight:700}
 .cmore{justify-self:start;border:0;background:none;color:var(--sl);font-size:12px;font-weight:700;min-height:30px;padding:0}
 .crx{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.cc2{flex-wrap:wrap}.cin{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);margin-left:auto}.cin input{width:70px;min-height:40px;font:16px Inter,sans-serif;text-align:center;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink)}
 .cseg.c3{grid-template-columns:repeat(3,1fr)}
 .cp .dts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cp .ctop{border-bottom:4px solid var(--ag)}
@@ -610,6 +611,7 @@ function citems(l,g){const out=[];const push=(key,b,t,unit,extra)=>out.push(Obje
 const cval=(l,it)=>{const i=it.key.lastIndexOf(".");return get(l,it.key.slice(0,i),it.key.slice(i+1))};
 const cdone=(l,it)=>{const i=it.key.lastIndexOf(".");return it.cli?cval(l,it)===2:val(l,it.b,it.key.slice(i+1),it.key.slice(0,i))>=1};
 const cpct=(l,g)=>g==="rec"?(()=>{const it=recOf(l);return it.length?it.filter(i=>recOk(l,i)).length/it.length*100:100})():blockPc(l,g==="ar"?arKey(l):g);
+const CREF={"935":{"SV1":13,"Docas":5},"295":{"SV1":4,"SV2":15},"61":{"SV1":13,"SV2":13,"Docas":5},"320":{"SV1":14,"Docas":5},"297":{"SV1":17,"Docas":5},"929":{"SV1":18,"SV2":20,"Docas":10,"Depósito":8},"817":{"SV2":3}};
 const CORD=[["rec","Receb."],["lev","Levant."],["il","Ilum."],["ar","Ar"],["med","Medid."],["rs","RS485"],["net","Net"]];
 const CNM={dados:"Dados da loja",geral:"Geral",rec:"Recebimento",lev:"Levantamento",il:"Iluminação",ar:"Ar-condicionado",med:"Medidores",rs:"Rede RS485",net:"Internet",obs:"Observação do dia"};
 function gItems(l,g){if(g==="geral")return CORD.flatMap(([x])=>gItems(l,x));
@@ -645,7 +647,8 @@ function renderCampo(){const el=$("#vcampo");let h=`<div class="cp" style="--ag:
     <div class="cli2"><b>Medidores do ar</b><span class="cd">${mm.length?esc(mm.map(m=>"MM-"+m).join(" · ")):"—"}</span></div>
     <div class="cgo" style="--gc:${CG.ar};margin:0"><span>Observação geral do ar</span><button type="button" class="obtn sm" data-oopen="ar">${gp&&gp.on&&!gp.res?"⚑ pendência":ob?"✎ obs.":"+ obs."}</button></div>${oOpen.has("ar")?obsBox(l,"ar"):""}</div>`}
     if(l.ar==="ch")h+=`<div class="csec" style="--gc:${CG.ar}"><div class="cst">Chiller</div><div class="cd">${isAuto(l)?"Automatizado: adequação do QD-CAG, chicote, ligação no QD-CAG e cabo de alimentação já existem — entra só a troca do QA e a validação.":"Sem automação anterior: exige adequação de comandos no QD-CAG."}</div><div class="cbtn"><button type="button" class="b2 ${isAuto(l)?"on":""}" data-auto="1">Automatizado</button><button type="button" class="b1 ${isAuto(l)?"":"on"}" data-auto="0">Sem automação</button></div></div>`;
-    h+=`<div class="csec" style="--gc:${CG.il}"><div class="cst">QAs de iluminação (${qasOf(l).length})</div>${qasOf(l).map(q=>`<div class="cli2"><b>QA-IL-${esc(q)}</b><button type="button" class="del" data-qdel="${esc(q)}" data-u="il">Remover</button></div>`).join("")}<div class="cadd"><input id="qnew_il" placeholder="Novo QA (ex.: SV3)"><button type="button" data-qadd="il">+ Adicionar</button></div></div>`;
+    {const cc=s.circ||{},tot=qasOf(l).reduce((a,q)=>a+(+cc[q]||0),0),ref=CREF[l.cod]||{};
+    h+=`<div class="csec" style="--gc:${CG.il}"><div class="cst">QAs de iluminação (${qasOf(l).length}) · ${tot} circuitos</div><div class="cd">Quantidade de circuitos automatizados em cada QA (máximo 15 por QA). Base do contrato: 3 QAs e 35 circuitos — acima disso é adicional.</div>${qasOf(l).map(q=>{const v=cc[q];return `<div class="cli2 cc2"><b>QA-IL-${esc(q)}</b><label class="cin"><input type="number" inputmode="numeric" min="0" max="60" data-circ="${esc(q)}" value="${v==null?"":esc(v)}" placeholder="${ref[q]!=null?"lev. "+ref[q]:"nº"}"> circuitos</label>${+v>15?`<span class="flg">acima de 15</span>`:""}<button type="button" class="del" data-qdel="${esc(q)}" data-u="il">Remover</button></div>`}).join("")}${tot>35?`<div class="cd" style="color:#6b2fa8;font-weight:700">${tot} circuitos: ${tot-35} acima da base de 35 (adicional intra-contrato)</div>`:""}<div class="cadd"><input id="qnew_il" placeholder="Novo QA (ex.: SV3)"><button type="button" data-qadd="il">+ Adicionar</button></div></div>`;}
     h+=`<div class="csec" style="--gc:${CG.med}"><div class="cst">Medidores (${mmsOf(l).length})</div>${mmsOf(l).map(m=>`<div class="cli2"><b>MM-${esc(m)}</b><span class="cd">${reuse(l,m)?"pré-existente reutilizado":"novo"}</span><button type="button" class="del" data-qdel="${esc(m)}" data-u="med">Remover</button></div>`).join("")}<div class="cadd"><input id="qnew_med" placeholder="Novo medidor (ex.: QGBT2)"><button type="button" data-qadd="med">+ Adicionar</button></div><div class="cd">Novo/reutilizado e TCs de cada medidor: na aba Medid.</div></div>`;
     const so=trOut(l.cod),si=trIn(l.cod);
     h+=`<div class="csec" style="--gc:#d97706"><div class="cst">⇄ Transferências (${so.length} saída · ${si.length} entrada)</div>${so.map(t=>`<div class="ctr"><b>SAIU → ${esc(lnm(t.para))}</b><span>${esc(t.item)}${t.qtd>1?" × "+t.qtd:""} · ${esc(dmy(t.data))}</span><span class="cd">${t.ok?"✓ recebido no destino":"aguardando confirmação no destino"}</span><button type="button" class="del" data-trdel="${esc(t.id)}">Apagar</button></div>`).join("")}${si.map(t=>`<div class="ctr in"><b>← ENTROU de ${esc(lnm(t.de))}</b><span>${esc(t.item)}${t.qtd>1?" × "+t.qtd:""} · ${esc(dmy(t.data))}</span>${t.ok?`<span class="cd">✓ recebido</span>`:`<button type="button" class="pres" data-trok="${esc(t.id)}">✓ Confirmar recebimento</button>`}</div>`).join("")}
@@ -667,7 +670,7 @@ function renderCampo(){const el=$("#vcampo");let h=`<div class="cp" style="--ag:
     h+=`<div class="cnav"><button type="button" data-cmv="-1" ${cm.i<=0?"disabled":""}>‹ Anterior</button><span>${cm.i+1} / ${list.length}</span><button type="button" class="nx" data-cmv="1" ${cm.i>=list.length-1?"disabled":""}>Próximo ›</button></div>`}
   else{let lastG="",lastU="";
     h+=`<div class="clist">`;list.forEach(it=>{if(g==="geral"&&it.g!==lastG){lastG=it.g;lastU="";h+=`<div class="cgh" style="--gc:${CG[it.g]}">${esc(CNM[it.g])}</div>`}
-      if(it.unit!==lastU){lastU=it.unit;h+=`<div class="cuh" style="--gc:${CG[it.g]}"><span>${esc(it.unit)}</span>${it.kk?obsLink(l,it,true):""}</div>${it.kk&&oOpen.has(it.kk)?obsBox(l,it.kk):""}${it.g==="med"&&it.kk?mmExtra(l,it.kk.slice(4)):""}`}
+      if(it.unit!==lastU){lastU=it.unit;const cq=it.g==="il"&&it.kk?(((ST[l.cod]||{}).circ||{})[it.kk.slice(3)]):null;h+=`<div class="cuh" style="--gc:${CG[it.g]}"><span>${esc(it.unit)}${cq!=null&&cq!==""?` · ${esc(cq)} circuitos`:""}</span>${it.kk?obsLink(l,it,true):""}</div>${it.kk&&oOpen.has(it.kk)?obsBox(l,it.kk):""}${it.g==="med"&&it.kk?mmExtra(l,it.kk.slice(4)):""}`}
       h+=`<div class="crow ${iDone(l,it)?"dn":""}" style="--gc:${CG[it.g]}"><div class="cq">${esc(it.q)}${it.cli?" <small>(passo do cliente — não entra no avanço)</small>":""}${it.d?`<small class="cdd">${esc(it.d)}</small>`:""}${it.kind==="act"&&!cdone(l,it)&&iVal(l,it)>=2?`<small class="cdd" style="color:var(--pa)">Marcado, mas só conta com o QA instalado</small>`:it.kind==="act"&&cdone(l,it)&&iVal(l,it)<2&&!it.cli?`<small class="cdd" style="color:var(--ok)">Conta como feito pela regra</small>`:""}</div>${ctrl(l,it,false)}${it.kind==="rec"?recExtra(l,it.key):""}</div>`});
     h+=`</div>`}
   const gi=[["geral"],...CORD].findIndex(x=>x[0]===g),nxt=[["geral"],...CORD,["obs"]][gi+1],prv=gi>0?[["geral"],...CORD][gi-1]:null;
@@ -789,13 +792,14 @@ function diffOf(l,s,o){o=o||{};const out=[];const e=s.e||{},oe=o.e||{};
   const rc=s.rec||{},orc=o.rec||{};new Set([...Object.keys(rc),...Object.keys(orc)]).forEach(k=>{if((rc[k]||0)!==(orc[k]||0))out.push(`Recebimento · ${k}: ${(rc[k]||0)===2?"Recebido":"Aguardando"}`)});
   if((s.ent||"")!==(o.ent||""))out.push(`Entrega: ${dmy(s.ent)||"—"}`);if((s.ini||"")!==(o.ini||""))out.push(`Início: ${dmy(s.ini)||"—"}`);
   {const g1=s.orig||{},g0=o.orig||{};new Set([...Object.keys(g1),...Object.keys(g0)]).forEach(k=>{if((g1[k]||"")!==(g0[k]||""))out.push(`Origem · ${k}: ${({cli:"novo do cliente",ex:"estoque eX",pre:"pré-existente"})[g1[k]]||"—"}`)})}
+  if(JSON.stringify(s.circ||{})!==JSON.stringify(o.circ||{}))out.push("Quantidade de circuitos alterada");
   const tc=s.tcs||{},otc=o.tcs||{};new Set([...Object.keys(tc),...Object.keys(otc)]).forEach(k=>{if(JSON.stringify(tc[k]||[])!==JSON.stringify(otc[k]||[]))out.push(`TCs do MM-${k} alterados`)});
   const ru=s.reuse||{},oru=o.reuse||{};new Set([...Object.keys(ru),...Object.keys(oru)]).forEach(k=>{if(!!ru[k]!==!!oru[k])out.push(`MM-${k}: ${ru[k]?"pré-existente reutilizado":"medidor novo"}`)});
   if((s.auto??null)!==(o.auto??null))out.push("Configuração do chiller (automação anterior) alterada");
   return out}
 function save(cod){if(!db){toast("Sem conexão: não salvou");return}
   clearTimeout(tm[cod]);tm[cod]=setTimeout(async()=>{const s=ST[cod];s.upd=nowLocal();s.por=uname||"";
-    const doc={e:s.e||{},auto:s.auto??null,obs:s.obs||"",inst:s.inst||[],gobs:s.gobs||{},gp:s.gp||{},op:s.op||{},qas:s.qas??null,mms:s.mms??null,rec:s.rec||{},artype:s.artype||null,reuse:s.reuse||{},tcs:s.tcs||{},orig:s.orig||{},ini:s.ini||"",ent:s.ent||"",upd:s.upd,por:s.por};
+    const doc={e:s.e||{},auto:s.auto??null,obs:s.obs||"",inst:s.inst||[],gobs:s.gobs||{},gp:s.gp||{},op:s.op||{},qas:s.qas??null,mms:s.mms??null,rec:s.rec||{},artype:s.artype||null,circ:s.circ||{},reuse:s.reuse||{},tcs:s.tcs||{},orig:s.orig||{},ini:s.ini||"",ent:s.ent||"",upd:s.upd,por:s.por};
     const l=LOJAS.find(x=>x.cod===cod);let df=[];try{df=diffOf(l,doc,BASE[cod])}catch(_){}
     try{await db.doc("lojas/"+cod).set(doc);BASE[cod]=JSON.parse(JSON.stringify(doc));toast("Salvo");
       if(df.length){try{await db.collection("hist").doc(s.upd.replace(/[^0-9]/g,"")+"_"+cod+"_"+Math.random().toString(36).slice(2,6)).set({ts:s.upd,cod,por:s.por,itens:df.slice(0,40),n:df.length,pct:Math.round(storePc(l)*10)/10})}catch(_){}}}catch(e){toast("Não salvou: "+(e&&e.message||"erro"))}},500)}
@@ -878,7 +882,8 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("change",e=>{const dt=e.target.dataset&&e.target.dataset.dt;if(dt&&ready&&cur){const s=touch(cur);s[dt]=e.target.value||"";save(cur);renderStore()}});
 document.addEventListener("click",e=>{if(!CAMPO)return;const t=e.target.closest("button,input[type=checkbox],input[type=radio]");if(!t)return;if(t.dataset&&t.dataset.ok==="1")return;if(t.closest("[data-ck],[data-crk],[data-cl],[data-cv],[data-ctab],[data-cmode],[data-cmv],[data-copt],[data-oopen],[data-cobs]"))return;setTimeout(()=>renderCampo(),30)});
-document.addEventListener("change",e=>{if(CAMPO&&e.target.dataset&&e.target.dataset.dt)setTimeout(()=>renderCampo(),30)});
+document.addEventListener("change",e=>{if(CAMPO&&e.target.dataset&&e.target.dataset.dt)setTimeout(()=>renderCampo(),30);
+  if(e.target.dataset&&e.target.dataset.circ!=null&&ready){const c=cm.l||cur;if(!c)return;cur=c;const s=touch(c);const v=e.target.value===""?null:Math.max(0,Math.min(60,Math.round(+e.target.value||0)));s.circ=Object.assign({},s.circ||{},{[e.target.dataset.circ]:v});save(c);if(CAMPO)setTimeout(()=>renderCampo(),30)}});
 document.addEventListener("input",e=>{if(e.target.id==="cObsTxt"&&cm.l)iDraft[cm.l]=e.target.value;if(e.target.id==="iTxt")iDraft[cur]=e.target.value;
   if(e.target.dataset.gk&&ready){const s=touch(cur);s.gobs=Object.assign({},s.gobs||{},{[e.target.dataset.gk]:e.target.value});save(cur)}if(e.target.id==="obs"&&ready){touch(cur).obs=e.target.value;save(cur)}});
 try{const hh=location.hash.slice(1);if(["gantt","pend","lista","painel"].includes(hh))mode=hh;const h=hh.slice(1);if(hh[0]==="l"&&LOJAS.find(l=>l.cod===h))cur=h}catch(_){}
