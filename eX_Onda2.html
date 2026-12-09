@@ -386,8 +386,9 @@ function emit(){L.lojas.forEach(f=>f(snap(Object.entries(C.lojas))));L.transf.fo
 async function call(method,body){const r=await fetch(API+(method==="GET"?"?k="+encodeURIComponent(K):""),{method,headers:{"Content-Type":"application/json","apikey":ANON,"Authorization":"Bearer "+ANON},body:method==="GET"?undefined:JSON.stringify(Object.assign({k:K,autor:NAME()},body))});
   const j=await r.json().catch(()=>({error:"resposta inválida"}));if(!r.ok)throw new Error(j.error||("erro "+r.status));return j}
 async function pull(force){if(!force&&(Date.now()-lastLocal<4000))return;const a=document.activeElement;if(!force&&a&&a.matches&&a.matches("input,textarea,select"))return;
-  try{const j=await call("GET");C.lojas={};(j.lojas||[]).forEach(l=>C.lojas[l.cod]=l.dados||{});C.transf=j.transf||[];C.hist=j.hist||[];ok=true;emit()}
-  catch(e){err=String(e.message||e);const s=document.getElementById("sync");if(s)s.textContent=err.includes("invalido")?"Link inválido ou desligado — peça um novo link ao André.":"Sem conexão com o sistema — tentando de novo…"}}
+  try{const j=await call("GET");{const b=document.getElementById("semdados");if(b)b.remove()}C.lojas={};(j.lojas||[]).forEach(l=>C.lojas[l.cod]=l.dados||{});C.transf=j.transf||[];C.hist=j.hist||[];ok=true;emit()}
+  catch(e){err=String(e.message||e);const s=document.getElementById("sync");if(s)s.textContent=err.includes("invalido")?"Link inválido ou desligado — peça um novo link ao André.":"Sem conexão com o sistema — tentando de novo…";semDados(!K?"Este endereço está SEM a chave de acesso (o final ?k=… do link). Abra o link completo que foi enviado.":err.includes("invalido")?"A chave deste link não é válida ou foi desligada. Use o link completo enviado pelo André.":"Sem conexão com o sistema agora. Os dados aparecem assim que a conexão voltar.")}}
+function semDados(msg){let b=document.getElementById("semdados");if(!b){b=document.createElement("div");b.id="semdados";b.style.cssText="position:sticky;top:0;z-index:98;background:#b42318;color:#fff;font:700 15px Inter,sans-serif;padding:12px 16px;text-align:center";document.body.prepend(b)}b.textContent="⚠ DADOS NÃO CARREGADOS — "+msg}
 const NAME=()=>{try{return localStorage.getItem("onda2_nome")||""}catch(_){return ""}};
 function askName(){return new Promise(res=>{if(NAME())return res(NAME());const d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px";
   d.innerHTML='<form style="background:#fff;color:#121212;border-radius:12px;padding:20px;max-width:360px;width:100%;display:grid;gap:12px;font:16px Inter,sans-serif"><b style="font-size:20px">eX · Onda 2 — Acompanhamento</b><label style="display:grid;gap:6px">Seu nome (fica registrado em cada alteração)<input name="n" required style="font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border:1px solid #bbb;border-radius:8px"></label><button style="min-height:48px;border:0;border-radius:8px;background:#121212;color:#fff;font-weight:700;font-size:16px">Entrar</button></form>';
@@ -401,7 +402,7 @@ function docRef(path){const [col,id]=path.split("/");return{
 function colRef(name){const o={onSnapshot:(cb,eb)=>{(L[name]||(L[name]=[])).push(cb);if(ok)emit();return()=>{}},orderBy:()=>o,limit:()=>o,doc:(id)=>docRef(name+"/"+id)};return o}
 const DB={collection:colRef,doc:docRef};
 const USER={id:async()=>"campo:"+NAME(),me:async()=>({name:await askName()}),profiles:async()=>({}),can:async()=>true};
-window.claude={use:async(n)=>{if(n==="db"){if(!K){const s=document.getElementById("sync");if(s)s.textContent="Link sem chave — peça o link ao André.";return null}await askName();pull(true);setInterval(()=>pull(false),15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull(true)});return DB}if(n==="user")return USER;return null}};
+window.claude={use:async(n)=>{if(n==="db"){if(!K){const s=document.getElementById("sync");if(s)s.textContent="Link sem chave — peça o link ao André.";setTimeout(()=>semDados("Este endereço está SEM a chave de acesso (o final ?k=… do link). Abra o link completo que foi enviado."),50);return null}await askName();pull(true);setInterval(()=>pull(false),15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull(true)});return DB}if(n==="user")return USER;return null}};
 })();
 </script>
 <script>
@@ -901,7 +902,7 @@ function renderPainel(){
     h+=lst.map(([l,p])=>{const d=dias(p);return `<div class="pwrap"><span class="age ${d>=7?"o7":d>=3?"o3":""}">${d} d</span>${pendCard(l,p)}</div>`}).join("")||'<p class="mut">Nada com esse filtro.</p>';
   }else h+='<p class="mut">Nenhuma pendência aberta.</p>';
   $("#vpainel").innerHTML=h}
-function show(){if(CAMPO){["#vloja","#vlist","#vgantt","#vpend","#vpainel","#tabs"].forEach(s=>{const e=$(s);if(e)e.hidden=true});document.querySelector("header").hidden=true;$("#vcampo").hidden=false;try{renderCampo()}catch(err){$("#vcampo").innerHTML=`<p class="flg">Erro: ${esc(err.message)}</p>`;console.error(err)}return}
+function show(){try{const avg=LOJAS.reduce((a,l)=>a+storePc(l),0)/LOJAS.length;const el=$("#lote");if(el)el.innerHTML=fm(avg)+"<small>avanço do lote (média das 16)</small>"}catch(_){}if(CAMPO){["#vloja","#vlist","#vgantt","#vpend","#vpainel","#tabs"].forEach(s=>{const e=$(s);if(e)e.hidden=true});document.querySelector("header").hidden=true;$("#vcampo").hidden=false;try{renderCampo()}catch(err){$("#vcampo").innerHTML=`<p class="flg">Erro: ${esc(err.message)}</p>`;console.error(err)}return}
 const on=!!cur;$("#vloja").hidden=!on;document.querySelector("header").hidden=on;$("#tabs").hidden=on;
   $("#vlist").hidden=on||mode!=="lista";$("#vgantt").hidden=on||mode!=="gantt";$("#vpend").hidden=on||mode!=="pend";$("#vpainel").hidden=on||mode!=="painel";
   const np=LOJAS.reduce((a,l)=>a+abertas(l).length,0);$("#npend").textContent=np;
