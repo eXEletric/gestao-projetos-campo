@@ -222,6 +222,7 @@ table.hm{border-collapse:separate;border-spacing:3px;width:100%;font-size:13px}.
 @media(max-width:760px){.brow{grid-template-columns:1fr 60px}.brow .eb{grid-column:1/-1;justify-self:start}.brow .sbar2{grid-column:1/-1;order:5}}
 .pz{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;margin:10px 0 18px}.pzs{display:grid;gap:14px}.pie .pl{font-weight:800;font-family:Inter,sans-serif}.pli{grid-template-columns:12px 1fr 56px!important}.pzp{font-size:20px;font-weight:800;margin-top:-2px}
 @media(max-width:760px){.pz{grid-template-columns:1fr}}
+.lgb{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12px;color:var(--mut);border:1px dashed var(--rule);border-radius:10px;padding:8px 10px;margin:0 0 10px}.lgb>span{display:inline-flex;align-items:center;gap:5px}.lgt{font-weight:800;color:var(--ink);text-transform:uppercase;letter-spacing:.04em}.lgb .eb{min-width:0;padding:1px 6px;margin:0}.lgb .eb b{font-size:11px}
 .pdet{margin:6px 0 16px}.pdet>summary{cursor:pointer;font-weight:700;padding:10px 12px;border:1px solid var(--rule);border-radius:10px}
 @media(max-width:760px){.pv{grid-template-columns:1fr}.dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.gli{grid-template-columns:12px 1fr 60px 38px}}
 .hbar{margin:4px 0 10px}.hbtn{min-height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--bg);border-radius:8px;font-weight:700}.hbtn.on{background:var(--ink);color:var(--bg)}
@@ -813,7 +814,13 @@ function painelVisual(LJ){const segs=gSegs(LJ),avg=LJ.length?LJ.reduce((a,l)=>a+
     <span class="dfa">${p<=0?"<span class=z>nada iniciado</span>":falta.length?"Falta: "+falta.map(s=>`<span style="--c:${CG[s.k]}">${esc(s.n.split(/[- ]/)[0])} ${Math.round(s.v)}%</span>`).join(""):"<span class=ok>✓ tudo concluído</span>"}</span></button>`});
   return h+`</div>`}
 let pdetOpen=false;document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("pdet"))pdetOpen=e.target.open},true);
-let PVIS="rosca";try{PVIS=localStorage.getItem("onda2_pvis")||"rosca"}catch(_){}
+let PVIS="pizza";try{PVIS=localStorage.getItem("onda2_pvis")||"pizza"}catch(_){}
+const copTxt=l=>{const c=fCount(l);if(!c.n)return "";return `<span class="cop sm" title="Falta material Copeland: ${esc(c.f.join(", "))}">▲ ${c.qa?c.qa+" quadro"+(c.qa>1?"s":""):""}${c.qa&&c.d?" + ":""}${c.d?c.d+" disp.":""}</span>`};
+const legBar=()=>`<div class="lgb"><span class="lgt">Legenda</span>
+<span><span class="flg">⚑ 2</span> pendências abertas (toque para ver)</span>
+<span><span class="cop sm">▲ 1 quadro + 6 disp.</span> falta material — responsabilidade da Copeland (quadros = QAs; disp. = medidores, TCs e sensores)</span>
+<span><span class="eb eb-late"><b>12/11</b></span> atrasada</span><span><span class="eb eb-d0"><b>hoje</b></span></span><span><span class="eb eb-d2"><b>≤2 d</b></span> ou Gantt passa da entrega</span><span><span class="eb eb-d7"><b>3–7 d</b></span></span><span><span class="eb eb-ok"><b>&gt;7 d</b></span> no prazo</span><span><span class="eb eb-none"><b>sem data</b></span></span>
+<span><span class="sw" style="background:#e5e7eb;display:inline-block"></span> fatia cinza = falta fazer · fatias coloridas = grupos já feitos</span></div>`;
 document.addEventListener("click",e=>{const b=e.target.closest("[data-pvis]");if(!b)return;PVIS=b.dataset.pvis;try{localStorage.setItem("onda2_pvis",PVIS)}catch(_){}try{show()}catch(_){}});
 const visBar=()=>`<div class="vbar"><span class="obl">Visualização</span>${[["pizza","● Pizza"],["rosca","◎ Roscas"],["mapa","▦ Mapa de calor"],["barras","▬ Barras por grupo"]].map(([k,n])=>`<button type="button" class="obb ${PVIS===k?"on":""}" data-pvis="${k}">${n}</button>`).join("")}</div>`;
 const HEAT=v=>v>=99.95?["#115e59","#fff"]:v>=75?["#0d9488","#fff"]:v>=50?["#2dd4bf","#134e4a"]:v>=25?["#99f6e4","#134e4a"]:v>0?["#ccfbf1","#134e4a"]:["#f1f5f9","#94a3b8"];
@@ -846,9 +853,9 @@ function painelPizza(LJ){const sl=pieSlices(LJ),done=100-sl[sl.length-1].v;
   const leg=(a,pct)=>`<div class="gl">${a.map(s=>`<div class="gli pli ${s.v?"":"z"}"><span class="sw" style="background:${s.c}"></span><span class="gn">${esc(s.n.replace(" (feito)",""))}</span><b>${esc(s.t)}</b></div>`).join("")}</div>`;
   let h=`<div class="pz"><div class="pvc pzm"><div class="pvt">Geral ${LJ.length===LOJAS.length?"do lote":"das lojas filtradas"} — <span style="font-size:28px">${fm(done)}</span> concluído</div><div class="pvb">${pieSvg(sl,260,1)}${leg(sl)}</div><small class="mut">Cada fatia colorida é o quanto aquele grupo já contribuiu para o total (pelo peso da medição). A fatia cinza é o que falta.</small></div>
   <div class="pzs"><div class="pvc"><div class="pvt">Situação das lojas</div><div class="pvb">${pieSvg(st,140,1)}${leg(st)}</div></div><div class="pvc"><div class="pvt">Entregas das unidades</div><div class="pvb">${pieSvg(es,140,1)}${leg(es.filter(s=>s.v))}</div></div></div></div>
-  <h2 class="pvh">Cada unidade <span class="mut">· toque na pizza para abrir a loja</span></h2><div class="dgrid">`;
+  <h2 class="pvh">Cada unidade <span class="mut">· toque na pizza para abrir a loja</span></h2>${legBar()}<div class="dgrid">`;
   sortBy(SORT==="pad"?"ent":SORT,LJ).forEach(l=>{const p=storePc(l),pa=abertas(l).length,fc=fCount(l).n;
-    h+=`<button type="button" class="dcard ${p>=99.95?"done":""}" data-l="${esc(l.cod)}"><span class="dnm"><b>(${esc(l.cod)}) ${esc(l.nome)}</b><small>${esc(CID[l.cod]||"")} · Equipe ${l.eq}</small></span>${pieSvg(pieSlices(LJ,l),120,0)}<span class="pzp">${fm(p)}</span>${entBadge(l)}<span class="dfl">${pa?`<span class="flg lk" data-pl="${esc(l.cod)}">⚑ ${pa}</span>`:""}${fc?`<span class="cop sm">▲ ${fc}</span>`:""}</span></button>`});
+    h+=`<button type="button" class="dcard ${p>=99.95?"done":""}" data-l="${esc(l.cod)}"><span class="dnm"><b>(${esc(l.cod)}) ${esc(l.nome)}</b><small>${esc(CID[l.cod]||"")} · Equipe ${l.eq}</small></span>${pieSvg(pieSlices(LJ,l),120,0)}<span class="pzp">${fm(p)}</span>${entBadge(l)}<span class="dfl">${pa?`<span class="flg lk" data-pl="${esc(l.cod)}" title="Pendências abertas">⚑ ${pa}</span>`:""}${copTxt(l)}</span></button>`});
   return h+`</div>`}
 function renderPainel(){
   const LJ=fLojas(),tot=Math.max(1,LJ.length),avg=LJ.reduce((a,l)=>a+storePc(l),0)/tot,np=LJ.reduce((a,l)=>a+abertas(l).length,0);
