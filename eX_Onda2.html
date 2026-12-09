@@ -145,6 +145,7 @@ h1{font-size:clamp(28px,4vw,44px)}h2{font-size:clamp(22px,2.6vw,30px)}
 .ccq{font-size:12px;font-weight:800;padding:2px 8px;border-radius:6px;background:#ca8a04;color:#fff;white-space:nowrap}.ccq.inc{background:#fff;color:#854d0e;border:1.5px dashed #ca8a04}
 .cbx{white-space:normal!important;min-width:150px}.cbx .ccb{margin:1px 2px}
 .aqs{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:6px;margin-bottom:8px}.aqs div{display:grid;text-align:center;background:#cffafe;color:#155e75;border-radius:8px;padding:6px 2px}.aqs b{font-size:20px}.aqs span{font-size:11px;font-weight:700}
+.aqo{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.aqo button,.aqo span{min-height:38px;padding:0 12px;border-radius:999px;border:1.5px solid #0891b2;background:var(--bg);color:#155e75;font-size:13px;font-weight:700;display:inline-flex;align-items:center}.aqo .on{background:#0891b2;color:#fff}.aqo.ro span{min-height:28px;font-size:12px;opacity:.9}.aqo.ro span:not(.on){border-style:dashed;opacity:.5}
 .cseg.c3{grid-template-columns:repeat(3,1fr)}
 .cp .dts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cp .ctop{border-bottom:4px solid var(--ag)}
@@ -622,8 +623,9 @@ const AREF={"903":{fc:7,bag:2,bac:2,tra:1,ch:1},"61":{fc:7,bag:2,bac:2,tra:1,ch:
 const AQ_CH=[["ch","Chillers",2],["tra","Torres (TRA)",2],["bag","Bombas BAG",3],["bac","Bombas BAC",3],["fc","Fancoils",10]],AQ_SP=[["spl","Splitões / termostatos",10]];
 const circTot=l=>{const cc=(ST[l.cod]||{}).circ||{},qs=qasOf(l);let t=0,n=0;qs.forEach(q=>{if(cc[q]!=null&&cc[q]!==""){t+=+cc[q];n++}});return {t,n,q:qs.length}};
 const circBadge=l=>{const c=circTot(l);return `<span class="ccb ${c.n<c.q?"inc":""} ${c.t>35?"ov":""}" title="Circuitos de iluminação">💡 ${c.n?c.t:"?"} circ.${c.n<c.q?` <small>(${c.q-c.n} QA a informar)</small>`:""}</span>`};
-const arResumo=l=>{const a=(ST[l.cod]||{}).aq||{};return l.ar==="ch"?[["ch","chiller"],["tra","torre"],["bag","BAG"],["bac","BAC"],["fc","FC"]].filter(([k])=>a[k]!=null).map(([k,n])=>a[k]+" "+n).join(" · "):(a.spl!=null?a.spl+" equip.":"")};
+const arResumo=l=>{const a=(ST[l.cod]||{}).aq||{};if(l.ar!=="ch")return a.spl!=null?a.spl+" equip.":"";const q=[["ch","chiller"],["tra","torre"],["bag","BAG"],["bac","BAC"],["fc","FC"]].filter(([k])=>a[k]!=null).map(([k,n])=>a[k]+" "+n);const o=[["curto","curto"],["longo","completo"],["term","termoacum."],["valv","válvulas"]].filter(([k])=>a[k]).map(x=>x[1]);return q.concat(o).join(" · ")};
 const arBadge=l=>{const r=arResumo(l);return r?`<span class="ccb ar" title="Equipamentos do ar">❄ ${esc(r)}</span>`:(l.ar==="ch"?`<span class="ccb ar inc">❄ equipamentos a informar</span>`:"")};
+const AQ_OPT=[["curto","Ciclo curto"],["longo","Ciclo completo/longo"],["term","Termoacumulação"],["valv","Válvulas auto/manual"]];
 const CORD=[["rec","Receb."],["lev","Levant."],["il","Ilum."],["ar","Ar"],["med","Medid."],["rs","RS485"],["net","Net"]];
 const CNM={dados:"Dados da loja",geral:"Geral",rec:"Recebimento",lev:"Levantamento",il:"Iluminação",ar:"Ar-condicionado",med:"Medidores",rs:"Rede RS485",net:"Internet",obs:"Observação do dia"};
 function gItems(l,g){if(g==="geral")return CORD.flatMap(([x])=>gItems(l,x));
@@ -655,7 +657,7 @@ function renderCampo(){const el=$("#vcampo");let h=`<div class="cp" style="--ag:
     h+=`<div class="csec" style="--gc:${CG.ar}"><div class="cst">Ar-condicionado</div><div class="cd">Tipo de ar da loja</div>
     <div class="cseg c3"><button type="button" class="b2 ${l.ar==="ch"?"on":""}" data-artype="ch">Chiller</button><button type="button" class="b2 ${l.ar==="spl"?"on":""}" data-artype="spl">Splitão</button><button type="button" class="b2 ${l.ar==="mod"?"on":""}" data-artype="mod">Splitão Modbus</button></div>
     <div class="cd">Quantidade de equipamentos ligados na automação (teto do contrato entre parênteses)</div>
-    <div class="aqg">${(l.ar==="ch"?AQ_CH:AQ_SP).map(([k,n,mx])=>{const v=((s2.aq||{})[k]),rf=(AREF[l.cod]||{})[k];return `<label class="aqi"><span>${n} <small>(máx. ${mx})</small></span><input type="number" inputmode="numeric" min="0" max="40" data-aq="${k}" value="${v==null?"":esc(v)}" placeholder="${rf!=null?"lev. "+rf:"nº"}">${+v>mx?`<em>acima do teto</em>`:""}</label>`}).join("")}</div>
+    <div class="aqg">${(l.ar==="ch"?AQ_CH:AQ_SP).map(([k,n,mx])=>{const v=((s2.aq||{})[k]),rf=(AREF[l.cod]||{})[k];return `<label class="aqi"><span>${n} <small>(máx. ${mx})</small></span><input type="number" inputmode="numeric" min="0" max="40" data-aq="${k}" value="${v==null?"":esc(v)}" placeholder="${rf!=null?"lev. "+rf:"nº"}">${+v>mx?`<em>acima do teto</em>`:""}</label>`}).join("")}</div>${l.ar==="ch"?`<div class="cd">Sistemas que a loja tem no chiller</div><div class="aqo">${AQ_OPT.map(([k,n])=>{const on=!!((s2.aq||{})[k]);return `<button type="button" class="${on?"on":""}" data-aqt="${k}">${on?"✓ ":""}${n}</button>`}).join("")}</div>`:""}
     <div class="cli2"><b>${esc(arItem(l))}</b><span class="cd">quadro do ar</span></div>
     <div class="cli2"><b>Sensores (${sk.length})</b><span class="cd">${esc(sk.join(" · "))}</span></div>
     <div class="cli2"><b>Medidores do ar</b><span class="cd">${mm.length?esc(mm.map(m=>"MM-"+m).join(" · ")):"—"}</span></div>
@@ -674,7 +676,7 @@ function renderCampo(){const el=$("#vcampo");let h=`<div class="cp" style="--ag:
     <div style="margin-top:14px;display:grid;gap:8px">${(s.inst||[]).slice().reverse().slice(0,15).map(x=>`<div class="ient" style="border:1px solid var(--rule);border-radius:10px"><div class="ih"><b>${esc(x.nome||"")}</b> · ${esc(dmy(x.data))}</div><div class="it">${esc(x.txt)}</div></div>`).join("")}</div>`;
     h+=`</div>`;el.innerHTML=h;cmSave();return}
   const all=gItems(l,g),list=cm.falta?all.filter(x=>!iDone(l,x)):all;
-  if(g==="ar"){const a=(ST[l.cod]||{}).aq||{};const lst=l.ar==="ch"?[["ch","Chiller"],["tra","Torre"],["bag","BAG"],["bac","BAC"],["fc","Fancoils"]]:[["spl","Equipamentos"]];h+=`<div class="aqs">${lst.map(([k,n])=>`<div><b>${a[k]!=null?esc(a[k]):"?"}</b><span>${n}</span></div>`).join("")}</div>`}
+  if(g==="ar"){const a=(ST[l.cod]||{}).aq||{};const lst=l.ar==="ch"?[["ch","Chiller"],["tra","Torre"],["bag","BAG"],["bac","BAC"],["fc","Fancoils"],["sen","Sensores"]]:[["spl","Equipamentos"],["sen","Sensores"]];a.sen=senOf(arKey(l)).length;h+=`<div class="aqs">${lst.map(([k,n])=>`<div><b>${a[k]!=null?esc(a[k]):"?"}</b><span>${n}</span></div>`).join("")}</div>${l.ar==="ch"?`<div class="aqo ro">${AQ_OPT.map(([k,n])=>`<span class="${a[k]?"on":""}">${a[k]?"✓":"–"} ${n}</span>`).join("")}</div>`:""}`}
   if(g!=="geral"){const gk=g==="rec"?"rec":g;const s=ST[l.cod]||{},gp=(s.gp||{})[gk],t=(s.gobs||{})[gk];h+=`<div class="cgo" style="--gc:${CG[g]}"><span>Observação geral — ${esc(CNM[g])}</span><button type="button" class="obtn sm" data-oopen="${gk}">${gp&&gp.on&&!gp.res?"⚑ pendência":t?"✎ obs.":"+ obs."}</button></div>${oOpen.has(gk)?obsBox(l,gk):""}`}
   if(!list.length){h+=`<div class="cdone"><b>✓ Nada faltando em ${CNM[g]}</b><span class="mut">Desmarque "Só o que falta" para revisar tudo.</span></div>`}
   else if(cm.mode==="passo"){if(cm.i>=list.length)cm.i=list.length-1;if(cm.i<0)cm.i=0;const it=list[cm.i];
@@ -827,6 +829,7 @@ document.addEventListener("click",e=>{
     const tb=t.closest("[data-ctab]");if(tb){if(!tb.dataset.ctab)return;cm.g=tb.dataset.ctab;cm.i=0;cm.v="loja";renderCampo();window.scrollTo(0,0);return}
     const md=t.closest("[data-cmode]");if(md){cm.mode=md.dataset.cmode;cm.i=0;renderCampo();return}
     const at=t.closest("[data-artype]");if(at){if(!ready)return;const s=touch(cm.l);cur=cm.l;s.artype=at.dataset.artype;save(cur);renderCampo();return}
+    const aqt=t.closest("[data-aqt]");if(aqt){if(!ready)return;const s=touch(cm.l);cur=cm.l;s.aq=Object.assign({},s.aq||{},{[aqt.dataset.aqt]:!(s.aq||{})[aqt.dataset.aqt]});save(cur);renderCampo();return}
     const mv=t.closest("[data-cmv]");if(mv){cm.i=Math.max(0,cm.i+(+mv.dataset.cmv));renderCampo();return}
     const co=t.closest("input[data-copt]");if(co){cm[co.dataset.copt]=co.checked;cm.i=0;renderCampo();return}
     const oo=t.closest("[data-oopen]");if(oo){const k=oo.dataset.oopen;oOpen.has(k)?oOpen.delete(k):oOpen.add(k);renderCampo();return}
