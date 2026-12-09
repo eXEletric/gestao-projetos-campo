@@ -201,6 +201,7 @@ h1{font-size:clamp(28px,4vw,44px)}h2{font-size:clamp(22px,2.6vw,30px)}
 .seg button.on.b0{background:var(--pan);color:var(--ink)}.seg button.on.b1{background:var(--pab);color:var(--pa)}.seg button.on.b2{background:var(--okb);color:var(--ok)}.seg button.on.b3{background:var(--sl);color:#fff}
 .rso textarea{min-height:44px}.rso .pctl{margin-top:4px}
 .obtn{justify-self:start;border:0;background:none;color:var(--sl);font-size:13px;font-weight:600;min-height:32px;padding:0;text-decoration:underline}
+.obar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 10px}.obl{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-right:4px}.obb{min-height:38px;padding:0 12px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:999px;font-weight:600;font-size:13px}.obb.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .hbar{margin:4px 0 10px}.hbtn{min-height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--bg);border-radius:8px;font-weight:700}.hbtn.on{background:var(--ink);color:var(--bg)}
 .hlist{border:1px solid var(--rule);border-radius:12px;overflow:hidden;margin-bottom:14px}
 .hrow{display:grid;gap:4px;width:100%;text-align:left;background:var(--bg);border:0;border-top:1px solid var(--rule);padding:10px 14px}.hrow:first-child{border-top:0}.hrow:hover{background:var(--pan)}
@@ -454,12 +455,18 @@ function blockPc(l,b){if(UN[b]){const qs=UN[b].of(l);return qs.length?qs.reduce(
 function storePc(l){let s=0;blocks(l).forEach(b=>s+=B[b][1]*blockPc(l,b)/100);return s}
 const resta=l=>{const p=storePc(l);return p>=99.95?0:Math.ceil(l.prazo*(1-p/100)*10)/10};
 function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,1600)}
+let SORT="pad";try{SORT=localStorage.getItem("onda2_sort")||"pad"}catch(_){}
+const SORTS=[["pad","Padrão desta tela"],["ent","Data de entrega"],["ini","Data de início"],["pc","Menor avanço primeiro"],["upd","Última modificação"]];
+const sortBy=(k,arr)=>{const s=c=>ST[c.cod]||{};const f={ent:(a,b)=>(s(a).ent||"9999").localeCompare(s(b).ent||"9999")||storePc(a)-storePc(b),ini:(a,b)=>(s(a).ini||"9999").localeCompare(s(b).ini||"9999")||(s(a).ent||"9999").localeCompare(s(b).ent||"9999"),pc:(a,b)=>storePc(a)-storePc(b),upd:(a,b)=>(s(b).upd||"").localeCompare(s(a).upd||"")}[k];return f?arr.slice().sort(f):arr};
+const sortNm=k=>(SORTS.find(x=>x[0]===k)||SORTS[0])[1];
+function ordBar(pad){return `<div class="obar"><span class="obl">Organizar por</span>${SORTS.map(([k,n])=>`<button type="button" class="obb ${SORT===k?"on":""}" data-sort="${k}">${k==="pad"?esc(pad):esc(n)}</button>`).join("")}</div>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-sort]");if(!b)return;SORT=b.dataset.sort;try{localStorage.setItem("onda2_sort",SORT)}catch(_){}try{show()}catch(_){}});
 function renderList(){
   const avg=LOJAS.reduce((a,l)=>a+storePc(l),0)/LOJAS.length;$("#lote").innerHTML=fm(avg)+"<small>avanço do lote (média das 16)</small>";
-  let h=filterBar()+`<div class="hbar"><button type="button" class="hbtn ${showH?"on":""}" data-hist="1">${showH?"✓ Ordenado pela última modificação — voltar para equipes":"Ordenar pela última modificação"}</button></div>`;
+  let h=filterBar()+ordBar("Por equipe");
   const ut=l=>((ST[l.cod]||{}).upd)||"";
-  (showH?[["*","Todas as lojas — modificada mais recentemente primeiro"]]:[["GO","Equipe GO"],["DF","Equipe DF"]]).forEach(([e0,t])=>{
-    const ls=(e0==="*"?LOJAS.slice().sort((a,b)=>ut(b).localeCompare(ut(a))):LOJAS.filter(l=>l.eq===e0)).filter(passF);if(!ls.length)return;const dias=ls.reduce((a,l)=>a+Math.ceil(resta(l)),0);
+  (SORT!=="pad"?[["*","Todas as lojas — organizadas por "+sortNm(SORT).toLowerCase()]]:[["GO","Equipe GO"],["DF","Equipe DF"]]).forEach(([e0,t])=>{
+    const ls=(e0==="*"?sortBy(SORT,LOJAS):LOJAS.filter(l=>l.eq===e0)).filter(passF);if(!ls.length)return;const dias=ls.reduce((a,l)=>a+Math.ceil(resta(l)),0);
     h+=`<div class="teamh">${t}${e0==='*'?'':` · ${dias} dias de equipe restantes`}</div><div class="list">`;
     ls.forEach(l=>{const e=l.eq;const p=storePc(l),s=ST[l.cod];const conf=!s||!s.upd;
       h+=`<button type="button" class="st ${p>=99.95?"done":e.toLowerCase()}${abertas(l).length?" hp":""}" data-l="${esc(l.cod)}"><span class="nm"><span class="nmt">${esc(l.n)} · (${esc(l.cod)}) ${esc(l.nome)} <small>· ${l.ar==="spl"?"Splitão":l.ar==="mod"?"Splitão Modbus":l.ar==="ex"?"Splitão Modbus existente":"Chiller"}</small></span><span class="nmb">${abertas(l).length?`<span class="flg" title="Pendências abertas">⚑ ${abertas(l).length}</span>`:""}${fBadge(l)}${autoBadge(l)}</span></span><span class="pc">${fm(p)}</span><span class="bar"><i style="width:${p}%"></i></span><span class="meta"><span>Boletim 18/11: ${fm(l.ref)}</span><span>Restam ~${resta(l).toFixed(1).replace(".",",")} d</span>${(()=>{const o=trOut(l.cod).length,i2=trIn(l.cod).length;return o||i2?`<span><b>⇄</b> ${o?o+" saída"+(o>1?"s":""):""}${o&&i2?" · ":""}${i2?i2+" entrada"+(i2>1?"s":""):""}</span>`:""})()}${s&&s.ent?`<span style="${s.ent<hoje()&&p<99.95?"color:var(--red);font-weight:700":""}">Entrega ${esc(dmy(s.ent).slice(0,5))}</span>`:""}${(()=>{const it=recOf(l),rc=(s&&s.rec)||{};const n=it.filter(i=>recOk(l,i)).length;return `<span>Recebido ${n}/${it.length}</span>`})()}${s&&s.inst&&s.inst.length?`<span><b>${s.inst.length}</b> obs. do instalador</span>`:""}${conf?'<span class="flag">A conferir</span>':`<span>Modificada ${esc((s.upd||"").slice(8,10)+"/"+(s.upd||"").slice(5,7)+" "+(s.upd||"").slice(11,16))}${s.por?" por "+esc(s.por):""}</span>`}</span></button>`});
@@ -576,7 +583,7 @@ function pendCard(l,p){const a=`data-pc="${esc(l.cod)}" data-pid="${esc(p.id)}"`
   return `<div class="pcard ${p.res?"done":""}"><div class="ph"><b>(${esc(l.cod)}) ${esc(l.nome)}</b><span class="tagb">${esc(p.blk)}</span><span class="mut">${esc(p.orig)} · ${esc(dmy(p.dt))}</span></div><div class="it">${esc(p.txt)}</div>
   <div class="pctl">${p.res?`<span class="ptag ok">Resolvida ${esc(dmy(p.rdt))}</span><button type="button" class="plink" ${a} data-pa="reab">Reabrir</button>`:`<button type="button" class="pres" ${a} data-pa="res">✓ Resolver</button>`}<button type="button" class="plink" data-l="${esc(l.cod)}">Abrir ficha da loja</button></div></div>`}
 /* ---------- Gantt ---------- */
-const ORD={GO:["936","930","935","903","929","922","904","817"],DF:["295","320","297","900","14","61","343"]};
+const ORD0={GO:["936","930","935","903","929","922","904","817"],DF:["295","320","297","900","14","61","343"]};
 const FIM="2026-12-30";
 function wdays(n){const out=[];const d=new Date();d.setHours(12,0,0,0);let g=0;
   while(out.length<n&&g++<400){const iso=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -584,10 +591,11 @@ function wdays(n){const out=[];const d=new Date();d.setHours(12,0,0,0);let g=0;
 const dur=l=>{const r=resta(l);return r>0?Math.max(1,Math.ceil(r)):0};
 let gsel="";
 function renderGantt(){
+  const ORD=SORT==="pad"?ORD0:Object.fromEntries(Object.entries(ORD0).map(([e,cs])=>[e,sortBy(SORT,cs.map(c=>LOJAS.find(l=>l.cod===c))).map(l=>l.cod)]));
   const tot={};Object.keys(ORD).forEach(e=>tot[e]=ORD[e].reduce((a,c)=>a+dur(LOJAS.find(l=>l.cod===c)),0));
   const ate=wdays(60).filter(d=>d.iso<=FIM).length;const N=Math.max(ate,tot.GO,tot.DF,1);const D=wdays(N);
   const WD=["dom","seg","ter","qua","qui","sex","sáb"];
-  let h=`<div class="legend"><span><i style="background:var(--sl)"></i>Equipe GO</span><span><i style="background:#b35a12"></i>Equipe DF</span><span><i class="lp">3</i>Pendências abertas — toque na barra</span><span><i style="background:color-mix(in srgb,var(--red) 18%,transparent)"></i>Depois de 30/12 (fim do contrato)</span><span><b style="color:var(--red)">◆</b> Data de entrega da unidade · barra com borda vermelha = termina depois da entrega</span></div>`;
+  let h=ordBar("Sequência planejada")+(SORT!=="pad"?`<div class="note" style="margin-bottom:8px">Sequência de cada equipe reorganizada por <b>${esc(sortNm(SORT).toLowerCase())}</b> — simulação; o plano original é a "Sequência planejada".</div>`:"")+`<div class="legend"><span><i style="background:var(--sl)"></i>Equipe GO</span><span><i style="background:#b35a12"></i>Equipe DF</span><span><i class="lp">3</i>Pendências abertas — toque na barra</span><span><i style="background:color-mix(in srgb,var(--red) 18%,transparent)"></i>Depois de 30/12 (fim do contrato)</span><span><b style="color:var(--red)">◆</b> Data de entrega da unidade · barra com borda vermelha = termina depois da entrega</span></div>`;
   h+=`<div class="scroll"><div class="gantt" style="grid-template-columns:minmax(150px,200px) repeat(${N},minmax(34px,1fr));min-width:${200+N*38}px">`;
   h+=`<div class="gh" style="text-align:left">Loja</div>`+D.map(d=>`<div class="gh ${d.iso>FIM?"late":d.wd===6?"sat":""}">${d.iso.slice(8)}<small>${WD[d.wd]}</small></div>`).join("");
   Object.entries(ORD).forEach(([e,cods])=>{const over=tot[e]-ate;
@@ -658,8 +666,8 @@ function ctrl(l,it,big){const v=iVal(l,it);
 function renderCampo(){const el=$("#vcampo");let h=`<div class="cp" style="--ag:${CG[cm.g]||"#121212"}">`;const l=LOJAS.find(x=>x.cod===cm.l);
   if(cm.v==="home"||!l){cm.v="home";
     h+=`<div class="cph"><div class="t"><b>Operação diária · Onda 2</b><small>Olá${uname?", "+esc(uname):""} · ${esc(dmy(hoje()))} · toque na loja em que você está</small></div></div>`;
-    const ls=LOJAS.slice().sort((a,b)=>{const ua=((ST[a.cod]||{}).upd||""),ub=((ST[b.cod]||{}).upd||"");return ub.localeCompare(ua)});
-    h+=`<div class="cbig">${ls.map(x=>{const p=storePc(x),pa=abertas(x).length;return `<button type="button" class="ctile" data-cl="${esc(x.cod)}"><b>(${esc(x.cod)}) ${esc(x.nome)}</b><span class="p">${fm(p)}</span><span class="mb"><i style="width:${p}%"></i></span><small>${esc(CID[x.cod]||"")} · Equipe ${x.eq}${pa?` · <span style="color:var(--red);font-weight:700">⚑ ${pa} pendência${pa>1?"s":""}</span>`:""}${fCount(x).n?` · <span style="color:#6b2fa8;font-weight:700">▲ falta material</span>`:""}</small></button>`}).join("")}</div>`;
+    const ls=sortBy(SORT==="pad"?"upd":SORT,LOJAS);
+    h+=ordBar("Última modificação").replace(/data-sort="upd"[^>]*>[^<]*<\/button>/,"")+`<div class="cbig">${ls.map(x=>{const p=storePc(x),pa=abertas(x).length;return `<button type="button" class="ctile" data-cl="${esc(x.cod)}"><b>(${esc(x.cod)}) ${esc(x.nome)}</b><span class="p">${fm(p)}</span><span class="mb"><i style="width:${p}%"></i></span><small>${esc(CID[x.cod]||"")} · Equipe ${x.eq}${pa?` · <span style="color:var(--red);font-weight:700">⚑ ${pa} pendência${pa>1?"s":""}</span>`:""}${fCount(x).n?` · <span style="color:#6b2fa8;font-weight:700">▲ falta material</span>`:""}</small></button>`}).join("")}</div>`;
     h+=`</div>`;el.innerHTML=h;cmSave();return}
   const g=cm.g&&CNM[cm.g]?cm.g:"geral";cm.g=g;
   /* cabeçalho + abas */
@@ -759,8 +767,8 @@ function renderPainel(){
   let ri=0,rt=0;LJ.forEach(l=>{const it=recOf(l);rt+=it.length;ri+=it.filter(i=>recOk(l,i)).length});
   const conc=LJ.filter(l=>storePc(l)>=99.95).length,conf=LJ.filter(l=>!(ST[l.cod]||{}).upd).length;
   let h=filterBar()+`<div class="pk"><div><b>${fm(avg)}</b><span>avanço ${LJ.length===LOJAS.length?"do lote":"das lojas filtradas"}</span></div><div><b>${conc}/${LJ.length}</b><span>lojas concluídas</span></div><div class="${np?"al":""}"><b>⚑ ${np}</b><span>pendências abertas</span></div><div class="${venc?"al":""}"><b>${venc}</b><span>entregas vencidas</span></div><div class="${LJ.some(l=>fCount(l).n)?"cp":""}"><b>${LJ.filter(l=>fCount(l).n).length}</b><span>lojas com falta de material Copeland (${LJ.reduce((a,l)=>a+fCount(l).n,0)} itens)</span></div><div><b>${ri}/${rt}</b><span>itens recebidos</span></div><div class="${conf?"wa":""}"><b>${conf}</b><span>lojas a conferir</span></div></div>`;
-  const ord=LJ.slice().sort((a,b)=>{const ea=(ST[a.cod]||{}).ent||"9",eb=(ST[b.cod]||{}).ent||"9";return ea.localeCompare(eb)||storePc(a)-storePc(b)});
-  h+=`<div class="leg2"><span class="fq z">⚑ Grupo</span> não iniciado <span class="fq m">⚑ Grupo <i>40%</i></span> em andamento · grupo concluído some da linha</div><h2 style="font-size:22px;margin:18px 0 8px">${LJ.length===LOJAS.length?"Todas as lojas":`${LJ.length} loja${LJ.length===1?"":"s"} no filtro`} <span class="mut" style="font:400 14px Inter,sans-serif">· ordenadas pela entrega · toque na linha para abrir</span></h2>
+  const ord=sortBy(SORT==="pad"?"ent":SORT,LJ);h+=ordBar("Data de entrega");
+  h+=`<div class="leg2"><span class="fq z">⚑ Grupo</span> não iniciado <span class="fq m">⚑ Grupo <i>40%</i></span> em andamento · grupo concluído some da linha</div><h2 style="font-size:22px;margin:18px 0 8px">${LJ.length===LOJAS.length?"Todas as lojas":`${LJ.length} loja${LJ.length===1?"":"s"} no filtro`} <span class="mut" style="font:400 14px Inter,sans-serif">· organizadas por ${esc(SORT==="pad"?"data de entrega":sortNm(SORT).toLowerCase())} · toque na linha para abrir</span></h2>
   <div class="scroll"><table class="pt"><thead><tr><th>Loja</th><th>Entrega</th><th>Total</th><th>Circuitos / Ar / Sensores</th><th>Falta concluir</th><th>Falta Copeland</th><th>⚑</th><th>⇄</th><th>Receb.</th><th>Modificada</th></tr></thead><tbody>`;
   ord.forEach(l=>{const s=ST[l.cod]||{},p=storePc(l),pa=abertas(l).length,it=recOf(l),rok=it.filter(i=>recOk(l,i)).length,ent=s.ent||"",vc=ent&&ent<hoje()&&p<99.95;
     h+=`<tr data-l="${esc(l.cod)}" class="${pa?"hp":""}"><td><b>(${esc(l.cod)})</b> ${esc(l.nome)} <small class="mut">${esc(CID[l.cod])} · ${l.eq}</small>${l.ar==="ch"?`<br>${autoBadge(l)}`:""}</td><td class="${vc?"red":""}">${ent?esc(dmy(ent).slice(0,5)):"—"}${vc?" vencida":""}</td>
