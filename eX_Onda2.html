@@ -644,7 +644,7 @@ function senCtl(l,x){const pre=origOf(l,x)==="pre",sp=spOf(l,x),v=isVar(x);
 const AQ_OPT=[["curto","Ciclo curto"],["longo","Ciclo completo/longo"],["term","Termoacumulação"],["valv","Válvulas auto/manual"]];
 const CORD=[["rec","Receb."],["lev","Levant."],["il","Ilum."],["ar","Ar"],["med","Medid."],["rs","RS485"],["net","Net"]];
 const CNM={dados:"Dados da loja",geral:"Geral",rec:"Recebimento",lev:"Levantamento",il:"Iluminação",ar:"Ar-condicionado",med:"Medidores",rs:"Rede RS485",net:"Internet",obs:"Observação do dia"};
-function gItems(l,g){if(g==="geral")return CORD.flatMap(([x])=>gItems(l,x));
+function gItems(l,g){if(g==="geral")return CORD.filter(([x])=>x!=="rec").flatMap(([x])=>gItems(l,x));
   if(g==="rec")return recOf(l).map(i=>({kind:"rec",g:"rec",key:i,unit:i.startsWith("QA")?"QAs":i.startsWith("ST-")?"Sensores":i.startsWith("TCs")?"TCs":"Medidores",q:i}));
   return citems(l,g).map(it=>Object.assign({kind:"act",g},it,{unit:it.unit}))}
 const iDone=(l,it)=>it.kind==="rec"?(recOk(l,it.key)&&!trOutOf(l,it.key)):cdone(l,it);
