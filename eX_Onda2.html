@@ -697,7 +697,7 @@ function pends(l){const s=ST[l.cod]||{},out=[];
   try{const c=fCount(l),ph=copPhase(l);if(c.n&&ph!=="pre")out.push({id:"auto:cop",auto:1,txt:`Faltam ${c.qa?c.qa+" quadro(s)":""}${c.qa&&c.d?" + ":""}${c.d?c.d+" dispositivo(s)":""}: ${c.f.join(", ")}`,orig:"Automática — "+COPF[ph][0],blk:"Faltam dispositivos",gr:"Recebimento",dt:ph==="late"?s.ent:hoje(),res:false,resp:"cop"})}catch(_){}
   try{senOf(arKey(l)).forEach(([x])=>{if(isVar(x)&&spOf(l,x)==="sem"){const av=spaOf(l,x);out.push({id:"auto:poco:"+x,auto:1,txt:`Sensor ${x} sem poço na tubulação — preparar o poço. ${av?"Cliente avisado em "+dmy(av)+".":"A eX ainda precisa avisar."}`,orig:"Automática — sensor sem poço",blk:B[arKey(l)][0]+" · sensores",gr:B[arKey(l)][0],dt:av||hoje(),res:false,resp:"ata"})}})}catch(_){}
   return out}
-function grpOfKey(l,k){if(k.startsWith("rec."))return "Recebimento";if(k.startsWith("sen."))return B[arKey(l)][0];const b=k.includes(".")?k.slice(0,k.indexOf(".")):k;if(b==="ar")return B[arKey(l)][0];return B[b]?B[b][0]:b}
+function grpOfKey(l,k){if(k==="rec"||k.startsWith("rec."))return "Recebimento";if(k.startsWith("sen."))return B[arKey(l)][0];const b=k.includes(".")?k.slice(0,k.indexOf(".")):k;if(b==="ar")return B[arKey(l)][0];return B[b]?B[b][0]:b}
 const abertas=l=>pends(l).filter(p=>!p.res);
 function setPend(cod,id,act){const s=touch(cod);const now=nowLocal();
   const ap=o=>{if(act.startsWith("resp:")){o.resp=act.slice(5)}else if(act==="on"){o.on=true;o.res=false;o.dt=now.slice(0,10)}else if(act==="off"){o.on=false;o.res=false}else if(act==="res"){o.res=true;o.rdt=now}else if(act==="reab"){o.res=false;o.rdt=""}return o};
