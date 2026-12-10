@@ -20,6 +20,8 @@ h1{font-size:clamp(28px,4vw,44px)}h2{font-size:clamp(22px,2.6vw,30px)}
 .mut{color:var(--mut)}button{font:inherit;color:inherit;cursor:pointer}
 .bar{height:10px;background:var(--pan);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--sl);transition:width .3s}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.sbar .sbn>b{font-size:26px;white-space:normal;line-height:1.15}.sbar .sbn small{font-size:14px}.sbar .sbt{grid-column:1/-1;order:4;justify-content:flex-start}.sbar .sbp{font-size:28px}
 </style>
 </head><body>
 
@@ -404,6 +406,8 @@ textarea{width:100%;min-height:80px;font:16px/1.4 Inter,sans-serif;color:var(--i
 .del{margin-left:auto;border:0;background:none;color:var(--mut);font-size:12px;text-decoration:underline;min-height:32px}
 .it{white-space:pre-wrap;margin-top:4px}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;z-index:9}
+.sbar .sbd{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--ink);margin-top:2px}.sbar .sbd b{font-family:Inter,sans-serif;font-size:inherit;font-weight:800;white-space:nowrap;line-height:inherit}.sbar .sbd span{white-space:nowrap}.sbar .sbd .late{color:var(--red,#dc2626);font-weight:700}
+@media(max-width:600px){.sbar{grid-template-columns:auto minmax(0,1fr) auto;gap:8px}.sbar .sbn>b{font-size:20px}.sbar .sbd span{white-space:normal}.sbar .sbp{font-size:22px;min-width:0}.sbar .sbd{font-size:13px}}
 </style>
 <section class="band" id="vloja" hidden style="padding-top:0"></section>
 <div class="toast" id="toast" hidden></div>
@@ -592,7 +596,7 @@ function renderList(){
 }
 function renderStore(){
   const l=LOJAS.find(x=>x.cod===cur);if(!l)return;const p=storePc(l),s=ST[l.cod]||{};
-  let h=`<div class="sbar"><button type="button" class="back" data-back="1">← Voltar</button><div class="sbn"><b>${esc(l.n)} · (${esc(l.cod)}) ${esc(l.nome)}</b><small>${esc(CID[l.cod]||"")} · Equipe ${l.eq}</small></div><div class="sbt">${circBadge(l)}${arBadge(l)}${senBadge(l)}${autoBadge(l)}${fBadge(l)}${abertas(l).length?`<span class="flg lk" data-pl="${esc(l.cod)}" title="Ver pendências desta loja">⚑ ${abertas(l).length}</span>`:""}<span class="sbp">${fm(p)}</span></div></div>
+  let h=`<div class="sbar"><button type="button" class="back" data-back="1">← Voltar</button><div class="sbn"><b>${esc(l.n)} · (${esc(l.cod)}) ${esc(l.nome)}</b><small>${esc(CID[l.cod]||"")} · Equipe ${l.eq}</small><span class="sbd">${(()=>{const e=s.ent,pf=planFim(l),late=e&&e<hoje()&&p<99.95;return `<span class="${late?"late":""}">📅 Entrega da unidade: <b>${e?esc(dmy(e)):"a definir"}</b>${late?" · VENCIDA":""}</span><span>Término previsto (Gantt): <b>${pf==="concl"?"concluída":pf?esc(dmy(pf)):"—"}</b></span>`})()}</span></div><div class="sbt">${circBadge(l)}${arBadge(l)}${senBadge(l)}${autoBadge(l)}${fBadge(l)}${abertas(l).length?`<span class="flg lk" data-pl="${esc(l.cod)}" title="Ver pendências desta loja">⚑ ${abertas(l).length}</span>`:""}</div><span class="sbp">${fm(p)}</span></div>
   <button type="button" class="back" data-back="1" hidden>← Todas as lojas</button>
   <div class="shead"><h2>${esc(l.n)} · (${esc(l.cod)}) ${esc(l.nome)}${abertas(l).length?` <span class="flg lk" data-pl="${esc(l.cod)}" style="font-size:16px;vertical-align:middle">⚑ ${abertas(l).length} pendência${abertas(l).length>1?"s":""}</span>`:""}</h2><div class="big" style="font-size:40px">${fm(p)}<small>avanço da loja</small></div></div>
   <div class="bar"><i style="width:${p}%"></i></div>
