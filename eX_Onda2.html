@@ -405,25 +405,74 @@ textarea{width:100%;min-height:80px;font:16px/1.4 Inter,sans-serif;color:var(--i
 <section class="band" id="vloja" hidden style="padding-top:0"></section>
 <div class="toast" id="toast" hidden></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-/* eX Controller — camada de dados: Supabase (função onda2-campo) com link por chave, sem login */
+/* eX Controller — camada de dados: Supabase (função onda2-campo).
+   Acesso: (1) conta do app eX Controller (mesmo login, sessão compartilhada); (2) usuário de campo (usuário e senha);
+   (3) link antigo com ?k= (legado). */
 (function(){
-const API="https://djguxdgaobtminatxkdr.supabase.co/functions/v1/onda2-campo";
+const SBURL="https://djguxdgaobtminatxkdr.supabase.co",API=SBURL+"/functions/v1/onda2-campo";
 const ANON="sb_publishable_ERMLJI78W6ps_5Ppi9V0hg_OCAZwoIf";
 const K=new URLSearchParams(location.search).get("k")||"";
-let C={lojas:{},transf:[],hist:[]},L={lojas:[],transf:[],hist:[]},lastLocal=0,ok=false,err="";
+const SBC=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SBURL,ANON):null;
+const LS={g:k=>{try{return localStorage.getItem(k)||""}catch(_){return ""}},s:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(_){}}};
+let C={lojas:{},transf:[],hist:[]},L={lojas:[],transf:[],hist:[]},lastLocal=0,ok=false,err="",USR=null;
 const snap=(arr)=>({docs:arr.map(([id,o])=>({id,data:()=>o})),metadata:{fromCache:false}});
 function emit(){L.lojas.forEach(f=>f(snap(Object.entries(C.lojas))));L.transf.forEach(f=>f(snap(C.transf.map(t=>[t.id,(({id,...r})=>r)(t)]))));L.hist.forEach(f=>f(snap(C.hist.map((h,i)=>[String(i),h]))))}
-async function call(method,body){const r=await fetch(API+(method==="GET"?"?k="+encodeURIComponent(K):""),{method,headers:{"Content-Type":"application/json","apikey":ANON,"Authorization":"Bearer "+ANON},body:method==="GET"?undefined:JSON.stringify(Object.assign({k:K,autor:NAME()},body))});
-  const j=await r.json().catch(()=>({error:"resposta inválida"}));if(!r.ok)throw new Error(j.error||("erro "+r.status));return j}
+async function cred(){if(K)return {k:K};const t=LS.g("onda2_tok");if(t)return {k:t};if(SBC){try{const r=await SBC.auth.getSession();const s=r&&r.data&&r.data.session;if(s&&s.access_token)return {j:s.access_token}}catch(_){}}return null}
+async function call(method,body,noAuth){const c=noAuth?{}:(await cred());if(!c&&!noAuth){const e=new Error("sem login");e.code=401;throw e}
+  const q=method==="GET"?"?"+new URLSearchParams(c).toString():"";
+  const r=await fetch(API+q,{method,headers:{"Content-Type":"application/json","apikey":ANON,"Authorization":"Bearer "+ANON},body:method==="GET"?undefined:JSON.stringify(Object.assign({},c,{autor:NAME()},body))});
+  const j=await r.json().catch(()=>({error:"resposta inválida"}));if(!r.ok){const e=new Error(j.error||("erro "+r.status));e.code=r.status;throw e}return j}
+window.__onda2call=call;
 async function pull(force){if(!force&&(Date.now()-lastLocal<4000))return;const a=document.activeElement;if(!force&&a&&a.matches&&a.matches("input,textarea,select"))return;
-  try{const j=await call("GET");{const b=document.getElementById("semdados");if(b)b.remove()}C.lojas={};(j.lojas||[]).forEach(l=>C.lojas[l.cod]=l.dados||{});C.transf=j.transf||[];C.hist=j.hist||[];ok=true;emit()}
-  catch(e){err=String(e.message||e);const s=document.getElementById("sync");if(s)s.textContent=err.includes("invalido")?"Link inválido ou desligado — peça um novo link ao André.":"Sem conexão com o sistema — tentando de novo…";semDados(!K?"Este endereço está SEM a chave de acesso (o final ?k=… do link). Abra o link completo que foi enviado.":err.includes("invalido")?"A chave deste link não é válida ou foi desligada. Use o link completo enviado pelo André.":"Sem conexão com o sistema agora. Os dados aparecem assim que a conexão voltar.")}}
+  try{const j=await call("GET");{const b=document.getElementById("semdados");if(b)b.remove()}if(j.usuario){USR=j.usuario;if(USR.nome)LS.s("onda2_nome",USR.nome);userChip()}
+    C.lojas={};(j.lojas||[]).forEach(l=>C.lojas[l.cod]=l.dados||{});C.transf=j.transf||[];C.hist=j.hist||[];ok=true;emit()}
+  catch(e){err=String(e.message||e);if(e.code===401){if(K){semDados("Este link antigo foi desligado. Entre com seu usuário e senha.")}LS.s("onda2_tok","");showLogin(K?"":"Sua sessão terminou — entre de novo.");return}
+    const s=document.getElementById("sync");if(s)s.textContent="Sem conexão com o sistema — tentando de novo…";semDados("Sem conexão com o sistema agora. Os dados aparecem assim que a conexão voltar.")}}
 function semDados(msg){let b=document.getElementById("semdados");if(!b){b=document.createElement("div");b.id="semdados";b.style.cssText="position:sticky;top:0;z-index:98;background:#b42318;color:#fff;font:700 15px Inter,sans-serif;padding:12px 16px;text-align:center";document.body.prepend(b)}b.textContent="⚠ DADOS NÃO CARREGADOS — "+msg}
-const NAME=()=>{try{return localStorage.getItem("onda2_nome")||""}catch(_){return ""}};
-function askName(){return new Promise(res=>{if(NAME())return res(NAME());const d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px";
-  d.innerHTML='<form style="background:#fff;color:#121212;border-radius:12px;padding:20px;max-width:360px;width:100%;display:grid;gap:12px;font:16px Inter,sans-serif"><b style="font-size:20px">eX · Onda 2 — Acompanhamento</b><label style="display:grid;gap:6px">Seu nome (fica registrado em cada alteração)<input name="n" required style="font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border:1px solid #bbb;border-radius:8px"></label><button style="min-height:48px;border:0;border-radius:8px;background:#121212;color:#fff;font-weight:700;font-size:16px">Entrar</button></form>';
-  document.body.appendChild(d);d.querySelector("input").focus();d.querySelector("form").onsubmit=e=>{e.preventDefault();const n=d.querySelector("input").value.trim();if(!n)return;try{localStorage.setItem("onda2_nome",n)}catch(_){}d.remove();res(n)}})}
+const NAME=()=>LS.g("onda2_nome");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* ---------- tela de login ---------- */
+let started=false,loginRes=null;
+function showLogin(msg){let d=document.getElementById("lgn");if(d){d.querySelector(".lm").textContent=msg||"";return}
+  d=document.createElement("div");d.id="lgn";d.style.cssText="position:fixed;inset:0;z-index:120;background:#121212;display:grid;place-items:center;padding:16px;overflow:auto";
+  d.innerHTML=`<form style="background:#fff;color:#121212;border-radius:16px;padding:24px;max-width:380px;width:100%;display:grid;gap:14px;font:16px Inter,sans-serif">
+   <div><div style="font-size:12px;font-weight:800;color:#c8371e;text-transform:uppercase;letter-spacing:.05em">eX Controller</div><b style="font-size:24px;line-height:1.15">Onda 2 — Acompanhamento das lojas</b></div>
+   <div class="lt" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button type="button" data-lt="campo" style="min-height:44px;border-radius:10px;border:2px solid #121212;background:#121212;color:#fff;font-weight:700">Usuário de campo</button><button type="button" data-lt="app" style="min-height:44px;border-radius:10px;border:2px solid #121212;background:#fff;color:#121212;font-weight:700">Conta do app (e-mail)</button></div>
+   <label style="display:grid;gap:6px"><span class="ll">Usuário</span><input name="u" autocomplete="username" autocapitalize="none" required style="font:16px Inter,sans-serif;min-height:48px;padding:0 12px;border:1.5px solid #bbb;border-radius:10px"></label>
+   <label style="display:grid;gap:6px">Senha<input name="p" type="password" autocomplete="current-password" required minlength="6" style="font:16px Inter,sans-serif;min-height:48px;padding:0 12px;border:1.5px solid #bbb;border-radius:10px"></label>
+   <button style="min-height:52px;border:0;border-radius:10px;background:#c8371e;color:#fff;font-weight:800;font-size:17px">Entrar</button>
+   <div class="lm" role="status" style="color:#b42318;font-weight:700;min-height:20px">${esc(msg||"")}</div>
+   <small style="color:#5b5650">Quem já usa o eX Controller entra com o mesmo e-mail e senha. Equipe de campo: usuário e senha criados pelo André.</small></form>`;
+  document.body.appendChild(d);let mode="campo";const f=d.querySelector("form"),u=f.querySelector("[name=u]");
+  const setMode=m=>{mode=m;d.querySelectorAll("[data-lt]").forEach(b=>{const on=b.dataset.lt===m;b.style.background=on?"#121212":"#fff";b.style.color=on?"#fff":"#121212"});d.querySelector(".ll").textContent=m==="app"?"E-mail":"Usuário";u.type=m==="app"?"email":"text";u.autocomplete=m==="app"?"email":"username";u.focus()};
+  d.querySelectorAll("[data-lt]").forEach(b=>b.onclick=()=>setMode(b.dataset.lt));setTimeout(()=>u.focus(),50);
+  f.onsubmit=async e=>{e.preventDefault();const lm=d.querySelector(".lm");lm.style.color="#121212";lm.textContent="Entrando…";const user=u.value.trim(),pw=f.querySelector("[name=p]").value;
+    try{if(mode==="app"){if(!SBC)throw new Error("sem conexão");const r=await SBC.auth.signInWithPassword({email:user,password:pw});if(r.error)throw new Error("e-mail ou senha incorretos")}
+      else{const j=await call("POST",{action:"login",login:user.toLowerCase(),senha:pw},true);LS.s("onda2_tok",j.token);if(j.usuario&&j.usuario.nome)LS.s("onda2_nome",j.usuario.nome)}
+      d.remove();const b=document.getElementById("semdados");if(b)b.remove();if(loginRes){const r=loginRes;loginRes=null;r()}else pull(true)}
+    catch(er){lm.style.color="#b42318";lm.textContent=String(er.message||er)}}}
+async function ensureLogin(){if(K)return;const c=await cred();if(c)return;await new Promise(r=>{loginRes=r;showLogin("")})}
+/* ---------- usuário logado / administração ---------- */
+function userChip(){let c=document.getElementById("uchip");if(!USR)return;if(!c){c=document.createElement("div");c.id="uchip";c.style.cssText="position:fixed;right:10px;bottom:10px;z-index:90;display:flex;gap:6px;align-items:center;background:#121212;color:#fff;border-radius:999px;padding:4px 6px 4px 12px;font:600 13px Inter,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25)";document.body.appendChild(c)}
+  c.innerHTML=`<span>👤 ${esc(USR.nome||"")}</span>${USR.admin?`<button type="button" data-uadm="1" style="min-height:32px;border:0;border-radius:999px;background:#fff;color:#121212;font-weight:700;padding:0 10px;cursor:pointer">Usuários</button>`:""}${USR.login?`<button type="button" data-usen="1" style="min-height:32px;border:0;border-radius:999px;background:#334155;color:#fff;font-weight:700;padding:0 10px;cursor:pointer">Trocar senha</button>`:""}<button type="button" data-usai="1" style="min-height:32px;border:0;border-radius:999px;background:#c8371e;color:#fff;font-weight:700;padding:0 10px;cursor:pointer">Sair</button>`}
+document.addEventListener("click",async e=>{
+  if(e.target.closest("[data-usai]")){try{if(LS.g("onda2_tok"))await call("POST",{action:"logout"})}catch(_){}LS.s("onda2_tok","");try{if(USR&&USR.app&&SBC)await SBC.auth.signOut()}catch(_){}location.href=location.pathname+(new URLSearchParams(location.search).get("tela")==="campo"?"?tela=campo":"");return}
+  if(e.target.closest("[data-usen]")){modal(`<b style="font-size:20px">Trocar minha senha</b><label style="display:grid;gap:6px">Nova senha (mínimo 6)<input id="ns1" type="password" minlength="6" style="${IN}"></label><label style="display:grid;gap:6px">Repita<input id="ns2" type="password" style="${IN}"></label><button type="button" id="nsok" style="${BT}">Salvar</button><div id="nsm" style="font-weight:700"></div>`);
+    document.getElementById("nsok").onclick=async()=>{const a=document.getElementById("ns1").value,b=document.getElementById("ns2").value,m=document.getElementById("nsm");if(a.length<6||a!==b){m.textContent="As senhas precisam ser iguais e ter 6+ caracteres.";return}try{await call("POST",{action:"senha",nova:a});m.textContent="✓ Senha trocada."}catch(er){m.textContent=String(er.message)}};return}
+  if(e.target.closest("[data-uadm]")){admin();return}
+  const t=e.target.closest("[data-ut]");if(t){try{await call("POST",{action:"usr_set",login:t.dataset.ut,ativo:t.dataset.v==="1"});admin()}catch(er){alertM(er.message)}return}
+  const r=e.target.closest("[data-ur]");if(r){const nv=document.getElementById("rp_"+r.dataset.ur);if(!nv||nv.value.length<6){alertM("Digite a nova senha provisória (6+ caracteres) ao lado do botão.");return}try{await call("POST",{action:"usr_set",login:r.dataset.ur,senha:nv.value});admin("✓ Senha de "+r.dataset.ur+" redefinida. Passe a nova senha para a pessoa.")}catch(er){alertM(er.message)}return}
+  if(e.target.closest("[data-mx]")||e.target.id==="mdl"){const m=document.getElementById("mdl");if(m)m.remove()}});
+const IN="font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border:1.5px solid #bbb;border-radius:8px",BT="min-height:46px;border:0;border-radius:10px;background:#121212;color:#fff;font-weight:800;font-size:15px;padding:0 16px;cursor:pointer";
+function modal(html){let m=document.getElementById("mdl");if(m)m.remove();m=document.createElement("div");m.id="mdl";m.style.cssText="position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:12px";m.innerHTML=`<div style="background:#fff;color:#121212;border-radius:14px;padding:18px;max-width:720px;width:100%;max-height:92vh;overflow:auto;display:grid;gap:12px;font:15px Inter,sans-serif;position:relative"><button type="button" data-mx="1" aria-label="Fechar" style="position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;border:1px solid #ddd;background:#fff;cursor:pointer">✕</button>${html}</div>`;document.body.appendChild(m)}
+function alertM(t){const m=document.getElementById("amsg");if(m)m.textContent=t;else modal(`<div>${esc(t)}</div>`)}
+async function admin(msg){let us=[];try{us=(await call("POST",{action:"usr_list"})).usuarios||[]}catch(er){modal(`<div>${esc(er.message)}</div>`);return}
+  modal(`<b style="font-size:20px">Usuários de campo</b><div style="color:#5b5650;font-size:13px">Quem usa o app eX Controller entra com o próprio e-mail. Aqui ficam os acessos da equipe de campo (usuário e senha).</div><div id="amsg" style="font-weight:700;color:#0f5132">${esc(msg||"")}</div>
+  <div style="display:grid;gap:6px">${us.map(u=>`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:1px solid #e5e7eb;border-radius:10px;padding:8px 10px;${u.ativo?"":"opacity:.55"}"><b style="min-width:140px">${esc(u.nome)}</b><code>${esc(u.login)}</code>${u.admin?'<span style="font-size:11px;background:#121212;color:#fff;border-radius:5px;padding:1px 6px">admin</span>':""}<span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap"><input id="rp_${esc(u.login)}" type="text" placeholder="nova senha" style="${IN};width:130px;min-height:38px"><button type="button" data-ur="${esc(u.login)}" style="${BT};min-height:38px;background:#334155">Redefinir senha</button><button type="button" data-ut="${esc(u.login)}" data-v="${u.ativo?0:1}" style="${BT};min-height:38px;background:${u.ativo?"#b42318":"#0f5132"}">${u.ativo?"Desativar":"Reativar"}</button></span></div>`).join("")||'<div style="color:#5b5650">Nenhum usuário de campo ainda.</div>'}</div>
+  <b>Novo usuário</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label style="display:grid;gap:4px">Nome<input id="nu_n" style="${IN}" placeholder="Ex.: Wesley Souza"></label><label style="display:grid;gap:4px">Usuário (login)<input id="nu_l" style="${IN}" placeholder="ex.: wesley" autocapitalize="none"></label><label style="display:grid;gap:4px">Senha provisória<input id="nu_p" style="${IN}" placeholder="mínimo 6"></label><label style="display:flex;gap:8px;align-items:center;margin-top:22px"><input id="nu_a" type="checkbox"> pode gerenciar usuários</label></div><button type="button" id="nu_ok" style="${BT}">+ Criar usuário</button>`);
+  document.getElementById("nu_ok").onclick=async()=>{const n=document.getElementById("nu_n").value.trim(),l=document.getElementById("nu_l").value.trim().toLowerCase(),p=document.getElementById("nu_p").value,a=document.getElementById("nu_a").checked;if(!n||!l||p.length<6){alertM("Preencha nome, usuário e senha (6+).");return}try{await call("POST",{action:"usr_set",login:l,nome:n,senha:p,admin:a,ativo:true});admin("✓ Usuário "+l+" criado. Passe para a pessoa: usuário "+l+" e a senha provisória.")}catch(er){alertM(er.message)}}}
 function docRef(path){const [col,id]=path.split("/");return{
   set:async(o)=>{lastLocal=Date.now();if(col==="lojas"){C.lojas[id]=JSON.parse(JSON.stringify(o));await call("POST",{action:"loja",cod:id,dados:o})}
     else if(col==="transf"){C.transf=C.transf.filter(t=>t.id!==id).concat([Object.assign({id},o)]);emit();await call("POST",{action:"transf_set",id,dados:o})}
@@ -432,8 +481,11 @@ function docRef(path){const [col,id]=path.split("/");return{
   delete:async()=>{lastLocal=Date.now();if(col==="transf"){C.transf=C.transf.filter(t=>t.id!==id);emit();await call("POST",{action:"transf_del",id})}}}}
 function colRef(name){const o={onSnapshot:(cb,eb)=>{(L[name]||(L[name]=[])).push(cb);if(ok)emit();return()=>{}},orderBy:()=>o,limit:()=>o,doc:(id)=>docRef(name+"/"+id)};return o}
 const DB={collection:colRef,doc:docRef};
-const USER={id:async()=>"campo:"+NAME(),me:async()=>({name:await askName()}),profiles:async()=>({}),can:async()=>true};
-window.claude={use:async(n)=>{if(n==="db"){if(!K){const s=document.getElementById("sync");if(s)s.textContent="Link sem chave — peça o link ao André.";setTimeout(()=>semDados("Este endereço está SEM a chave de acesso (o final ?k=… do link). Abra o link completo que foi enviado."),50);return null}await askName();pull(true);setInterval(()=>pull(false),15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull(true)});return DB}if(n==="user")return USER;return null}};
+function askName(){return new Promise(res=>{if(NAME())return res(NAME());const d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px";
+  d.innerHTML='<form style="background:#fff;color:#121212;border-radius:12px;padding:20px;max-width:360px;width:100%;display:grid;gap:12px;font:16px Inter,sans-serif"><b style="font-size:20px">eX · Onda 2 — Acompanhamento</b><label style="display:grid;gap:6px">Seu nome (fica registrado em cada alteração)<input name="n" required style="font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border:1px solid #bbb;border-radius:8px"></label><button style="min-height:48px;border:0;border-radius:8px;background:#121212;color:#fff;font-weight:700;font-size:16px">Entrar</button></form>';
+  document.body.appendChild(d);d.querySelector("input").focus();d.querySelector("form").onsubmit=e=>{e.preventDefault();const n=d.querySelector("input").value.trim();if(!n)return;LS.s("onda2_nome",n);d.remove();res(n)}})}
+const USER={id:async()=>"campo:"+NAME(),me:async()=>({name:NAME()}),profiles:async()=>({}),can:async()=>true};
+window.claude={use:async(n)=>{if(n==="db"){if(started)return DB;started=true;await ensureLogin();if(K)await askName();pull(true);setInterval(()=>pull(false),15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull(true)});return DB}if(n==="user")return USER;return null}};
 })();
 </script>
 <script>
