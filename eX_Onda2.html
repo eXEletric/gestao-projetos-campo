@@ -253,6 +253,8 @@ table.hm{border-collapse:separate;border-spacing:3px;width:100%;font-size:13px}.
 @media(max-width:760px){.prsum{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tz{display:grid;grid-template-columns:minmax(0,380px) 1fr;gap:14px;margin:10px 0 14px}.tzm{display:grid;justify-items:center;align-content:start}.tzt{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}.tzc{display:grid;justify-items:center;align-content:start;padding:10px}.rdr{overflow:visible}
 @media(max-width:760px){.tz{grid-template-columns:1fr}}
+.pdots{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.pdot{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--rc);flex:none}.pdot.o7{box-shadow:0 0 0 2px #fff,0 0 0 4px #dc2626}
+.hb.hd{grid-template-columns:minmax(150px,220px) 1fr 28px!important}.pdleg{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:13px;margin:4px 0 10px}.pdleg>span{display:inline-flex;align-items:center;gap:6px}
 .pdet{margin:6px 0 16px}.pdet>summary{cursor:pointer;font-weight:700;padding:10px 12px;border:1px solid var(--rule);border-radius:10px}
 @media(max-width:760px){.pv{grid-template-columns:1fr}.dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.gli{grid-template-columns:12px 1fr 60px 38px}}
 .hbar{margin:4px 0 10px}.hbtn{min-height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--bg);border-radius:8px;font-weight:700}.hbtn.on{background:var(--ink);color:var(--bg)}
@@ -1024,10 +1026,13 @@ function renderPainel(){
   const old=pl.length?Math.max(...pl.map(([,p])=>dias(p))):0;
   h+=`<h2 style="font-size:22px;margin:24px 0 8px">Pendências <span class="mut" style="font:400 14px Inter,sans-serif">· ${pl.length} abertas${pl.length?` · mais antiga com ${old} dia${old===1?"":"s"}`:""}</span></h2>`;
   if(pl.length){
-    h+=`<div class="pg2"><div><div class="sub">Lojas com mais pendências</div>${Object.entries(byL).sort((a,b)=>b[1]-a[1]).map(([c,n])=>{const l=LOJAS.find(x=>x.cod===c);return `<button type="button" class="hb" data-fl="${esc(c)}"><span>(${esc(c)}) ${esc(l.nome)}</span><span class="hbb"><i style="width:${n/mxL*100}%"></i></span><b>${n}</b></button>`}).join("")}</div>
-    <div><div class="sub">Pendências por grupo</div>${Object.entries(byG).sort((a,b)=>b[1]-a[1]).map(([g,n])=>`<button type="button" class="hb" data-fg="${esc(g)}"><span>${esc(g)}</span><span class="hbb"><i style="width:${n/mxG*100}%"></i></span><b>${n}</b></button>`).join("")}</div></div>`;
+    const dot=([l,p])=>{const d=dias(p);return `<i class="pdot rs-${p.resp||"ex"} ${d>=7?"o7":""}" title="${esc(RESP[p.resp||"ex"][0]+" · "+p.blk+" · "+d+" d — "+String(p.txt).slice(0,90))}"></i>`};
+    const rc=k=>pl.filter(([,p])=>(p.resp||"ex")===k).length;
+    h+=`<div class="pdleg">${Object.entries(RESP).map(([k,[n]])=>`<span><i class="pdot rs-${k}"></i>${esc(n)} <b>${rc(k)}</b></span>`).join("")}<span><i class="pdot rs-ex o7"></i>aberta há 7 dias ou mais</span><span class="mut">· cada ponto é uma pendência · toque na linha para filtrar</span></div>
+    <div class="pg2"><div><div class="sub">Pendências por loja</div>${Object.entries(byL).sort((a,b)=>b[1]-a[1]).map(([c,n])=>{const l=LOJAS.find(x=>x.cod===c);return `<button type="button" class="hb hd" data-fl="${esc(c)}"><span>(${esc(c)}) ${esc(l.nome)}</span><span class="pdots">${pl.filter(([x])=>x.cod===c).sort((a,b)=>Object.keys(RESP).indexOf(a[1].resp||"ex")-Object.keys(RESP).indexOf(b[1].resp||"ex")).map(dot).join("")}</span><b>${n}</b></button>`}).join("")}</div>
+    <div><div class="sub">Pendências por grupo</div>${Object.entries(byG).sort((a,b)=>b[1]-a[1]).map(([g,n])=>`<button type="button" class="hb hd" data-fg="${esc(g)}"><span>${esc(g)}</span><span class="pdots">${pl.filter(([,p])=>grp(p)===g).sort((a,b)=>Object.keys(RESP).indexOf(a[1].resp||"ex")-Object.keys(RESP).indexOf(b[1].resp||"ex")).map(dot).join("")}</span><b>${n}</b></button>`).join("")}</div></div>`;
     const fl=pfil.l,fg=pfil.g;const lst=pl.filter(([l,p])=>(!fl||l.cod===fl)&&(!fg||grp(p)===fg)).sort((a,b)=>dias(b[1])-dias(a[1]));
-    h+=`<div class="pfl"><span>Lista — mais antigas primeiro</span>${fl?`<button type="button" class="chipx" data-fl="">Loja ${esc(fl)} ✕</button>`:""}${fg?`<button type="button" class="chipx" data-fg="">${esc(fg)} ✕</button>`:""}${!fl&&!fg?`<span class="mut" style="font-size:13px">toque numa barra acima para filtrar</span>`:""}</div>`;
+    h+=`<div class="pfl"><span>Lista — mais antigas primeiro</span>${fl?`<button type="button" class="chipx" data-fl="">Loja ${esc(fl)} ✕</button>`:""}${fg?`<button type="button" class="chipx" data-fg="">${esc(fg)} ✕</button>`:""}${!fl&&!fg?`<span class="mut" style="font-size:13px">toque numa linha acima para filtrar</span>`:""}</div>`;
     h+=lst.map(([l,p])=>{const d=dias(p);return `<div class="pwrap"><span class="age ${d>=7?"o7":d>=3?"o3":""}">${d} d</span>${pendCard(l,p)}</div>`}).join("")||'<p class="mut">Nada com esse filtro.</p>';
   }else h+='<p class="mut">Nenhuma pendência aberta.</p>';
   $("#vpainel").innerHTML=h}
