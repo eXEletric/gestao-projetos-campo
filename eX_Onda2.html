@@ -410,6 +410,7 @@ textarea{width:100%;min-height:80px;font:16px/1.4 Inter,sans-serif;color:var(--i
 @media(max-width:600px){.sbar{grid-template-columns:auto minmax(0,1fr) auto;gap:8px}.sbar .sbn>b{font-size:20px}.sbar .sbd span{white-space:normal}.sbar .sbp{font-size:22px;min-width:0}.sbar .sbd{font-size:13px}}
 .sbar .sbpb{grid-column:1/-1;order:5;height:8px;border-radius:99px;background:var(--rule);overflow:hidden}.sbar .sbpb i{display:block;height:100%;background:var(--ink)}
 .ati{vertical-align:-3px;flex:none}.ptag.atg{background:#fef9c3;color:#713f12;border:1px solid #eab308;display:inline-flex;align-items:center;gap:6px}.pmark.atb{background:#fefce8;border-color:#eab308;color:#713f12;display:inline-flex;align-items:center;gap:6px}.atc{display:inline-flex;align-items:center;gap:5px;background:#fef9c3;border:1px solid #eab308;color:#713f12;font-weight:800;font-size:13px;border-radius:999px;padding:2px 10px}
+.rtab tr.rgh td{font-size:11px;font-weight:700;color:var(--mut);text-align:center;padding:4px 2px;line-height:1.15;background:var(--bg);border-bottom:1px solid var(--rule)}.rtab tr.rgh td.rit{text-align:right;padding-right:10px}
 </style>
 <section class="band" id="vloja" hidden style="padding-top:0"></section>
 <div class="toast" id="toast" hidden></div>
@@ -609,7 +610,7 @@ function renderStore(){
      h+=`<div class="scroll"><table class="rtab"><thead><tr><th class="rit">Item</th><th class="grpO" colspan="3">Origem</th><th class="grpS" rowspan="2">Situação</th><th rowspan="2">Obs.</th></tr>
      <tr class="sub2"><th></th><th class="c-cli">Novo<br>cliente</th><th class="c-ex">Novo<br>estoque eX</th><th class="c-pre">Pré-<br>existente</th></tr></thead><tbody>`;
      [["QAs",i=>i.startsWith("QA")],["Sensores",i=>i.startsWith("ST-")],["Medidores",i=>i.startsWith("MM-")],["TCs (3 por medidor)",i=>i.startsWith("TCs de ")]].forEach(([g,f])=>{const gi=its.filter(f);if(!gi.length)return;
-       h+=`<tr class="rg"><td colspan="6">${g} — ${gi.filter(i=>recOk(l,i)).length} de ${gi.length} recebidos${(()=>{const n=gi.filter(i=>isEx(l,i)).length,p=gi.filter(i=>isPre(l,i)).length;return (n?` · ${n} do estoque eX`:"")+(p?` · ${p} pré-existente(s)`:"")})()}</td></tr>`;
+       h+=`<tr class="rg"><td colspan="6">${g} — ${gi.filter(i=>recOk(l,i)).length} de ${gi.length} recebidos${(()=>{const n=gi.filter(i=>isEx(l,i)).length,p=gi.filter(i=>isPre(l,i)).length;return (n?` · ${n} do estoque eX`:"")+(p?` · ${p} pré-existente(s)`:"")})()}</td></tr>`+`<tr class="rgh"><td class="rit">Origem →</td><td class="c-cli">Novo<br>cliente</td><td class="c-ex">Novo<br>estoque eX</td><td class="c-pre">Pré-<br>existente</td><td>Situação</td><td>Obs.</td></tr>`;
        gi.forEach(i=>{const au=recAuto(l,i),v=au?2:(rc[i]||0),ok="rec."+i,ot=(s.gobs||{})[ok]||"",gp=(s.gp||{})[ok],showO=oOpen.has(ok);
          const to=trOutOf(l,i),ti=trIn(l.cod).find(t=>t.item===i),pre=isPre(l,i),ex=isEx(l,i),og=pre?"pre":ex?"ex":"cli",lock=og!=="cli",inst=au&&!to&&og==="cli";
          const mix=i.startsWith("TCs de ")?tcsOf(l,i.slice(10)):null,mixed=mix&&!pre&&mix.includes("E");
