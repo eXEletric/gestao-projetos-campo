@@ -506,8 +506,8 @@ function blockPc(l,b){if(UN[b]){const qs=UN[b].of(l);return qs.length?qs.reduce(
 function storePc(l){let s=0;blocks(l).forEach(b=>s+=B[b][1]*blockPc(l,b)/100);return s}
 const resta=l=>{const p=storePc(l);return p>=99.95?0:Math.ceil(l.prazo*(1-p/100)*10)/10};
 function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,1600)}
-let SORT="pad",SDIR="asc";try{SORT=localStorage.getItem("onda2_sort")||"pad";SDIR=localStorage.getItem("onda2_sdir")||"asc"}catch(_){}
-const SORTS=[["pad","Padrão desta tela"],["ent","Entrega da unidade"],["plan","Término previsto pelo Gantt"],["ini","Data de início"],["pc","Menor avanço primeiro"],["upd","Última modificação"]];
+let SORT="pad",SDIR="asc";try{SORT=localStorage.getItem("onda2_sort")||"pad";if(SORT==="ini")SORT="pad";SDIR=localStorage.getItem("onda2_sdir")||"asc"}catch(_){}
+const SORTS=[["pad","Padrão desta tela"],["ent","Entrega da unidade"],["plan","Término previsto pelo Gantt"],["pc","Menor avanço primeiro"],["upd","Última modificação"]];
 const sortBy=(k,arr)=>{const s=c=>ST[c.cod]||{};const pk=c=>{const v=planFim(c);return v==="concl"?"0000":v||"9999"};const f={plan:(a,b)=>pk(a).localeCompare(pk(b))||storePc(a)-storePc(b),ent:(a,b)=>(s(a).ent||"9999").localeCompare(s(b).ent||"9999")||storePc(a)-storePc(b),ini:(a,b)=>(s(a).ini||"9999").localeCompare(s(b).ini||"9999")||(s(a).ent||"9999").localeCompare(s(b).ent||"9999"),pc:(a,b)=>storePc(a)-storePc(b),upd:(a,b)=>(s(b).upd||"").localeCompare(s(a).upd||"")}[k];if(!f)return arr;const r=arr.slice().sort(f);if(SDIR==="desc"){const nd=c=>k==="plan"?pk(c)==="9999":k==="ent"||k==="ini"?!s(c)[k]:false;const a=r.filter(c=>!nd(c)).reverse();return a.concat(r.filter(nd))}return r};
 const sortNm=k=>(SORTS.find(x=>x[0]===k)||SORTS[0])[1];
 function ordBar(pad){return `<div class="obar"><span class="obl">Organizar por</span>${(()=>{const dup=SORTS.find(x=>x[0]!=="pad"&&x[1]===pad);return SORTS.filter(([k])=>!(k==="pad"&&dup)).map(([k,n])=>`<button type="button" class="obb ${SORT===k||(dup&&dup[0]===k&&SORT==="pad")?"on":""}" data-sort="${k}">${k==="pad"?esc(pad):esc(n)}</button>`).join("")})()}<button type="button" class="odir" data-sdir="${SDIR==="asc"?"desc":"asc"}" title="Inverter a ordem">${SDIR==="asc"?"↑ crescente":"↓ decrescente"}</button></div>`}
@@ -539,7 +539,7 @@ function renderStore(){
   <div class="ebrow">${entBadge(l,1)}<span class="mut">Entrega da unidade</span></div>
   ${(()=>{const c=fCount(l);return c.n?`<div class="copb"><b>⚠ Faltam dispositivos — responsabilidade do cliente contratante (Copeland)</b><span>${c.qa?`${c.qa} QA${c.qa>1?"s":""}`:""}${c.qa&&c.d?" e ":""}${c.d?`${c.d} dispositivo(s)`:""} sem chegar à loja${s.ent&&s.ent<hoje()?" — <b>entrega já vencida</b>":""}. Isso compromete a entrega.</span><small>${c.f.map(esc).join(" · ")}</small></div>`:""})()}
   <div class="kp" style="margin-top:10px"><span>Boletim 18/11: <b>${fm(l.ref)}</b></span><span>Prazo estimado: <b>${String(l.prazo).replace(".",",")} d</b></span><span>Restam: <b>~${resta(l).toFixed(1).replace(".",",")} d</b></span><span>Equipe <b>${l.eq}</b></span></div>
-  <div class="dts"><label>Início<input type="date" data-dt="ini" value="${esc(s.ini||"")}"></label><label class="ent">Entrega da unidade<input type="date" data-dt="ent" value="${esc(s.ent||"")}"></label>${s.ent&&s.ent<hoje()&&storePc(l)<99.95?`<span class="flg">Entrega vencida</span>`:""}</div>`;
+  <div class="dts"><label class="ent">Entrega da unidade<input type="date" data-dt="ent" value="${esc(s.ent||"")}"></label>${s.ent&&s.ent<hoje()&&storePc(l)<99.95?`<span class="flg">Entrega vencida</span>`:""}</div>`;
   {const its=recOf(l),rc=s.rec||{},nr=its.filter(i=>recOk(l,i)).length;
    h+=`<div class="blk rec g-rec"><h3 data-rect="1" style="cursor:pointer"><span>Recebimento de QAs, sensores e medidores <span class="mut" style="font-weight:400;font-size:13px">· controle, não entra no avanço</span></span><span class="bar"><i style="width:${its.length?nr/its.length*100:0}%"></i></span><span>${nr}/${its.length} ${recOpen?"▲":"▼"}</span></h3>`;
    if(recOpen){
@@ -631,7 +631,7 @@ function pends(l){const s=ST[l.cod]||{},out=[];
   (s.inst||[]).forEach(x=>{if(x.pend)out.push({id:"i:"+x.ts,txt:x.txt,orig:"Instalador"+(x.nome?" — "+x.nome:""),blk:x.blk||"Geral",gr:x.blk||"Geral",dt:x.data,res:!!x.res,rdt:x.rdt,resp:x.presp||"ex"})});
   Object.entries(s.gp||{}).forEach(([k,v])=>{if(v&&v.on)out.push({id:"g:"+k,txt:(s.gobs||{})[k]||"(sem texto)",orig:"Obs. do grupo",blk:blkName(l,k),gr:grpOfKey(l,k),dt:v.dt,res:!!v.res,rdt:v.rdt,resp:v.resp||"ex"})});
   if(s.op&&s.op.on)out.push({id:"o",txt:s.obs||"(sem texto)",orig:"Obs. da eX",blk:"Geral",gr:"Geral",dt:s.op.dt,res:!!s.op.res,rdt:s.op.rdt,resp:s.op.resp||"ex"});
-  try{const c=fCount(l),ph=copPhase(l);if(c.n&&ph!=="pre")out.push({id:"auto:cop",auto:1,txt:`Faltam ${c.qa?c.qa+" quadro(s)":""}${c.qa&&c.d?" + ":""}${c.d?c.d+" dispositivo(s)":""}: ${c.f.join(", ")}`,orig:"Automática — "+COPF[ph][0],blk:"Faltam dispositivos",gr:"Recebimento",dt:s.ini&&s.ini<=hoje()?s.ini:(ph==="late"?s.ent:hoje()),res:false,resp:"cop"})}catch(_){}
+  try{const c=fCount(l),ph=copPhase(l);if(c.n&&ph!=="pre")out.push({id:"auto:cop",auto:1,txt:`Faltam ${c.qa?c.qa+" quadro(s)":""}${c.qa&&c.d?" + ":""}${c.d?c.d+" dispositivo(s)":""}: ${c.f.join(", ")}`,orig:"Automática — "+COPF[ph][0],blk:"Faltam dispositivos",gr:"Recebimento",dt:ph==="late"?s.ent:hoje(),res:false,resp:"cop"})}catch(_){}
   try{senOf(arKey(l)).forEach(([x])=>{if(isVar(x)&&spOf(l,x)==="sem"){const av=spaOf(l,x);out.push({id:"auto:poco:"+x,auto:1,txt:`Sensor ${x} sem poço na tubulação — preparar o poço. ${av?"Cliente avisado em "+dmy(av)+".":"A eX ainda precisa avisar."}`,orig:"Automática — sensor sem poço",blk:B[arKey(l)][0]+" · sensores",gr:B[arKey(l)][0],dt:av||hoje(),res:false,resp:"ata"})}})}catch(_){}
   return out}
 function grpOfKey(l,k){if(k.startsWith("rec."))return "Recebimento";const b=k.includes(".")?k.slice(0,k.indexOf(".")):k;if(b==="ar")return B[arKey(l)][0];return B[b]?B[b][0]:b}
@@ -688,7 +688,6 @@ const DSEM=["dom","seg","ter","qua","qui","sex","sáb"];
 function teamPlan(){const out={};Object.entries(ORD0).forEach(([e,cs])=>{const tot=cs.reduce((a,c)=>a+dur(LOJAS.find(l=>l.cod===c)),0);const D=wdays(tot+1);let pos=0;cs.forEach(c=>{const l=LOJAS.find(x=>x.cod===c),d=dur(l);for(let i=0;i<d;i++){const x=D[pos+i];if(x){(out[x.iso]=out[x.iso]||{})[e]=c}}pos+=d})});return out}
 function calEvents(){const ev={},add=(d,o)=>{if(!d)return;d=String(d).slice(0,10);(ev[d]=ev[d]||[]).push(o)};const LJ=fLojas();
   LJ.forEach(l=>{const s=ST[l.cod]||{},nm=`(${l.cod}) ${l.nome}`;
-    if(s.ini)add(s.ini,{k:"ini",ic:"▶",t:"Início",l,nm});
     if(s.ent){const i=entInfo(l);add(s.ent,{k:"ent",ic:"◆",t:"Entrega",l,nm,c:i.c})}
     const pf=planFim(l);if(pf&&pf!=="concl"&&pf!==s.ent)add(pf,{k:"plan",ic:"◇",t:"Término previsto (Gantt)",l,nm,late:s.ent&&pf>s.ent});
     abertas(l).forEach(p=>add(p.dt,{k:"pend",ic:"⚑",t:"Pendência aberta — "+p.blk,l,nm,x:p.txt}))});
@@ -697,7 +696,7 @@ function calEvents(){const ev={},add=(d,o)=>{if(!d)return;d=String(d).slice(0,10
   return ev}
 const evChip=(e,full)=>`<span class="ce ce-${e.k} ${e.k==="ent"?"eb-"+e.c:""} ${e.late?"late":""}" data-l="${esc(e.l.cod)}" title="${esc(e.t+" · "+e.nm+(e.x?" — "+e.x:""))}"><i>${e.ic}</i>${full?`<b>${esc(e.t)}</b> · ${esc(e.nm)}${e.x?` <small>${esc(String(e.x).slice(0,90))}</small>`:""}`:esc(e.l.cod+" "+e.l.nome.split(" ").slice(0,2).join(" "))}</span>`;
 const teamChip=(e,c)=>{const l=LOJAS.find(x=>x.cod===c);return `<span class="ct ct-${e.toLowerCase()}" data-l="${esc(c)}" title="Equipe ${e} trabalhando em (${esc(c)}) ${esc(l?l.nome:"")} — plano do Gantt">${e} · ${esc(c)}</span>`};
-const calLeg=()=>`<div class="lgb cl"><div class="lgc"><span class="lgt">Datas da loja</span><span><span class="ce ce-ini"><i>▶</i>início</span></span><span><span class="ce ce-ent eb-ok"><i>◆</i>entrega (cor = prazo)</span></span><span><span class="ce ce-plan"><i>◇</i>término previsto pelo Gantt</span></span></div><div class="lgc"><span class="lgt">Acontecimentos</span><span><span class="ce ce-pend"><i>⚑</i>pendência aberta no dia</span></span><span><span class="ce ce-trf"><i>⇄</i>transferência de material (saída)</span></span><span><span class="ce ce-qin"><i>⤓</i>loja recebe quadro/material de outra loja</span></span></div><div class="lgc"><span class="lgt">Equipes (plano do Gantt)</span><span><span class="ct ct-go">GO · 936</span> equipe GO na loja</span><span><span class="ct ct-df">DF · 295</span> equipe DF na loja</span></div></div>`;
+const calLeg=()=>`<div class="lgb cl"><div class="lgc"><span class="lgt">Datas da loja</span><span><span class="ce ce-ent eb-ok"><i>◆</i>entrega (cor = prazo)</span></span><span><span class="ce ce-plan"><i>◇</i>término previsto pelo Gantt</span></span></div><div class="lgc"><span class="lgt">Acontecimentos</span><span><span class="ce ce-pend"><i>⚑</i>pendência aberta no dia</span></span><span><span class="ce ce-trf"><i>⇄</i>transferência de material (saída)</span></span><span><span class="ce ce-qin"><i>⤓</i>loja recebe quadro/material de outra loja</span></span></div><div class="lgc"><span class="lgt">Equipes (plano do Gantt)</span><span><span class="ct ct-go">GO · 936</span> equipe GO na loja</span><span><span class="ct ct-df">DF · 295</span> equipe DF na loja</span></div></div>`;
 function renderCal(){const ev=calEvents(),tp=teamPlan(),hj=hoje();
   let h=filterBar()+`<div class="vbar"><span class="obl">Modelo</span><button type="button" class="obb ${CALV==="mes"?"on":""}" data-calv="mes">▦ Mês</button><button type="button" class="obb ${CALV==="agenda"?"on":""}" data-calv="agenda">☰ Agenda por dia</button></div>`+calLeg();
   if(CALV==="mes"){const b=new Date();b.setDate(1);b.setMonth(b.getMonth()+CALM);const y=b.getFullYear(),m=b.getMonth();const st=new Date(y,m,1);st.setDate(1-st.getDay());
@@ -789,7 +788,7 @@ function renderCampo(){const el=$("#vcampo");let h=`<div class="cp" style="--ag:
   if(g!=="obs"&&g!=="dados")h+=`<div class="cmodes"><div class="cseg c2 mode"><button type="button" class="${cm.mode!=="passo"?"on b2":""}" data-cmode="grupo">☰ Grupo todo</button><button type="button" class="${cm.mode==="passo"?"on b2":""}" data-cmode="passo">▶ Passo a passo</button></div><label class="fl"><input type="checkbox" data-copt="falta" ${cm.falta?"checked":""}> Só o que falta</label></div>`;
   h+=`</div>`;
   if(g==="dados"){const s=ST[l.cod]||{};
-    h+=`<div class="csec" style="--gc:#121212"><div class="cst">Datas</div><div class="dts"><label>Início<input type="date" data-dt="ini" value="${esc(s.ini||"")}"></label><label class="ent">Entrega da unidade<input type="date" data-dt="ent" value="${esc(s.ent||"")}"></label></div></div>`;
+    h+=`<div class="csec" style="--gc:#121212"><div class="cst">Datas</div><div class="dts"><label class="ent">Entrega da unidade<input type="date" data-dt="ent" value="${esc(s.ent||"")}"></label></div></div>`;
     {const sk=senOf(arKey(l)).map(x=>x[0]),mm=mmsOf(l).filter(m=>["CH","FC"].includes(m)||m.startsWith("SPL")),s2=ST[l.cod]||{},gp=(s2.gp||{}).ar,ob=(s2.gobs||{}).ar;
     h+=`<div class="csec" style="--gc:${CG.ar}"><div class="cst">Ar-condicionado</div><div class="cd">Tipo de ar da loja</div>
     <div class="cseg c3"><button type="button" class="b2 ${l.ar==="ch"?"on":""}" data-artype="ch">Chiller</button><button type="button" class="b2 ${l.ar==="spl"?"on":""}" data-artype="spl">Splitão</button><button type="button" class="b2 ${l.ar==="mod"?"on":""}" data-artype="mod">Splitão Modbus</button></div>
@@ -1012,7 +1011,7 @@ const qinBadge=(l,sm)=>{const q=qinOf(l);if(!q.length)return "";const ok=q.every
   return `<span class="qin ${ok?"ok":""}" title="Recebe material retirado de outra loja: ${esc(q.map(t=>`${t.item}${t.qtd>1?" × "+t.qtd:""} de ${lnm(t.de)} — ${t.ok?"recebido":"aguardando chegar"}`).join("; "))}">⤓${sm?` ${esc(de.join(", "))}`:` recebe ${txt} de ${esc(de.map(c=>"("+c+")").join(", "))}${ok?" · recebido":""}`}</span>`};
 const fBadge=(l,big)=>qinBadge(l)+fBadge0(l,big);
 const COPF={pre:["dispositivo ainda não chegou — antes de entrar na loja","ainda dá tempo"],in:["obra já começou e o dispositivo não chegou","atrapalha a execução"],late:["entrega vencida e o dispositivo não chegou","crítico"]};
-const copPhase=l=>{const s=ST[l.cod]||{},p=storePc(l);if(s.ent&&s.ent<hoje()&&p<99.95)return "late";return (s.ini&&s.ini<=hoje())||p>10?"in":"pre"};
+const copPhase=l=>{const s=ST[l.cod]||{},p=storePc(l);if(s.ent&&s.ent<hoje()&&p<99.95)return "late";return p>10?"in":"pre"};
 const copSm=l=>{const c=fCount(l);if(!c.n)return "";const ph=copPhase(l);return `<span class="fx fx-${ph}" title="Faltam dispositivos Copeland (${COPF[ph][0]}): ${esc(c.f.join(", "))}">⚠ ${c.n}</span>`};
 const fBadge0=(l,big)=>{const c=fCount(l);if(!c.n)return "";const ph=copPhase(l);return `<span class="fx fx-${ph}${big?" big":""}" title="Faltam dispositivos — responsabilidade Copeland: ${esc(c.f.join(", "))}">⚠ FALTAM DISPOSITIVOS COPELAND${c.qa?` · ${c.qa} quadro${c.qa>1?"s":""}`:""}${c.d?` · ${c.d} disp.`:""} <small>${COPF[ph][1]}</small></span>`};
 const recOf=l=>{const r=rsOf(l);const mm=r.filter(i=>i.startsWith("MM-"));const tc=mm.map(i=>"TCs de "+i);
@@ -1035,7 +1034,7 @@ function diffOf(l,s,o){o=o||{};const out=[];const e=s.e||{},oe=o.e||{};{const a1
   if(JSON.stringify(s.qas||null)!==JSON.stringify(o.qas||null))out.push("Lista de QAs alterada");
   if(JSON.stringify(s.mms||null)!==JSON.stringify(o.mms||null))out.push("Lista de medidores alterada");
   const rc=s.rec||{},orc=o.rec||{};new Set([...Object.keys(rc),...Object.keys(orc)]).forEach(k=>{if((rc[k]||0)!==(orc[k]||0))out.push(`Recebimento · ${k}: ${(rc[k]||0)===2?"Recebido":"Aguardando"}`)});
-  if((s.ent||"")!==(o.ent||""))out.push(`Entrega: ${dmy(s.ent)||"—"}`);if((s.ini||"")!==(o.ini||""))out.push(`Início: ${dmy(s.ini)||"—"}`);
+  if((s.ent||"")!==(o.ent||""))out.push(`Entrega: ${dmy(s.ent)||"—"}`);
   {const g1=s.orig||{},g0=o.orig||{};new Set([...Object.keys(g1),...Object.keys(g0)]).forEach(k=>{if((g1[k]||"")!==(g0[k]||""))out.push(`Origem · ${k}: ${({cli:"novo do cliente",ex:"estoque eX",pre:"pré-existente"})[g1[k]]||"—"}`)})}
   if(JSON.stringify(s.aq||{})!==JSON.stringify(o.aq||{}))out.push("Quantidade de equipamentos do ar alterada");
   if(JSON.stringify(s.circ||{})!==JSON.stringify(o.circ||{}))out.push("Quantidade de circuitos alterada");
