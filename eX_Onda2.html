@@ -535,7 +535,7 @@ const LOJAS=[
  ["343","11","Taguatinga Pistão Sul","spl",false,"DF",2.3,40.5],["14","12","Taguatinga Via Estádio","ch",false,"DF",3.2,35.7],
  ["900","13","Valparaíso","ch",false,"DF",2.6,31.4],["320","14","Recanto das Emas","mod",false,"DF",2.1,43],
  ["904","15","Itumbiara","ch",true,"GO",4.4,16.7],["295","16","Brasília SIA","spl",false,"DF",2.1,40.5]
-].map(r=>({cod:r[0],n:r[1],nome:r[2],ar:r[3],auto:r[4],eq:r[5],prazo:r[6],ref:r[7]}));
+].map(r=>({cod:r[0],n:r[1],nome:r[2],ar:r[3],auto:r[4],eq0:r[5],prazo:r[6],ref:r[7],get eq(){try{return (ST[this.cod]||{}).eqx||this.eq0}catch(_){return this.eq0}}}));
 LOJAS.forEach(l=>{const base=l.ar;Object.defineProperty(l,"ar",{get(){const o=(typeof ST!=="undefined"&&ST[l.cod]||{}).artype;return o||base},enumerable:true,configurable:true})});
 // blocos: [chave, nome, peso, tarefas[chave, nome, peso, detalhe]]
 const B={
@@ -761,16 +761,17 @@ document.addEventListener("click",e=>{const rq=e.target.closest("[data-prq]");if
   const es=e.target.closest("[data-pes]");if(es){if(!ready){toast("Aguarde carregar os dados");return}const k=es.dataset.pes,i=k.indexOf("|"),t=document.querySelector(`textarea[data-pet="${CSS.escape(k)}"]`),tx=(t&&t.value||"").trim();if(!tx){toast("Escreva o texto da pendência");return}setPendTxt(k.slice(0,i),k.slice(i+1),tx);pEd="";toast("Pendência atualizada");show();return}
   const po=e.target.closest("[data-popen]");if(po){const k=po.dataset.popen,i=k.indexOf("|"),cod=k.slice(0,i),id=k.slice(i+1);const s=ST[cod]||{};let key="";if(id.startsWith("g:"))key=id.slice(2);else if(id.startsWith("i:")){const x=(s.inst||[]).find(y=>y.ts===id.slice(2));if(x&&x.k)key=x.k}if(key){oOpen.add(key);oOpen.add("t:"+key)}go(cod);setTimeout(()=>{const k2=key;const el=document.querySelector(`textarea[data-gk="${CSS.escape(k2)}"]`)||document.querySelector(`input[data-pk="${CSS.escape(k2)}"]`)||document.querySelector(`[data-oopen="${CSS.escape(key)}"]`);if(el){el.scrollIntoView({block:"center"});el.closest(".tpp,.gob,.rso,.uob,tr,.rsr")?.classList.add("flash")}},250);return}});
 /* ---------- Gantt ---------- */
-const ORD0={GO:["936","930","935","903","929","922","904","817"],DF:["295","320","297","900","14","61","343"]};
+/* Ordem do Gantt = plano atual: equipe de cada loja (dados.eqx ou a equipe padrão) e fila pela data de entrega gravada; concluídas primeiro */
+const ORD0=()=>{const o={GO:[],DF:[]};LOJAS.forEach(l=>{(o[l.eq]=o[l.eq]||[]).push(l)});const ent=l=>(ST[l.cod]||{}).ent||"9999";for(const e in o)o[e]=o[e].sort((a,b)=>{const fa=storePc(a)>=99.95,fb=storePc(b)>=99.95;if(fa!==fb)return fa?-1:1;return ent(a)<ent(b)?-1:ent(a)>ent(b)?1:0}).map(l=>l.cod);return o};
 const FIM="2026-12-30";
-function wdays(n){const out=[];const d=new Date();d.setHours(12,0,0,0);let g=0;
+function wdays(n){const out=[];const d=new Date();if(d.getHours()>=18)d.setDate(d.getDate()+1);d.setHours(12,0,0,0);let g=0;
   while(out.length<n&&g++<400){const iso=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
     if(d.getDay()!==0&&!["12-25","01-01"].includes(iso.slice(5)))out.push({iso,wd:d.getDay()});d.setDate(d.getDate()+1)}return out}
 const dur=l=>{const r=resta(l);return r>0?Math.max(1,Math.ceil(r)):0};
 let gsel="";
-const planFim=l=>{const e=Object.keys(ORD0).find(k=>ORD0[k].includes(l.cod));if(!e)return "";let pos=0;for(const c of ORD0[e]){const x=LOJAS.find(y=>y.cod===c),d=dur(x);if(c===l.cod){if(!d)return "concl";const D=wdays(pos+d);return (D[pos+d-1]||{}).iso||""}pos+=d}return ""};
+const planFim=l=>{const e=Object.keys(ORD0()).find(k=>ORD0()[k].includes(l.cod));if(!e)return "";let pos=0;for(const c of ORD0()[e]){const x=LOJAS.find(y=>y.cod===c),d=dur(x);if(c===l.cod){if(!d)return "concl";const D=wdays(pos+d);return (D[pos+d-1]||{}).iso||""}pos+=d}return ""};
 function renderGantt(){
-  const ORD=SORT==="pad"?ORD0:Object.fromEntries(Object.entries(ORD0).map(([e,cs])=>[e,sortBy(SORT,cs.map(c=>LOJAS.find(l=>l.cod===c))).map(l=>l.cod)]));
+  const ORD=SORT==="pad"?ORD0():Object.fromEntries(Object.entries(ORD0()).map(([e,cs])=>[e,sortBy(SORT,cs.map(c=>LOJAS.find(l=>l.cod===c))).map(l=>l.cod)]));
   const tot={};Object.keys(ORD).forEach(e=>tot[e]=ORD[e].reduce((a,c)=>a+dur(LOJAS.find(l=>l.cod===c)),0));
   const ate=wdays(60).filter(d=>d.iso<=FIM).length;const N=Math.max(ate,tot.GO,tot.DF,1);const D=wdays(N);
   const WD=["dom","seg","ter","qua","qui","sex","sáb"];
@@ -779,15 +780,15 @@ function renderGantt(){
   h+=`<div class="gh" style="text-align:left">Loja</div>`+D.map(d=>`<div class="gh ${d.iso>FIM?"late":d.wd===6?"sat":""}">${d.iso.slice(8)}<small>${WD[d.wd]}</small></div>`).join("");
   Object.entries(ORD).forEach(([e,cods])=>{const over=tot[e]-ate;
     h+=`<div class="team ${e.toLowerCase()}">Equipe ${e} — ${tot[e]} dias de trabalho · ${over>0?`<span style="color:var(--red)">${over} dia${over>1?"s":""} além de 30/12</span>`:`${-over} dia${-over===1?"":"s"} de folga até 30/12`}</div>`;
-    let pos=0;cods.forEach(c=>{const l=LOJAS.find(x=>x.cod===c);const d=dur(l),pa=abertas(l).length,p=storePc(l);
+    let pos=0;cods.forEach(c=>{const l=LOJAS.find(x=>x.cod===c);const d=dur(l),pa=obraAb(l).length,p=storePc(l);
       const ent=(ST[l.cod]||{}).ent||"",fimP=d?(D[pos+d-1]||{}).iso:"",atr=ent&&fimP&&fimP>ent,ei=ent?D.findIndex(x=>x.iso===ent):-1;
-      h+=`<button type="button" class="lab" data-gs="${esc(c)}">${entBadge(l)}<b>(${esc(c)})</b> ${esc(l.nome)} ${pa?`<span class="flg lk" data-pl="${esc(l.cod)}" title="Ver pendências desta loja">${FLI} ${pa}</span> `:""}${copSm(l)}${qinBadge(l,1)}${""?"":""}<br><small>${fm(p)} · ${d} d${ent?` · <span style="${atr?"color:var(--red);font-weight:700":""}">entrega ${esc(dmy(ent).slice(0,5))}${atr?" — atrasa":""}</span>`:""}${pa?` · <span style="color:var(--red);font-weight:700">${pa} pendência${pa>1?"s":""}</span>`:""}</small></button>`;
+      h+=`<button type="button" class="lab" data-gs="${esc(c)}">${entBadge(l)}<b>(${esc(c)})</b> ${esc(l.nome)} ${pa?`<span class="flg lk" data-pl="${esc(l.cod)}" title="Ver pendências desta loja">${FLI} ${pa}</span> `:""}${pvBadge(l)}${fechada(l)?"":copSm(l)}${qinBadge(l,1)}${""?"":""}<br><small>${fm(p)} · ${d} d${ent?` · <span style="${atr?"color:var(--red);font-weight:700":""}">entrega ${esc(dmy(ent).slice(0,5))}${atr?" — atrasa":""}</span>`:""}${pa?` · <span style="color:var(--red);font-weight:700">${pa} pendência${pa>1?"s":""}</span>`:""}</small></button>`;
       for(let i=0;i<N;i++){const cls=D[i].iso>FIM?"late":D[i].wd===6?"sat":"";
         if(d&&i===pos){h+=`<div class="cell" style="grid-column:span ${d}"><button type="button" class="gbar ${e.toLowerCase()} ${gsel===c?"sel":""} ${atr?"atr":""}" data-gs="${esc(c)}"${ent?` title="Entrega ${esc(dmy(ent))}"`:""}>${d>1?`${fm(p)}`:""}${pa?`<span class="pb">${pa}</span>`:""}</button></div>`;i+=d-1}
         else h+=`<div class="cell ${cls}">${i===ei?`<span class="ent-m" title="Entrega">◆</span>`:""}</div>`}
       pos+=d});
   });
-  h+=`</div></div><p class="mut" style="font-size:13px">Começa hoje (${dmy(D[0].iso)}), segunda a sábado, sem 25/12. Duração = prazo estimado × (1 − avanço marcado nesta página), arredondado para cima. 931 concluída fica fora.</p>`;
+  h+=`</div></div><p class="mut" style="font-size:13px">Começa ${D[0].iso===hoje()?"hoje":"no próximo dia útil"} (${dmy(D[0].iso)}; depois das 18h conta a partir do dia seguinte), segunda a sábado, sem 25/12. Fila de cada equipe = ordem das datas de entrega gravadas. Duração = prazo estimado × (1 − avanço marcado nesta página), arredondado para cima.</p>`;
   if(gsel){const l=LOJAS.find(x=>x.cod===gsel);const ps=pends(l);
     h+=`<div class="gpanel"><div class="ph"><h2 style="font-size:22px">(${esc(l.cod)}) ${esc(l.nome)} · ${fm(storePc(l))}</h2><button type="button" class="plink" data-gs="">Fechar</button></div>
     ${ps.filter(p=>!p.res).map(p=>pendCard(l,p)).join("")||'<p class="mut">Nenhuma pendência aberta nesta loja.</p>'}
@@ -800,7 +801,7 @@ let CALM=0,CALD="",CALV="mes";try{CALV=localStorage.getItem("onda2_calv")||"mes"
 const isoD=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const MES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 const DSEM=["dom","seg","ter","qua","qui","sex","sáb"];
-function teamPlan(){const out={};Object.entries(ORD0).forEach(([e,cs])=>{const tot=cs.reduce((a,c)=>a+dur(LOJAS.find(l=>l.cod===c)),0);const D=wdays(tot+1);let pos=0;cs.forEach(c=>{const l=LOJAS.find(x=>x.cod===c),d=dur(l);for(let i=0;i<d;i++){const x=D[pos+i];if(x){(out[x.iso]=out[x.iso]||{})[e]=c}}pos+=d})});return out}
+function teamPlan(){const out={};Object.entries(ORD0()).forEach(([e,cs])=>{const tot=cs.reduce((a,c)=>a+dur(LOJAS.find(l=>l.cod===c)),0);const D=wdays(tot+1);let pos=0;cs.forEach(c=>{const l=LOJAS.find(x=>x.cod===c),d=dur(l);for(let i=0;i<d;i++){const x=D[pos+i];if(x){(out[x.iso]=out[x.iso]||{})[e]=c}}pos+=d})});return out}
 function calEvents(){const ev={},add=(d,o)=>{if(!d)return;d=String(d).slice(0,10);(ev[d]=ev[d]||[]).push(o)};const LJ=fLojas();
   LJ.forEach(l=>{const s=ST[l.cod]||{},nm=`(${l.cod}) ${l.nome}`;
     if(s.ent){const i=entInfo(l);add(s.ent,{k:"ent",ic:"◆",t:"Entrega",l,nm,c:i.c})}
@@ -1001,7 +1002,7 @@ function painelVisual(LJ){const segs=gSegs(LJ),avg=LJ.length?LJ.reduce((a,l)=>a+
     <div class="pvc"><div class="pvt">Entregas das unidades</div><div class="pvb">${donutSvg(es.length?es:[{k:"none",n:"Sem lojas",c:"#cbd5e1",w:1,v:0}],150,String(LJ.length),"lojas")}
     <div class="gl">${ECAT.map(([k,n,c])=>`<div class="gli ${ec[k]?"":"z"}"><span class="sw" style="background:${c}"></span><span class="gn">${esc(n)}</span><b>${ec[k]||0}</b></div>`).join("")}</div></div></div></div>`;
   h+=`<h2 class="pvh">Cada unidade <span class="mut">· toque na rosca para abrir a loja · organizadas por ${esc(SORT==="pad"?"entrega da unidade":sortNm(SORT).toLowerCase())}</span></h2><div class="dgrid">`;
-  sortBy(SORT==="pad"?"ent":SORT,LJ).forEach(l=>{const sg=gSegs(LJ,l),p=storePc(l),pa=abertas(l).length,fc=fCount(l).n,falta=sg.filter(s=>s.v<99.95);
+  sortBy(SORT==="pad"?"ent":SORT,LJ).forEach(l=>{const sg=gSegs(LJ,l),p=storePc(l),pa=obraAb(l).length,fc=fCount(l).n,falta=sg.filter(s=>s.v<99.95);
     h+=`<button type="button" class="dcard ${p>=99.95?"done":""}" data-l="${esc(l.cod)}"><span class="dnm"><b>(${esc(l.cod)}) ${esc(l.nome)}</b><small>${esc(CID[l.cod]||"")} · Equipe ${l.eq}</small></span>${donutSvg(sg,120,fm(p),"")}${entBadge(l)}
     <span class="dfl">${pa?`<span class="flg lk" data-pl="${esc(l.cod)}" title="Ver pendências desta loja">${FLI} ${pa}</span>`:""}${copSm(l)}${qinBadge(l,1)}</span>
     <span class="dfa">${p<=0?"<span class=z>nada iniciado</span>":falta.length?"Falta: "+falta.map(s=>`<span style="--c:${CG[s.k]}">${esc(s.n.split(/[- ]/)[0])} ${Math.round(s.v)}%</span>`).join(""):"<span class=ok>✓ tudo concluído</span>"}</span></button>`});
@@ -1022,7 +1023,7 @@ function painelMapa(LJ){const segs=gSegs(LJ),avg=LJ.length?LJ.reduce((a,l)=>a+st
   <div class="hleg">${[[0,"0%"],[10,"1–24%"],[30,"25–49%"],[60,"50–74%"],[80,"75–99%"],[100,"concluído"]].map(([v,t])=>{const [bg,fg]=HEAT(v);return `<span><i style="background:${bg}"></i>${t}</span>`}).join("")}</div>
   <div class="scroll"><table class="hm"><thead><tr><th>Entrega</th><th class="hl">Loja</th>${segs.map(s=>`<th><span class="hdot" style="background:${CG[s.k]}"></span>${esc(s.n)}<small>peso ${s.w}</small></th>`).join("")}<th>Total</th><th>${FLI}</th></tr></thead><tbody>
   <tr class="hg"><td></td><td class="hl"><b>GERAL ${LJ.length===LOJAS.length?"DO LOTE":"DO FILTRO"}</b></td>${segs.map(s=>heatCell(s.v)).join("")}${heatCell(avg)}<td></td></tr>`;
-  sortBy(SORT==="pad"?"ent":SORT,LJ).forEach(l=>{const sg=gSegs(LJ,l),pa=abertas(l).length;h+=`<tr data-l="${esc(l.cod)}"><td>${entBadge(l)}</td><td class="hl"><b>(${esc(l.cod)}) ${esc(l.nome)}</b><small>${esc(CID[l.cod]||"")} · ${l.eq}</small></td>${sg.map(s=>heatCell(s.v,` title="${esc(s.n)}: ${Math.round(s.v)}%"`)).join("")}${heatCell(storePc(l))}<td>${pa?`<span class="flg lk" data-pl="${esc(l.cod)}">${FLI} ${pa}</span>`:""}${copSm(l)}${qinBadge(l,1)}${""?"":""}</td></tr>`});
+  sortBy(SORT==="pad"?"ent":SORT,LJ).forEach(l=>{const sg=gSegs(LJ,l),pa=obraAb(l).length;h+=`<tr data-l="${esc(l.cod)}"><td>${entBadge(l)}</td><td class="hl"><b>(${esc(l.cod)}) ${esc(l.nome)}</b><small>${esc(CID[l.cod]||"")} · ${l.eq}</small></td>${sg.map(s=>heatCell(s.v,` title="${esc(s.n)}: ${Math.round(s.v)}%"`)).join("")}${heatCell(storePc(l))}<td>${pa?`<span class="flg lk" data-pl="${esc(l.cod)}">${FLI} ${pa}</span>`:""}${copSm(l)}${qinBadge(l,1)}${""?"":""}</td></tr>`});
   return h+`</tbody></table></div></div>`}
 function segBar(segs,ht){const W=segs.reduce((a,s)=>a+s.w,0)||1;return `<span class="sbar2" style="height:${ht}px">${segs.map(s=>`<span class="sg" style="flex:${s.w/W};--c:${CG[s.k]}" title="${esc(s.n)}: ${Math.round(s.v)}%"><i style="width:${Math.min(100,s.v)}%"></i></span>`).join("")}</span>`}
 function painelBarras(LJ){const segs=gSegs(LJ),avg=LJ.length?LJ.reduce((a,l)=>a+storePc(l),0)/LJ.length:0,W=segs.reduce((a,s)=>a+s.w,0);
@@ -1030,7 +1031,7 @@ function painelBarras(LJ){const segs=gSegs(LJ),avg=LJ.length?LJ.reduce((a,l)=>a+
   <div class="sblab">${segs.map(s=>`<span style="flex:${s.w/W}"><b style="color:${CG[s.k]}">${esc(s.n)}</b> ${Math.round(s.v)}%</span>`).join("")}</div>
   <small class="mut">A barra é dividida pelos grupos, do tamanho do peso de cada um. A parte com cor forte é o que já foi feito; a clara é o que falta.</small></div>
   <div class="pvt" style="margin-bottom:6px">Cada unidade <span class="mut" style="font-weight:400;font-size:13px">· toque na linha para abrir</span></div><div class="brows">`;
-  sortBy(SORT==="pad"?"ent":SORT,LJ).forEach(l=>{const pa=abertas(l).length,fc=fCount(l).n;h+=`<button type="button" class="brow" data-l="${esc(l.cod)}">${entBadge(l)}<span class="bnm"><b>(${esc(l.cod)}) ${esc(l.nome)}</b><small>${esc(CID[l.cod]||"")} · ${l.eq}${pa?` · <span class="flg lk" data-pl="${esc(l.cod)}">${FLI} ${pa}</span>`:""}${copSm(l)}${qinBadge(l,1)}</small></span>${segBar(gSegs(LJ,l),22)}<b class="bpc">${fm(storePc(l))}</b></button>`});
+  sortBy(SORT==="pad"?"ent":SORT,LJ).forEach(l=>{const pa=obraAb(l).length,fc=fCount(l).n;h+=`<button type="button" class="brow" data-l="${esc(l.cod)}">${entBadge(l)}<span class="bnm"><b>(${esc(l.cod)}) ${esc(l.nome)}</b><small>${esc(CID[l.cod]||"")} · ${l.eq}${pa?` · <span class="flg lk" data-pl="${esc(l.cod)}">${FLI} ${pa}</span>`:""}${copSm(l)}${qinBadge(l,1)}</small></span>${segBar(gSegs(LJ,l),22)}<b class="bpc">${fm(storePc(l))}</b></button>`});
   return h+`</div>`}
 function pieSvg(sl,sz,lbl){const T=sl.reduce((a,s)=>a+s.v,0)||1,c=sz/2,r=sz/2-2;let a0=-Math.PI/2,o="";
   sl.filter(s=>s.v>0).forEach(s=>{const fr=s.v/T,a1=a0+fr*2*Math.PI,lg=fr>.5?1:0;
@@ -1140,12 +1141,12 @@ function renderPainel(){
   const ord=sortBy(SORT==="pad"?"ent":SORT,LJ);h+=visBar()+ordBar("Entrega da unidade")+(PVIS==="pizza"?painelPizza(LJ):PVIS==="teia"||PVIS==="rosa"?painelTeia(LJ):PVIS==="mapa"?painelMapa(LJ):PVIS==="barras"?painelBarras(LJ):painelVisual(LJ))+`<details class="pdet"${pdetOpen?" open":""}><summary>Tabela detalhada das lojas</summary>`;
   h+=`<div class="leg2"><span class="fq z">${FLI} Grupo</span> não iniciado <span class="fq m">${FLI} Grupo <i>40%</i></span> em andamento · grupo concluído some da linha</div><h2 style="font-size:22px;margin:12px 0 8px;display:none">${LJ.length===LOJAS.length?"Todas as lojas":`${LJ.length} loja${LJ.length===1?"":"s"} no filtro`} <span class="mut" style="font:400 14px Inter,sans-serif">· organizadas por ${esc(SORT==="pad"?"entrega da unidade":sortNm(SORT).toLowerCase())} · toque na linha para abrir</span></h2>
   <div class="scroll"><table class="pt"><thead><tr><th>Entrega da unidade</th><th>Loja</th><th>Término previsto (Gantt)</th><th>Total</th><th>Circuitos / Ar / Sensores</th><th>Falta concluir</th><th>Falta Copeland</th><th>${FLI}</th><th>⇄</th><th>Receb.</th><th>Modificada</th></tr></thead><tbody>`;
-  ord.forEach(l=>{const s=ST[l.cod]||{},p=storePc(l),pa=abertas(l).length,it=recOf(l),rok=it.filter(i=>recOk(l,i)).length,ent=s.ent||"",vc=ent&&ent<hoje()&&p<99.95;
+  ord.forEach(l=>{const s=ST[l.cod]||{},p=storePc(l),pa=obraAb(l).length,it=recOf(l),rok=it.filter(i=>recOk(l,i)).length,ent=s.ent||"",vc=ent&&ent<hoje()&&p<99.95;
     h+=`<tr data-l="${esc(l.cod)}" class="${pa?"hp":""}"><td class="ebc">${entBadge(l)}</td><td><b>(${esc(l.cod)})</b> ${esc(l.nome)} <small class="mut">${esc(CID[l.cod])} · ${l.eq}</small>${l.ar==="ch"?`<br>${autoBadge(l)}`:""}</td><td class="mut">${(()=>{const pf=planFim(l);return pf==="concl"?"concluída":pf?`<span class="${pf>FIM?"red":""}">${esc(dmy(pf).slice(0,5))}</span>`:"—"})()}</td>
     <td class="pc tot"><span class="mb"><i style="width:${p}%;background:${p>=99.95?"var(--ok)":"var(--ink)"}"></i></span><b>${fm(p)}</b></td><td class="cbx">${circBadge(l)}${arBadge(l)}${senBadge(l)}</td><td class="fc2">${(()=>{const f=BL.map(b=>[b[1],blockPc(l,bOf(l,b[0]))]).filter(x=>x[1]<99.95);return f.length?f.map(([n,v])=>`<span class="fq ${v<=0?"z":"m"}" title="${esc(n)}: ${Math.round(v)}%">${FLI} ${esc(n)}${v>0?` <i>${Math.round(v)}%</i>`:""}</span>`).join(""):`<span class="fq ok">✓ Tudo concluído</span>`})()}</td>
     <td>${fBadge(l)}</td><td>${pa?`<span class="flg lk" data-pl="${esc(l.cod)}" title="Ver pendências desta loja">${FLI} ${pa}</span>`:""}</td><td>${(()=>{const o=trOut(l.cod).length,i2=trIn(l.cod).length;return (o?`<span class="tri2 out" title="Saídas">⇄ ${o}↑</span>`:"")+(i2?`<span class="tri2 in" title="Entradas">⇄ ${i2}↓</span>`:"")})()}</td><td>${rok}/${it.length}</td><td class="mut">${s.upd?esc(s.upd.slice(8,10)+"/"+s.upd.slice(5,7)+" "+s.upd.slice(11,16)):"a conferir"}</td></tr>`});
   h+=`</tbody></table></div>`;
-  h+=`<div class="pcards">${ord.map(l=>{const s=ST[l.cod]||{},p=storePc(l),pa=abertas(l).length,ent=s.ent||"",vc=ent&&ent<hoje()&&p<99.95,f=BL.map(b=>[b[1],blockPc(l,bOf(l,b[0]))]).filter(x=>x[1]<99.95);
+  h+=`<div class="pcards">${ord.map(l=>{const s=ST[l.cod]||{},p=storePc(l),pa=obraAb(l).length,ent=s.ent||"",vc=ent&&ent<hoje()&&p<99.95,f=BL.map(b=>[b[1],blockPc(l,bOf(l,b[0]))]).filter(x=>x[1]<99.95);
     return `<button type="button" class="pcard2 ${pa?"hp":""}" data-l="${esc(l.cod)}"><span class="pc2h"><b>(${esc(l.cod)}) ${esc(l.nome)}</b><span class="pc2p">${fm(p)}</span></span><span class="mb"><i style="width:${p}%;background:${p>=99.95?"var(--ok)":"var(--ink)"}"></i></span><span class="ebl">${entBadge(l)}</span>
     <span class="pc2m">${esc(CID[l.cod])} · ${l.eq}</span>
     <span class="pc2b">${circBadge(l)}${arBadge(l)}${senBadge(l)}${pa?`<span class="flg lk" data-pl="${esc(l.cod)}" title="Ver pendências desta loja">${FLI} ${pa}</span>`:""}${fBadge(l)}${autoBadge(l)}</span>
