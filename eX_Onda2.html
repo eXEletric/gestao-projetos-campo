@@ -75,7 +75,7 @@ h1{font-size:clamp(28px,4vw,44px)}h2{font-size:clamp(22px,2.6vw,30px)}
 .gbar{position:relative;width:calc(100% - 4px);margin:6px 2px;min-height:28px;border:0;border-radius:4px;color:#fff;font-weight:700;font-size:12px;white-space:nowrap}
 .gbar.go{background:var(--sl)}.gbar.df{background:#b35a12}.gbar.sel{outline:3px solid var(--ink);outline-offset:1px}
 .pb{position:absolute;top:-8px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--red);color:#fff;font-size:12px;line-height:20px;border:2px solid var(--bg)}
-.gpanel{border:2px solid var(--ink);border-radius:12px;padding:14px;margin-top:14px;display:grid;gap:10px}
+.gpanel{border:2px solid var(--ink);border-radius:12px;padding:14px;margin-top:14px;display:grid;gap:10px}.gmod{position:fixed;inset:0;z-index:90;background:rgba(15,23,42,.55);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}.gmod .gpanel{background:#fff;width:min(1280px,100%);margin:0;box-shadow:0 20px 50px rgba(0,0,0,.35)}.gmod .gpanel>.ph{display:flex;justify-content:space-between;align-items:center}.gx{width:44px;height:44px;border-radius:50%;border:2px solid #121212;background:#fff;font:800 20px Inter,sans-serif;cursor:pointer}.pedb2{display:flex;flex-wrap:wrap;gap:12px;align-items:end;background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;padding:10px 12px}.pedb2>b{align-self:center;margin-right:4px}.ped2{display:grid;gap:3px;font-size:13px;font-weight:700}.ped2 input{font:15px Inter,sans-serif;min-height:40px;padding:0 8px;border:1.5px solid #94a3b8;border-radius:8px}.ped2 small{font-weight:400;color:var(--mut);font-size:11px}
 .ph{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
 .pcard{border:1px solid var(--rule);border-left:5px solid var(--red);border-radius:10px;padding:10px 12px;margin-bottom:10px}
 .pcard.done{border-left-color:var(--ok);opacity:.8}
@@ -792,9 +792,9 @@ function renderGantt(){
    if(conc.length)h+=`<div class="team">Concluídas (${conc.length})</div>`+conc.map(row).join("");}
   h+=`</div></div><p class="mut" style="font-size:13px">Começa ${D[0].iso===hoje()?"hoje":"no próximo dia útil"} (${dmy(D[0].iso)}; depois das 18h conta a partir do dia seguinte), segunda a sábado, sem 25/12. Barras = datas de infra planejadas em cada loja; quadrado verde = dia da validação, que é o dia da entrega. As datas se ajustam no Planejamento de cada loja.</p>`;
   if(gsel){const l=LOJAS.find(x=>x.cod===gsel);const ps=pends(l);
-    h+=`<div class="gpanel"><div class="ph"><h2 style="font-size:22px">(${esc(l.cod)}) ${esc(l.nome)} · ${fm(storePc(l))}</h2><button type="button" class="plink" data-gs="">Fechar</button></div>${lojaGantt(l)}
+    h+=`<div class="gmod" data-gs="" title=""><div class="gpanel" role="dialog" aria-label="Gantt da loja"><div class="ph"><h2 style="font-size:24px">(${esc(l.cod)}) ${esc(l.nome)} · ${fm(storePc(l))}</h2><button type="button" class="gx" data-gs="" aria-label="Fechar">✕</button></div>${planEd(l)}${lojaGantt(l)}
     ${ps.filter(p=>!p.res).map(p=>pendCard(l,p)).join("")||'<p class="mut">Nenhuma pendência aberta nesta loja.</p>'}
-    <button type="button" class="add" data-l="${esc(l.cod)}">Abrir ficha da loja →</button></div>`}
+    <button type="button" class="add" data-l="${esc(l.cod)}">Abrir ficha da loja →</button></div></div>`}
   $("#vgantt").innerHTML=h}
 
 /* Gantt da loja: divide os dias de infra do plano entre os grupos, pelo que falta em cada um (automático) */
@@ -816,6 +816,12 @@ function lojaGantt(l){const pl=(ST[l.cod]||{}).plano||{};if(!pl.vd&&!pl.ii)retur
     const xs=subs(g),tr=xs.reduce((a,x)=>a+Math.max(0,x.r),0)||1;let acc=g.a;const nd=xs.filter(x=>x.p>=99.95).length;xs.forEach(x=>{const n=(g.z-g.a)*Math.max(0,x.r)/tr;if(x.p<99.95)row("sub",x.n,x.p,`color-mix(in srgb,${g.c} 55%,#fff)`,acc,acc+n,false);acc+=n});if(nd)o+=`<div class="lgn sub mut" style="grid-column:1/-1">✓ ${nd} ${nd>1?"itens já feitos":"item já feito"} neste grupo</div>`});
   o+=`<div class="lgn"><i style="background:#16a34a"></i><b>Validação e entrega</b></div>`+Ds.map(d=>`<div class="lgc">${d===pl.vd?`<span class="pval">✓</span>`:""}</div>`).join("");
   return o+`</div></div>`}
+
+/* datas do plano editáveis (janela do Gantt da loja); a entrega acompanha o dia da validação */
+function planEd(l){const pl=(ST[l.cod]||{}).plano||{},f=(k,lb,ds)=>`<label class="ped2"><span>${lb}</span><input type="date" data-pld="${k}" data-pc="${esc(l.cod)}" value="${esc(pl[k]||"")}"><small>${ds}</small></label>`;
+  return `<div class="pedb2"><b>✎ Planejamento</b>${f("ii","Início da infra","1º dia de obra")}${f("if","Fim da infra","último dia de obra")}${f("vd","Validação = entrega","a entrega acompanha esta data")}</div>`}
+document.addEventListener("change",e=>{const t=e.target.closest("[data-pld]");if(!t||!ready)return;const s=touch(t.dataset.pc);s.plano=Object.assign({},s.plano||{},{[t.dataset.pld]:t.value});if(t.dataset.pld==="vd"&&t.value)s.ent=t.value;save(t.dataset.pc);renderGantt()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&gsel&&mode==="gantt"&&!cur){gsel="";renderGantt()}});
 const lgOpen=new Set();
 document.addEventListener("click",e=>{const t=e.target.closest("[data-lgt],[data-lga]");if(!t)return;e.stopPropagation();
   if(t.dataset.lgt){const k=t.dataset.lgt;lgOpen.has(k)?lgOpen.delete(k):lgOpen.add(k)}
@@ -1300,7 +1306,7 @@ document.addEventListener("click",e=>{
   const fL=e.target.closest("[data-fl]");if(fL){pfil.l=fL.dataset.fl===pfil.l?"":fL.dataset.fl;renderPainel();return}
   const fG=e.target.closest("[data-fg]");if(fG){pfil.g=fG.dataset.fg===pfil.g?"":fG.dataset.fg;renderPainel();return}
   const md=e.target.closest("[data-mode]");if(md){mode=md.dataset.mode;pendL="";go("");return}
-  const gs=e.target.closest("[data-gs]");if(gs){gsel=gs.dataset.gs===gsel?"":gs.dataset.gs;renderGantt();if(gsel){const p=document.querySelector(".gpanel");if(p)p.scrollIntoView({behavior:"smooth",block:"nearest"})}return}
+  const gs=e.target.closest("[data-gs]");if(gs&&gs.classList.contains("gmod")&&e.target.closest(".gpanel"))return;if(gs){gsel=gs.dataset.gs===gsel?"":gs.dataset.gs;renderGantt();if(gsel){const p=document.querySelector(".gpanel");if(p)p.scrollIntoView({behavior:"smooth",block:"nearest"})}return}
   const pfb=e.target.closest("[data-pf]");if(pfb){pf=pfb.dataset.pf;renderPend();return}
   const pa=e.target.closest("[data-pa]");if(pa){if(!ready){toast("Aguarde carregar os dados");return}setPend(pa.dataset.pc,pa.dataset.pid,pa.dataset.pa);toast(pa.dataset.pa==="res"?"Pendência resolvida":pa.dataset.pa==="on"?"Marcada como pendência":"Atualizado");return}
   const a=e.target.closest("[data-l]");if(a){go(a.dataset.l);return}
