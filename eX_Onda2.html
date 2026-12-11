@@ -451,6 +451,22 @@ textarea{width:100%;min-height:80px;font:16px/1.4 Inter,sans-serif;color:var(--i
 .dfl{flex-wrap:wrap;justify-content:center;gap:6px!important}.dfl>span,.lgk>span:first-child{display:inline-flex!important;align-items:center;justify-content:center;gap:4px;height:26px;min-width:30px;box-sizing:border-box;padding:0 7px!important;border-radius:7px!important;border-width:1.5px!important;border-style:solid!important;font:800 13px/1 Inter,sans-serif!important;vertical-align:middle;animation:none!important}.dfl>span svg,.lgk>span:first-child svg{width:16px!important;height:16px!important}.qin.qout{background:#ffedd5!important;color:#9a3412!important;border-color:#fb923c!important}.ent-v{border:1.5px solid #ef4444;background:#fee2e2!important}
 .dfl>span.cfq,.lgk>.cfq{min-width:44px}
 .fx.fx-ok{background:#dcfce7!important;color:#166534!important;border-color:#22c55e!important}
+
+/* ===== celular ===== */
+@media(max-width:640px){
+html,body{overflow-x:hidden;max-width:100vw}
+.band{padding:16px 14px}.band h1{font-size:28px!important;line-height:1.1}.band .tab{font-size:12px}
+.top{grid-template-columns:1fr!important;gap:6px}.top .big{font-size:40px!important;text-align:left;justify-self:start}.top p.mut{font-size:13px}
+.band .hint,.band [class*="howto"],.band .note{font-size:13px}
+.tabs{padding:0 14px 10px;gap:6px}.tabs button{padding:8px 12px!important;font-size:14px!important;white-space:nowrap;flex:none}
+.fx,.fx.big{white-space:normal!important;max-width:100%;display:inline-block}.fx small{display:block;white-space:normal}
+.pvt{overflow-wrap:anywhere}.tzt{grid-template-columns:1fr!important}.tzc,.tzm{min-width:0}.tzc svg,.tzm svg,.pvc svg{max-width:100%;height:auto}
+.gantt{--gl:160px}.gantt .gn1 b,.gantt .gnm b,.gantt .gd1 b{white-space:normal!important;overflow:visible;font-size:13px!important;line-height:1.15}*:has(>.gantt){overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}.gh small,.gantt .gn small{display:none}
+.dgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}.dgrid>*{min-width:0}.dcard{grid-template-columns:minmax(0,1fr)!important;padding:8px!important}.dcard svg{max-width:100%;height:auto}.mtb{max-width:100%}
+.pdprev{padding:8px;overflow-x:auto}#pdfdoc:not(.cel){padding:14px}
+.pv,.pz,.tztop{grid-template-columns:1fr!important}
+.rtab,.rtab tbody{display:block;width:100%}.rtab tr.rgh{display:none}.rtab tr.rr{width:100%;box-sizing:border-box}.rtab tr.rg{display:block}
+}
 </style>
 <section class="band" id="vloja" hidden style="padding-top:0"></section>
 <div class="toast" id="toast" hidden></div>
@@ -835,7 +851,7 @@ function renderGantt(){
   const ate=wdays(60).filter(d=>d.iso<=FIM).length;const N=Math.max(ate,tot.GO,tot.DF,1);const D=wdays(N);
   const WD=["dom","seg","ter","qua","qui","sex","sáb"];
   let h=ordBar("Sequência planejada")+`<div class="obar"><span class="obl">Agrupar</span><button type="button" class="obb ${GREG?"":"on"}" data-greg="0">Tudo junto</button><button type="button" class="obb ${GREG?"on":""}" data-greg="1">📍 Por região</button><button type="button" class="obb ${GMAP?"on":""}" data-gmap="${GMAP?"0":"1"}" style="margin-left:12px">🗺 ${GMAP?"Esconder mapa":"Mapa / logística"}</button>${GLOC.size||GBAND?`<span class="mut" style="font-size:13px;margin-left:8px">filtro de logística ativo</span>`:""}</div>`+mapPanel()+(SORT!=="pad"?`<div class="note" style="margin-bottom:8px">Sequência de cada equipe reorganizada por <b>${esc(sortNm(SORT).toLowerCase())}</b> — simulação; o plano original é a "Sequência planejada".</div>`:"")+`<div class="legend"><span><i style="background:#475569"></i>Instalação (período planejado)</span><span><i style="background:#16a34a"></i>Validação = dia da entrega</span><span><b class="plim r-cop" style="position:static;transform:none;display:inline-flex;width:20px;height:20px;font-size:11px">⏰</b> Prazo cobrado de parceiro (azul = Copeland, laranja = Atacadão)</span><span><i class="lp">3</i>Pendências abertas — toque na barra</span><span><i style="background:color-mix(in srgb,var(--red) 18%,transparent)"></i>Depois de 30/12 (fim do contrato)</span><span><b style="color:var(--red)">◆</b> Data de entrega da unidade · barra com borda vermelha = termina depois da entrega</span></div>`;
-  h+=`<div class="scroll"><div class="gantt" style="grid-template-columns:290px repeat(${N},minmax(34px,1fr));min-width:${290+N*38}px">`;
+  h+=`<div class="scroll"><div class="gantt" style="grid-template-columns:var(--gl,290px) repeat(${N},minmax(34px,1fr));min-width:calc(var(--gl,290px) + ${N*38}px)">`;
   h+=`<div class="gh" style="text-align:left">Loja</div>`+D.map(d=>`<div class="gh ${d.iso>FIM?"late":d.wd===6?"sat":""}">${d.iso.slice(8)}<small>${WD[d.wd]}</small></div>`).join("");
   {const all=Object.values(ORD).flat().map(c=>LOJAS.find(x=>x.cod===c));
    const ent=l=>(ST[l.cod]||{}).ent||"9999";const all0=all;const allF=all.filter(locOk);const conc=allF.filter(fechada),rest=allF.filter(l=>!fechada(l)).sort((a,b)=>ent(a)<ent(b)?-1:ent(a)>ent(b)?1:0);
