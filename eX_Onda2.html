@@ -67,6 +67,9 @@ body:has(.ftc) #uchip,body:has(.cnav) #uchip{display:none!important}
 .rsc .rgw2{grid-template-columns:minmax(0,300px) 46px}
 .rg2.nope .rgr.pre,.rg2.nope .rgn.pre,.rg2.nope .rgl.pre{display:none}
 @media(max-width:700px){.row:has(>.rgw2){grid-template-columns:minmax(0,1fr)}.rgw2{grid-template-columns:minmax(0,1fr) 46px}.rsg:has(.rgw2){grid-template-columns:minmax(0,1fr)}}
+.cjump{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;margin:6px 0 8px;padding:8px 10px;border-radius:12px;background:#fff;border:2px solid var(--gc,#121212)}
+.cjump span{font:800 14px Inter,sans-serif;white-space:nowrap}
+.cjump select{font:700 16px Inter,sans-serif;min-height:44px;width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:0 8px;background:#f8fafc;color:#121212}
 .lcfg{position:fixed;inset:0;z-index:96;background:#0f172acc;display:flex;align-items:flex-start;justify-content:center;padding:14px;box-sizing:border-box;overflow:auto}
 .lcfg .lcs{background:#fff;color:#121212;width:100%;max-width:760px;border-radius:16px;padding:16px 18px;display:grid;gap:12px;box-shadow:0 20px 50px #0006}
 .lcfg h2{margin:0;font:800 20px Inter,sans-serif}.lcfg h4{margin:8px 0 2px;font:800 15px Inter,sans-serif}
@@ -1270,6 +1273,9 @@ function renderCampo(){const el=$("#vcampo");let h=`<div class="cp" style="--ag:
   if(g!=="geral"){const gk=g==="rec"?"rec":g;const s=ST[l.cod]||{},gp=(s.gp||{})[gk],t=(s.gobs||{})[gk];h+=`<div class="cgo" style="--gc:${CG[g]}"><span>Observação geral — ${esc(CNM[g])}</span><button type="button" class="obtn sm" data-oopen="${gk}">${gp&&gp.on&&!gp.res?FLI+" pendência":t?"✎ obs.":"+ obs."}</button></div>${oOpen.has(gk)?obsBox(l,gk):""}`}
   if(!list.length){h+=`<div class="cdone"><b>✓ Nada faltando em ${CNM[g]}</b><span class="mut">Desmarque "Só o que falta" para revisar tudo.</span></div>`}
   else if(cm.mode==="passo"){if(cm.i>=list.length)cm.i=list.length-1;if(cm.i<0)cm.i=0;const it=list[cm.i];
+    {const us=[],seen={};list.forEach((x,ix)=>{const uk=x.g+"|"+x.unit;if(uk in seen)return;seen[uk]=ix;const ua=all.filter(z=>z.g===x.g&&z.unit===x.unit);us.push({uk,ix,g:x.g,unit:x.unit,ud:ua.filter(z=>iDone(l,z)).length,un:ua.length})});
+     const cu=it.g+"|"+it.unit;let og="";
+     h+=`<label class="cjump" style="--gc:${CG[it.g]}"><span>📍 Ir para</span><select data-cjump="1">${us.map(u=>{let o="";if(g==="geral"&&u.g!==og){o+=(og?"</optgroup>":"")+`<optgroup label="${esc(CNM[u.g])}">`;og=u.g}return o+`<option value="${u.ix}" ${u.uk===cu?"selected":""}>${u.ud===u.un?"✓ ":""}${esc(u.unit)} — ${u.ud}/${u.un} feitos</option>`}).join("")}${og?"</optgroup>":""}</select></label>`}
     h+=`<div class="cdots">${list.map((x,ix)=>{const v=iVal(l,x);return `<i class="${iDone(l,x)?(v===3?"e":"f"):(v>0&&v<2)?"p":""} ${ix===cm.i?"c":""}"></i>`}).join("")}</div>`;
     const ef=it.kind==="act"&&cdone(l,it),v=iVal(l,it);
     h+=`<div class="ccard" style="--gc:${CG[it.g]}"><span class="u">${g==="geral"?esc(CNM[it.g])+" · ":""}${esc(it.unit)} · ${cm.i+1} de ${list.length}</span><span class="q">${esc(it.q)}</span>${it.d?`<span class="d">${esc(it.d)}</span>`:""}${it.cli?`<span class="d"><b>Passo do cliente</b> — não entra no avanço</span>`:""}${it.kind==="act"&&!ef&&v>=2?`<span class="d" style="color:var(--pa)">Marcado, mas só conta com o QA instalado</span>`:it.kind==="act"&&ef&&v<2&&!it.cli?`<span class="d" style="color:var(--ok)">Conta como feito pela regra</span>`:""}
@@ -1601,6 +1607,7 @@ function loteCfg(){const cf=LCF(),pe=Object.assign({},cf.pe||{});let fd=cf.fotoD
       catch(er){b.disabled=false;b.textContent="Salvar configuração";m.querySelector(".lcer").textContent="Não salvou: "+(er.message||er)}}});
   m.addEventListener("change",e=>{const f=e.target.closest("[data-lfd]");if(f){fd=f.value||"";const y=m.scrollTop;draw();m.scrollTop=y}})}
 document.addEventListener("click",e=>{if(e.target.closest("[data-lcfg]")){loteCfg()}});
+document.addEventListener("change",e=>{const j=e.target.closest&&e.target.closest("[data-cjump]");if(j&&CAMPO){cm.i=+j.value;try{cmSave()}catch(_){}renderCampo()}});
 function ckSave(ck){const s=touch(cur);s.e[ck.dataset.ck]=+ck.dataset.cv2;if(ck.dataset.cfx){try{const nx=JSON.parse(ck.dataset.cfx),k0=ck.dataset.ck,o=(s.fx||{})[k0]||{};s.fx=Object.assign({},s.fx||{},{[k0]:{v:+ck.dataset.cv2,fotos:(o.fotos||[]).concat(nx.foto?[nx.foto]:[]).slice(-10),falta:nx.falta||"",por:uname||"",em:new Date().toISOString()}})}catch(_){}}}
 function touch(cod){if(!ST[cod])ST[cod]={e:{}};if(!ST[cod].e)ST[cod].e={};return ST[cod]}
 document.addEventListener("click",e=>{
