@@ -82,6 +82,11 @@ body:has(.ftc) #uchip,body:has(.cnav) #uchip{display:none!important}
 .lcfg .lsw{display:inline-grid;grid-template-columns:1fr 1fr;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden}
 .lcfg .lsw button{min-height:34px;min-width:58px;width:auto;height:auto;border-radius:0;padding:0 10px;border:0;background:#fff;font:700 12.5px Inter,sans-serif;color:#64748b;cursor:pointer}
 .lcfg .lsw button.on.y{background:#475569;color:#fff}.lcfg .lsw button.on.n{background:#fee2e2;color:#991b1b}
+.lcfg .lcfd{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lcfg .lcfd label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.lcfg .lcfd input{font:16px Inter,sans-serif;min-height:40px;padding:0 10px;border:1px solid #cbd5e1;border-radius:9px}
+.lcfg .lcfd button{min-height:40px;border:1px solid #cbd5e1;background:#fff;border-radius:9px;padding:0 12px;font:700 13px Inter,sans-serif;cursor:pointer}
+.lcfg .lcst{font-size:13px;font-weight:700;color:#475569;background:#f1f5f9;border-radius:999px;padding:5px 12px}.lcfg .lcst.ob{background:#dcfce7;color:#166534}
 .lcfg .lca{display:flex;gap:8px;justify-content:flex-end;position:sticky;bottom:0;background:#fff;padding-top:8px}
 .lcfg .lca button{min-height:44px;border-radius:10px;padding:0 18px;font:800 14px Inter,sans-serif;cursor:pointer;border:1px solid #cbd5e1;background:#fff}
 .lcfg .lca button.pr{background:#121212;color:#fff;border-color:#121212}
@@ -1160,7 +1165,8 @@ const LCF=()=>((window.__LOTE||{}).config)||{};
 const peKey=(b,t)=>{const m=/^sen_ST-[A-Z]+_(.)$/.exec(t);return b+"."+(m?"sen_"+m[1]:t)};
 const peDef=(b,t)=>!(b==="lev"||["val","ender","redeloc","exist"].includes(t)||/^sen_.*_v$/.test(t));
 const peOK=(b,t)=>{const c=LCF().pe||{},k=peKey(b,t);return k in c?!!c[k]:peDef(b,t)};
-const fotoObr=cod=>!!((LCF().foto||{})[cod]);
+const fotoDia=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const fotoObr=cod=>{const d=LCF().fotoDesde;return !!(d&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&fotoDia()>=d)};
 const RL=()=>CAMPO?cm.l:cur;
 const X0=31,X1=93,RGS=[["pre",7,3,"Pré-exist."],[0,31,0,"0%"],[25,46.5,.5,"25%"],[75,77.5,1.5,"75%"],[100,93,2,"Feito"]],rgPos=v=>v>=2?100:v<=0?0:v===.5?25:v===1.5?75:v*50,rgX=p=>X0+p*(X1-X0)/100,vX=v=>v===3?7:rgX(rgPos(v)),fC=x=>x>=X1-.5?"#16a34a":"#f59e0b";
 function regua(k,v,pe,cod,nm){cod=cod||RL();if(pe==null)pe=true;const fx=(((ST[cod]||{}).fx)||{})[k],ph=fx&&fx.fotos&&fx.fotos.length?`<button type="button" class="rgph3" data-fxv="${esc(fx.fotos[fx.fotos.length-1])}" title="Registro fotográfico${fx.por?" · "+esc(fx.por):""}">📷<small>registro</small></button>`:`<span class="rgph3 no"></span>`;
@@ -1578,21 +1584,22 @@ function save(cod){if(!db){toast("Sem conexão: não salvou");return}
       if(df.length){try{await db.collection("hist").doc(s.upd.replace(/[^0-9]/g,"")+"_"+cod+"_"+Math.random().toString(36).slice(2,6)).set({ts:s.upd,cod,por:s.por,itens:df.slice(0,40),n:df.length,pct:Math.round(storePc(l)*10)/10})}catch(_){}}}catch(e){toast("Não salvou: "+(e&&e.message||"erro"))}},500)}
 function lotePE(){const seen=new Set(),out=[];[["il","Iluminação (por QA)"],["spl","Ar · splitão convencional"],["mod","Ar · splitão Modbus"],["chS","Ar · chiller sem automação"],["chA","Ar · chiller com automação"],["med","Medidores (por medidor)"],["rs","Rede RS485 (por dispositivo)"],["net","Internet"],["lev","Levantamento"]].forEach(([b,bn])=>{const rows=[];
   (b==="rs"?[["cabo","Cabo RS485 lançado"],["lig","Ligado (só a ligação)"],["val","Validação (comunicação)"]]:B[b][2].map(t=>[t[0],t[4]==="sen"?"Sensores · "+SPART.find(x=>x[0]===t[6])[1]:t[1],t[4]])).forEach(([t,nm,cl])=>{if(cl==="cli")return;const k=peKey(b,t);if(seen.has(k))return;seen.add(k);rows.push({k,b,t,nm})});out.push({b,bn,rows})});return out}
-function loteCfg(){const cf=LCF(),pe=Object.assign({},cf.pe||{}),ft=Object.assign({},cf.foto||{});
+function loteCfg(){const cf=LCF(),pe=Object.assign({},cf.pe||{});let fd=cf.fotoDesde||"";
   const m=document.createElement("div");m.className="lcfg";
-  const draw=()=>{const ls=LOJAS.slice();m.innerHTML=`<div class="lcs"><h2>⚙ Configuração do lote</h2><div class="lcn"><b>${esc(((window.__LOTE||{}).nome)||"Onda 2 · Lote 1")}</b> — vale para o link de campo e para a tela da loja na web. Só o administrador altera.</div>
-   <h4>📷 Foto obrigatória ao marcar</h4><div class="lcn">Ligue loja por loja, a partir da próxima loja que entrar em execução. Desligada: a foto fica <b>opcional</b> (dá para anexar, mas não trava).</div>
-   <div class="lcg">${ls.map(l=>{const on=!!ft[l.cod],done=storePc(l)>=99.95;return `<label class="lct ${on?"on":""}"><input type="checkbox" data-lft="${esc(l.cod)}" ${on?"checked":""}>${esc(lnm(l.cod))}${done?' <small style="color:#16a34a">· entregue</small>':""}</label>`}).join("")}</div>
+  const draw=()=>{m.innerHTML=`<div class="lcs"><h2>⚙ Configuração do lote</h2><div class="lcn"><b>${esc(((window.__LOTE||{}).nome)||"Onda 2 · Lote 1")}</b> — vale para o link de campo e para a tela da loja na web. Só o administrador altera.</div>
+   <h4>📷 Foto obrigatória ao marcar</h4><div class="lcn">Escolha a <b>data a partir da qual a foto passa a ser obrigatória</b> (campo e web). Até essa data a foto é <b>opcional</b>: dá para anexar, mas não trava. Marcações já feitas antes não são afetadas. Sem data = sempre opcional.</div>
+   <div class="lcfd"><label>Foto obrigatória a partir de <input type="date" data-lfd="1" value="${esc(fd)}"></label><button type="button" data-lfdx="1">Sem data (sempre opcional)</button><span class="lcst ${fd&&fotoDia()>=fd?"ob":""}">${!fd?"Hoje: foto opcional":fotoDia()>=fd?"✓ Já obrigatória desde "+fd.split("-").reverse().join("/"):"Hoje: opcional · obrigatória a partir de "+fd.split("-").reverse().join("/")}</span></div>
    <h4>⌂ Quem aceita Pré-existente</h4><div class="lcn"><b>Sim</b> = a régua mostra o caminho de Pré-existente. <b>Não</b> = o caminho some (ex.: validação, testes, endereçamento — sempre são feitos pela eX). <small>(padrão)</small> = regra sugerida, ainda não alterada.</div>
    ${lotePE().map(g=>`<div class="lcb"><b class="bn">${esc(g.bn)}</b>${g.rows.map(r=>{const y=r.k in pe?!!pe[r.k]:peDef(r.b,r.t);return `<div class="lcr"><span>${esc(r.nm)} ${r.k in pe?"":"<small>(padrão)</small>"}</span><span class="lsw"><button type="button" class="y ${y?"on":""}" data-lpe="${esc(r.k)}" data-v="1">Sim</button><button type="button" class="n ${y?"":"on"}" data-lpe="${esc(r.k)}" data-v="0">Não</button></span></div>`}).join("")}</div>`).join("")}
    <div class="lca"><button type="button" data-lx="1">Cancelar</button><button type="button" class="pr" data-lsv="1">Salvar configuração</button></div><div class="lcer" style="color:#b42318;font-size:13px"></div></div>`};
   draw();document.body.appendChild(m);
   m.addEventListener("click",async e=>{const p=e.target.closest("[data-lpe]");if(p){pe[p.dataset.lpe]=p.dataset.v==="1";const y=m.scrollTop;draw();m.scrollTop=y;return}
+    if(e.target.closest("[data-lfdx]")){fd="";const y=m.scrollTop;draw();m.scrollTop=y;return}
     if(e.target.closest("[data-lx]")||e.target===m){m.remove();return}
     if(e.target.closest("[data-lsv]")){const b=e.target.closest("[data-lsv]");b.disabled=true;b.textContent="Salvando…";
-      try{const r=await window.__onda2call("POST",{action:"lote_cfg",id:((window.__LOTE||{}).id)||"onda2-l1",config:{pe,foto:ft}});window.__LOTE=Object.assign({},window.__LOTE||{},{config:r.config});m.remove();toast("Configuração do lote salva");if(CAMPO)renderCampo();else if(cur)renderStore()}
+      try{const r=await window.__onda2call("POST",{action:"lote_cfg",id:((window.__LOTE||{}).id)||"onda2-l1",config:{pe,fotoDesde:fd,foto:{}}});window.__LOTE=Object.assign({},window.__LOTE||{},{config:r.config});m.remove();toast("Configuração do lote salva");if(CAMPO)renderCampo();else if(cur)renderStore()}
       catch(er){b.disabled=false;b.textContent="Salvar configuração";m.querySelector(".lcer").textContent="Não salvou: "+(er.message||er)}}});
-  m.addEventListener("change",e=>{const f=e.target.closest("[data-lft]");if(f){ft[f.dataset.lft]=f.checked;if(!f.checked)delete ft[f.dataset.lft];f.closest("label").classList.toggle("on",f.checked)}})}
+  m.addEventListener("change",e=>{const f=e.target.closest("[data-lfd]");if(f){fd=f.value||"";const y=m.scrollTop;draw();m.scrollTop=y}})}
 document.addEventListener("click",e=>{if(e.target.closest("[data-lcfg]")){loteCfg()}});
 function ckSave(ck){const s=touch(cur);s.e[ck.dataset.ck]=+ck.dataset.cv2;if(ck.dataset.cfx){try{const nx=JSON.parse(ck.dataset.cfx),k0=ck.dataset.ck,o=(s.fx||{})[k0]||{};s.fx=Object.assign({},s.fx||{},{[k0]:{v:+ck.dataset.cv2,fotos:(o.fotos||[]).concat(nx.foto?[nx.foto]:[]).slice(-10),falta:nx.falta||"",por:uname||"",em:new Date().toISOString()}})}catch(_){}}}
 function touch(cod){if(!ST[cod])ST[cod]={e:{}};if(!ST[cod].e)ST[cod].e={};return ST[cod]}
