@@ -1134,7 +1134,7 @@ function renderPend(){const lf=pendL?LOJAS.find(x=>x.cod===pendL):null;let h=(lf
 document.addEventListener("click",e=>{const t=e.target.closest("[data-sorg],[data-sp],[data-spa],[data-mreu],[data-mtc]");if(!t||!ready)return;const cod=CAMPO?cm.l:cur;if(!cod)return;const s=touch(cod);if(CAMPO)cur=cod;
   if(t.dataset.mreu){s.reuse=Object.assign({},s.reuse||{},{[t.dataset.mreu]:t.dataset.v==="1"})}else if(t.dataset.mtc){const m=t.dataset.mtc,a=(((s.tcs||{})[m])||["","",""]).slice(),v0=t.dataset.v,all=a.every(x=>x===v0);for(let i=0;i<3;i++)a[i]=all?"":v0;s.tcs=Object.assign({},s.tcs||{},{[m]:a})}else if(t.dataset.spa){s.spa=Object.assign({},s.spa||{},{[t.dataset.spa]:t.dataset.v?hoje():""})}else if(t.dataset.sorg){const x=t.dataset.sorg;s.orig=Object.assign({},s.orig||{},{[x]:t.dataset.v})}else{s.sp=Object.assign({},s.sp||{},{[t.dataset.sp]:t.dataset.v})}
   save(cod);if(CAMPO)renderCampo();else renderStore()});
-const CAMPO=(()=>{try{return new URLSearchParams(location.search).get("tela")==="campo"}catch(_){return false}})();
+const CAMPO=(()=>{try{return new URLSearchParams(location.search).get("tela")==="campo"||/campo/i.test(location.hash)||/campo\.html$/i.test(location.pathname)}catch(_){return false}})();
 const CG={lev:"#8b5e34",il:"#eab308",ar:"#14a38b",med:"#e8771e",rs:"#7c3aed",net:"#2f7de1",rec:"#64748b",obs:"#2563eb"};
 let cm={v:"home",g:"",i:0,auto:true,falta:true};try{Object.assign(cm,JSON.parse(localStorage.getItem("onda2_cm")||"{}"));cm.v=cm.v||"home"}catch(_){}
 const cmSave=()=>{try{localStorage.setItem("onda2_cm",JSON.stringify(cm))}catch(_){}};
