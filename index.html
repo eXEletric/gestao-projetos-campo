@@ -3969,15 +3969,19 @@ function renderSolicitacoes(){
   if(!AX_SOL.length||!axEuAdmin()){ box.innerHTML=''; return; }
   const livres=(S.colab||[]).filter(c=>c.ativo!==false&&!ACESSOS_ALL.some(p=>p.colaborador_id===c.id));
   box.innerHTML=`<div class="acc-sec-h" style="font-size:14px;margin:4px 0 8px">📥 Solicitações de acesso <span class="ax-b" style="background:#fdf1dc;color:#8a5200">${AX_SOL.length}</span></div>`+AX_SOL.map(r=>{
-    const sug=axSugereColab(r.nome);
+    const ehCli=r.perfil==='cliente';
+    const sug=ehCli?'':axSugereColab(r.nome);
+    const ec=String(r.empresa_cliente||'').toLowerCase().trim();
+    const cliSug=ehCli&&ec?((AX_CLIENTES.find(c=>{const n=String(c.nome||'').toLowerCase(); return n.includes(ec)||ec.includes(n.split(' ')[0]);})||{}).id||''):'';
+    const tagP=ehCli?`<span class="ax-b" style="background:#e6f4ee;color:#127a55">🏢 Cliente${r.empresa_cliente?' · '+_axEsc(r.empresa_cliente):''}</span>`:'<span class="ax-b" style="background:#efeafd;color:#533ab7">👷 Colaborador</span>';
     const dt=new Date(r.created_at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-    const emp=r.tipo&&r.tipo!=='pf'?` · ${AX_TIPO[r.tipo]}${r.razao_social?' · '+_axEsc(r.razao_social):''}${r.cnpj?' · CNPJ '+_axEsc(r.cnpj):''}`:' · Pessoa física';
-    return `<div class="svccard" id="sol-${r.id}" style="border-left:4px solid #e6b45a">
-      <div class="ax-nm">${_axEsc(r.nome)} ${r.email_confirmado_em?'<span class="ax-b g">e-mail confirmado ✓</span>':'<span class="ax-b" style="background:#fdf1dc;color:#8a5200">aguardando confirmar o e-mail</span>'}</div><div class="ax-sub">${_axEsc(r.email)} · ${_axEsc(r.celular||'')} · pediu em ${dt}${emp}</div>
+    const emp=ehCli?(r.cargo?' · '+_axEsc(r.cargo):''):r.tipo&&r.tipo!=='pf'?` · ${AX_TIPO[r.tipo]}${r.razao_social?' · '+_axEsc(r.razao_social):''}${r.cnpj?' · CNPJ '+_axEsc(r.cnpj):''}`:' · Pessoa física';
+    return `<div class="svccard" id="sol-${r.id}" style="border-left:4px solid ${ehCli?'#127a55':'#533ab7'}">
+      <div class="ax-nm">${tagP} ${_axEsc(r.nome)} ${r.email_confirmado_em?'<span class="ax-b g">e-mail confirmado ✓</span>':'<span class="ax-b" style="background:#fdf1dc;color:#8a5200">aguardando confirmar o e-mail</span>'}</div><div class="ax-sub">${_axEsc(r.email)} · ${_axEsc(r.celular||'')} · pediu em ${dt}${emp}</div>
       <div class="frow" style="margin-top:10px">
         <div class="fg" style="margin:0"><label class="fl">É da eX? Ligar à ficha</label><select class="fi" data-k="colab" onchange="axSolTipo('${r.id}')"><option value="">— é de fora —</option>${livres.map(c=>`<option value="${c.id}" ${c.id===sug?'selected':''}>${_axEsc(c.nome)}${c.vinculo?' ('+_axEsc(c.vinculo)+')':''}</option>`).join('')}</select></div>
         <div class="fg" style="margin:0" data-w="fora"><label class="fl">Vínculo (de fora)</label><select class="fi" data-k="vinc">${AX_VFORA.filter(v=>v!=='Observador'||axEuMaster()).map(v=>`<option ${v==='Visitante cliente'?'selected':''}>${v}</option>`).join('')}</select></div>
-        <div class="fg" style="margin:0" data-w="fora"><label class="fl">Cliente</label><select class="fi" data-k="cli"><option value="">— escolha —</option>${AX_CLIENTES.map(c=>`<option value="${c.id}">${_axEsc(c.nome)}</option>`).join('')}</select></div>
+        <div class="fg" style="margin:0" data-w="fora"><label class="fl">Cliente</label><select class="fi" data-k="cli"><option value="">— escolha —</option>${AX_CLIENTES.map(c=>`<option value="${c.id}" ${c.id===cliSug?'selected':''}>${_axEsc(c.nome)}</option>`).join('')}</select></div>
         <div class="fg" style="margin:0" data-w="ex"><label class="fl">Nível</label><select class="fi" data-k="papel"><option value="tecnico">Acesso comum</option>${axEuMaster()?'<option value="adm">Administrador</option>':''}</select></div>
       </div>
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button class="btn btn-s" style="color:#a32d2d" onclick="axSolDecide('${r.id}','recusar')">Recusar</button><button class="btn btn-p btn-s" ${r.email_confirmado_em?'':'disabled title="a pessoa ainda não confirmou o e-mail"'} onclick="axSolDecide('${r.id}','aprovar')">${r.email_confirmado_em?'Aprovar':'Aprovar (falta confirmar o e-mail)'}</button></div></div>`;

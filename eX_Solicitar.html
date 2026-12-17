@@ -8,8 +8,9 @@
 <style>
 :root{--bg:#faf9f5;--line:rgba(0,0,0,.12);--line2:rgba(0,0,0,.22);--tx:#1a1a18;--tx2:#5f5e5a;--tx3:#888780;--pri:#533ab7;--pri-bg:#eeedfe;--ok:#3b6d11;--err:#a32d2d}
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
-body{background:var(--bg);color:var(--tx);font-size:16px;line-height:1.5;min-height:100vh;display:flex;justify-content:center;padding:18px}
-.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 18px;width:100%;max-width:440px;box-shadow:0 8px 28px rgba(0,0,0,.07);align-self:flex-start}
+html{background:#081221}
+body{background:radial-gradient(900px 520px at 50% -10%,#1d3a66 0%,#0d1b30 58%,#081221 100%) fixed;color:var(--tx);font-size:16px;line-height:1.5;min-height:100vh;display:flex;justify-content:center;padding:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px 20px;width:100%;max-width:440px;box-shadow:0 24px 70px rgba(0,0,0,.45);margin-top:20px;align-self:flex-start}
 .logo{display:flex;align-items:center;gap:10px;margin-bottom:14px;text-decoration:none;color:var(--tx)}.logo img{width:38px;height:38px;border-radius:9px}.logo b{font-size:16px}
 h1{font-size:21px;margin-bottom:4px}.sub{color:var(--tx2);font-size:14.5px;margin-bottom:8px}
 label{display:block;font-size:13.5px;font-weight:600;color:var(--tx2);margin:12px 0 5px}label span{font-weight:400;color:var(--tx3)}
@@ -25,6 +26,11 @@ input:focus{outline:none;border-color:var(--pri)}
 .st{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:12px 0}.st b.n{width:24px;height:24px;flex:0 0 24px;border-radius:50%;background:var(--ok);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}.st b.n.w{background:#e6b45a}
 .box{background:var(--pri-bg);border-radius:10px;padding:11px 12px;font-size:14px;margin-top:12px}
 .lnk{display:block;text-align:center;margin-top:14px;font-weight:700;color:var(--pri);text-decoration:none}
+.porta{display:flex;gap:16px;align-items:center;border-radius:16px;padding:20px 18px;margin:14px 0;text-decoration:none;color:#fff;background:linear-gradient(135deg,#533ab7,#3a2790);box-shadow:0 10px 26px rgba(83,58,183,.35)}
+.porta span{font-size:34px;width:56px;height:56px;border-radius:14px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;flex:0 0 56px}
+.porta div{flex:1}.porta b{display:block;font-size:19px}.porta small{color:rgba(255,255,255,.8);font-size:14px}
+.porta::after{content:'›';font-size:32px;opacity:.8}
+.porta.cl{background:linear-gradient(135deg,#127a55,#0b5a3e);box-shadow:0 10px 26px rgba(18,122,85,.35)}
 </style>
 </head>
 <body>
@@ -36,36 +42,57 @@ input:focus{outline:none;border-color:var(--pri)}
     <label for="nome">Nome completo</label><input id="nome" autocomplete="name">
     <label for="cel">Celular (WhatsApp)</label><input id="cel" type="tel" inputmode="tel" placeholder="(62) 9 0000-0000" autocomplete="tel">
     <label for="email">E-mail <span>(vai ser o seu login)</span></label><input id="email" type="email" autocomplete="email">
+    <div id="cli" style="display:none">
+      <label for="emp">Empresa onde você trabalha</label><input id="emp" placeholder="ex.: Copeland, GreenYellow">
+      <label for="carg">Seu cargo <span>(opcional)</span></label><input id="carg" placeholder="ex.: gerente de projetos">
+    </div>
+    <div id="srv">
     <label>Você presta serviço como</label>
     <div class="seg" id="tipo"><button type="button" data-t="pf" class="on">Pessoa física</button><button type="button" data-t="mei">MEI</button><button type="button" data-t="empresa">Empresa</button></div>
     <div id="pj" style="display:none">
       <label for="razao">Razão social</label><input id="razao" placeholder="nome no CNPJ">
       <label for="cnpj">CNPJ</label><input id="cnpj" inputmode="numeric" placeholder="00.000.000/0001-00">
     </div>
+    </div>
     <label for="s1">Crie uma senha <span>(mínimo 8 caracteres)</span></label><input id="s1" type="password" autocomplete="new-password">
     <label for="s2">Repita a senha</label><input id="s2" type="password" autocomplete="new-password">
     <input class="isca" id="site" tabindex="-1" autocomplete="off" aria-hidden="true">
     <button class="go" id="go">Enviar solicitação</button>
     <div class="msg" id="msg"></div>
-    <div class="hint">Já tem acesso? <a href="index.html">Entrar</a></div>
+    <div class="hint">Já tem acesso? <a href="index.html">Entrar</a> · <a href="#" id="troca"></a></div>
   </div>
 </div>
 <script>
 const SB_URL='https://djguxdgaobtminatxkdr.supabase.co';
 const SB_KEY='sb_publishable_ERMLJI78W6ps_5Ppi9V0hg_OCAZwoIf';
 const FN=SB_URL+'/functions/v1/acesso-convite';
-let TIPO='pf';
+const _p=new URLSearchParams(location.search).get('p');
+let TIPO='pf', PERF=_p==='cliente'?'cliente':'colab';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.querySelectorAll('#tipo button').forEach(b=>b.onclick=()=>{ TIPO=b.dataset.t; document.querySelectorAll('#tipo button').forEach(x=>x.classList.toggle('on',x===b)); $('pj').style.display=TIPO==='pf'?'none':''; });
+function setPerf(p){ PERF=p; const c=p==='cliente';
+  $('cli').style.display=c?'':'none'; $('srv').style.display=c?'none':'';
+  document.querySelector('#box h1').innerHTML=c?'🏢 Acesso de cliente':'👷 Acesso de colaborador';
+  document.querySelector('#box .sub').textContent=c?'Para acompanhar as obras da eX na sua empresa. Preencha seus dados e a eX libera o acesso.':'Para a equipe da eX e os técnicos parceiros. Preencha seus dados e a eX libera o acesso.';
+  $('troca').textContent=c?'Sou colaborador da eX':'Sou cliente'; $('troca').href='?p='+(c?'colab':'cliente'); }
+// sem porta escolhida: só as duas opções, nada misturado
+if(!_p && !new URLSearchParams(location.search).get('c')){
+  $('box').style.display='none'; const e=document.createElement('div'); e.id='esc'; $('box').after(e);
+  e.innerHTML=`<h1>Solicitar acesso</h1><div class="sub">Quem é você?</div>
+   <a class="porta" href="?p=colab"><span>👷</span><div><b>Sou colaborador</b><small>Equipe da eX e técnicos parceiros</small></div></a>
+   <a class="porta cl" href="?p=cliente"><span>🏢</span><div><b>Sou cliente</b><small>Acompanhar as obras da minha empresa</small></div></a>
+   <div class="hint">Já tem acesso? <a href="index.html">Entrar</a></div>`;
+} else if(!new URLSearchParams(location.search).get('c')) setPerf(PERF);
 function erro(t){ const m=$('msg'); m.className='msg err'; m.textContent=t; }
 $('go').onclick=async()=>{
   $('msg').className='msg';
-  const d={action:'solicitar',nome:$('nome').value.trim(),celular:$('cel').value,email:$('email').value.trim(),tipo:TIPO,razao_social:$('razao').value.trim(),cnpj:$('cnpj').value,senha:$('s1').value,site:$('site').value};
+  const d={action:'solicitar',nome:$('nome').value.trim(),celular:$('cel').value,email:$('email').value.trim(),perfil:PERF,empresa_cliente:$('emp').value.trim(),cargo:$('carg').value.trim(),tipo:PERF==='cliente'?'pf':TIPO,razao_social:PERF==='cliente'?'':$('razao').value.trim(),cnpj:PERF==='cliente'?'':$('cnpj').value,senha:$('s1').value,site:$('site').value};
   if(d.nome.length<3) return erro('Informe o nome completo.');
   if(d.celular.replace(/\D/g,'').length<10) return erro('Informe o celular com DDD.');
   if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(d.email)) return erro('Confira o e-mail.');
-  if(TIPO!=='pf'&&!d.cnpj.replace(/\D/g,'')) return erro('Informe o CNPJ.');
+  if(PERF==='cliente'&&d.empresa_cliente.length<2) return erro('Informe a empresa onde você trabalha.');
+  if(PERF!=='cliente'&&TIPO!=='pf'&&!d.cnpj.replace(/\D/g,'')) return erro('Informe o CNPJ.');
   if(d.senha.length<8) return erro('A senha precisa ter pelo menos 8 caracteres.');
   if(d.senha!==$('s2').value) return erro('As duas senhas estão diferentes.');
   const g=$('go'); g.disabled=true; g.textContent='Enviando…';

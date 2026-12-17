@@ -1,5 +1,5 @@
 // eX Controller · Acessos — criar acesso e convite de uso único (48 h) para a pessoa criar a senha.
-// 16/12/2026.
+// 16/12/2026. 17/12: solicitação marca colaborador ou cliente (empresa e cargo).
 // Ações:
 //   criar      (Master ou Administrador, com JWT) — cria o login pelo e-mail, o perfil e o convite. Devolve o link.
 //   novo_link  (Master ou Administrador, com JWT) — gera outro convite para um acesso que ainda não criou a senha.
@@ -108,7 +108,11 @@ Deno.serve(async (req: Request) => {
       const tipo = ['pf', 'mei', 'empresa'].includes(String(body.tipo)) ? String(body.tipo) : 'pf';
       const razao_social = tipo === 'pf' ? null : (String(body.razao_social || '').trim().slice(0, 120) || null);
       const cnpj = tipo === 'pf' ? null : (String(body.cnpj || '').replace(/[^0-9]/g, '').slice(0, 14) || null);
+      const perfil = String(body.perfil) === 'cliente' ? 'cliente' : 'colab';
+      const empresa_cliente = perfil === 'cliente' ? (String(body.empresa_cliente || '').trim().slice(0, 120) || null) : null;
+      const cargo = perfil === 'cliente' ? (String(body.cargo || '').trim().slice(0, 80) || null) : null;
       const senha = String(body.senha || '');
+      if (perfil === 'cliente' && !empresa_cliente) return json({ error: 'informe a empresa onde você trabalha' }, 400);
       if (nome.length < 3) return json({ error: 'informe o nome completo' }, 400);
       if (!okEmail(email)) return json({ error: 'e-mail inválido' }, 400);
       if (celular.length < 10) return json({ error: 'informe o celular com DDD' }, 400);
@@ -128,7 +132,7 @@ Deno.serve(async (req: Request) => {
       const { data: novo, error: e1 } = await db.auth.admin.createUser({ email, password: senha, email_confirm: true, user_metadata: { nome } });
       if (e1) { await sleep(400); return json({ error: /already|registered|exists/i.test(e1.message) ? 'este e-mail já tem cadastro — use Entrar, ou fale com o atendimento da eX' : e1.message }, 409); }
       const tk = rnd(24);
-      const { error: e2 } = await db.from('acesso_solicitacoes').insert({ user_id: novo.user.id, nome, celular, email, tipo, razao_social, cnpj, email_token: tk });
+      const { error: e2 } = await db.from('acesso_solicitacoes').insert({ user_id: novo.user.id, nome, celular, email, tipo: perfil === 'cliente' ? 'pf' : tipo, razao_social: perfil === 'cliente' ? null : razao_social, cnpj: perfil === 'cliente' ? null : cnpj, perfil, empresa_cliente, cargo, email_token: tk });
       if (e2) { await db.auth.admin.deleteUser(novo.user.id); throw e2; }
       const enviado = await enviarEmail(email, 'Confirme seu e-mail · eX Eletric', 'Confirme o seu e-mail', `Olá, ${nome.split(' ')[0]}! Recebemos o seu pedido de acesso ao sistema da eX. Toque no botão para confirmar o seu e-mail. Depois, é só aguardar a aprovação.`, 'Confirmar meu e-mail', `${BASE}eX_Solicitar.html?c=${tk}`);
       return json({ ok: true, email_enviado: enviado });

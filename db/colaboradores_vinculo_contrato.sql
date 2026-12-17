@@ -74,3 +74,9 @@ create table if not exists public.acesso_solicitacoes (
 );
 alter table public.acesso_solicitacoes enable row level security;
 -- policy sol_adm_sel: select para eh_fundador() or eh_adm()
+
+-- 17/12/2026 — solicitação marca colaborador ou cliente
+alter table public.acesso_solicitacoes
+  add column if not exists perfil text not null default 'colab' check (perfil in ('colab','cliente')),
+  add column if not exists empresa_cliente text,
+  add column if not exists cargo text;
