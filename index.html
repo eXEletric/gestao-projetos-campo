@@ -3735,7 +3735,7 @@ function renderAcomp(){
 
 /* ===== PROJETOS ===== */
 function refreshHeaders(){
-  const p=P();
+  const p=P()||{};
   ['ap','cp'].forEach(pre=>{
     const n=document.getElementById(pre+'-num'), nm=document.getElementById(pre+'-nome');
     if(n)n.textContent='# '+(p.numero||'—'); if(nm)nm.textContent=p.nome||'—';
@@ -4124,7 +4124,7 @@ function importObra(){
   alert('Obra criada com '+alvo.tarefas.length+' tarefa(s) do orçamento. Agora é ajustar tempo, equipe e datas.');
 }
 function renderAll(){refreshHeaders();render();renderAcomp();renderProjetos();aplicarModoNav();checkObraPendente();}
-renderAll(); // render local primeiro (instantâneo)
+try{ renderAll(); }catch(e){ console.warn('render inicial',e); } // render local primeiro (instantâneo) — nunca pode travar o login
 function navFromHash(){ var h=(location.hash||'').replace('#','').trim().toLowerCase(); if(!h) return false;
   var alias={orc:'orcamento',crm:'clientes',obras:'proj',inicio:'__inicio'}; var t=alias[h]||h;
   if(t==='__inicio'){ navInicio(null); return true; }
@@ -4586,8 +4586,10 @@ async function fazerLogin(){
   const btn=document.getElementById('login-btn'); btn.disabled=true; btn.textContent='Entrando…'; loginErro('');
   const { error } = await SB.auth.signInWithPassword({ email, password: senha });
   btn.disabled=false; btn.textContent='Entrar';
-  if(error){ loginErro('E-mail ou senha inválidos.'); console.warn('login:',error.message); }
+  if(error){ loginErro('E-mail ou senha inválidos.'); console.warn('login:',error.message); return; }
+  setTimeout(async()=>{ if(!_loginAberto()) return; const { data:{ session } } = await SB.auth.getSession(); if(session&&session.user) entrarApp(session); },1200);   // garantia: se a tela de login não sumiu, entra assim mesmo
 }
+function _loginAberto(){ const el=document.getElementById('loginbg'); return !!(el && el.style.display!=='none'); }
 function loginInfo(msg){ const e=document.getElementById('login-info'); if(e){ e.textContent=msg||''; e.style.display=msg?'block':'none'; } }
 function recErro(msg){ const e=document.getElementById('rec-erro'); if(e){ e.textContent=msg||''; e.style.display=msg?'block':'none'; } }
 async function esqueciSenha(){
@@ -5075,7 +5077,7 @@ async function init(){
   SB.auth.onAuthStateChange((event,session)=>{
     if(event==='PASSWORD_RECOVERY'){ _RECOVERY=true; mostrarRecovery(); return; }  // veio do link do e-mail: pedir nova senha, não entrar direto
     if(_RECOVERY){ return; }                                                        // enquanto define a nova senha, ignora auto-login
-    if(session && session.user){ if(!_USER) entrarApp(session); }
+    if(session && session.user){ if(!_USER || _USER.id!==session.user.id || _loginAberto()) entrarApp(session); }
     else if(_USER){ aoDeslogar(); }
   });
   const { data:{ session } } = await SB.auth.getSession();
