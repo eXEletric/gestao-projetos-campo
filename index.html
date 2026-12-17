@@ -322,6 +322,16 @@ table.db td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:
 .acc-hint{font-size:11px;color:var(--tx3)}
 .lnk{font-size:11px;color:var(--blue);cursor:pointer;font-weight:400;margin-left:6px}
 .acc-list{margin:0;padding-left:24px}
+.ax-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 12px}
+.ax-fil{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.ax-fil .acc-chip{border-radius:20px}
+.ax-row{display:grid;grid-template-columns:minmax(180px,1.4fr) minmax(130px,1fr) 150px 120px auto;gap:12px;align-items:center}
+.ax-nm{font-weight:600;font-size:13.5px}.ax-sub{font-size:11.5px;color:var(--tx3)}
+.ax-b{display:inline-block;font-size:11.5px;padding:3px 9px;border-radius:10px;background:var(--pri-bg);color:var(--pri);font-weight:600}
+.ax-b.x{background:var(--surf2);color:var(--tx3)}.ax-b.g{background:#e8f2dd;color:#3b6d11}
+.ax-link{word-break:break-all;font-size:12px;background:var(--surf2);border-radius:8px;padding:9px 10px;margin:8px 0}
+.ax-wa{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+@media(max-width:760px){.ax-row{grid-template-columns:1fr 1fr}}
 .acc-list li{font-size:12.5px;padding:3px 0;color:var(--tx)}
 .acc-list li::marker{color:var(--tx3);font-size:11px}
 body.papel-tecnico .tabdrop{display:none}
@@ -849,8 +859,10 @@ body.papel-tecnico .adm-only{display:none !important}
 
   <!-- ACESSOS -->
   <div class="view" id="v-acessos">
-    <div class="topbar"><span class="pname">Acessos — quem vê qual obra</span></div>
-    <div class="note">Marque as obras que cada técnico pode ver e atualizar no app. Criar novos técnicos: por enquanto pelo painel; em breve direto aqui.</div>
+    <div class="topbar"><span class="pname">Acessos ao sistema</span></div>
+    <div class="note"><span>Quem entra no eX Controller. Gente da eX tem o acesso ligado à <b>ficha de colaborador</b> (crie pela ficha, botão "Criar acesso"). Gente de fora (cliente, visitante, observador) é cadastrada <b>só aqui</b>. Marque as obras que cada pessoa pode ver.</span></div>
+    <div class="ax-bar"><button class="btn btn-p" onclick="openAxFora()">＋ Novo acesso (pessoa de fora)</button>
+      <div class="ax-fil" id="ax-fil"></div></div>
     <div id="acessos-list"></div>
   </div>
   <div class="view" id="v-politica">
@@ -1158,6 +1170,25 @@ body.papel-tecnico .adm-only{display:none !important}
     <div class="note">Depois de criar, você liga os módulos e põe as pessoas na própria tela do kit.</div>
   </div>
   <div class="mf"><button class="btn" onclick="closeKit()">Cancelar</button><button class="btn btn-p" onclick="saveKit()">Salvar kit</button></div>
+</div></div>
+
+<div class="modal-bg" id="modalAx"><div class="modal" style="width:520px">
+  <div class="mh"><b>Novo acesso — pessoa de fora</b><button class="x" onclick="closeAx()">&times;</button></div>
+  <div class="mb">
+    <div class="note" style="margin-top:0">Para cliente, visitante ou observador. Não cria ficha de colaborador.</div>
+    <div class="frow"><div class="fg" style="grid-column:span 2"><label class="fl">Nome</label><input class="fi" id="ax-nome" placeholder="nome da pessoa"></div></div>
+    <div class="fg"><label class="fl">E-mail <span style="color:var(--tx3);font-weight:400">(é o login)</span></label><input class="fi" id="ax-email" type="email" placeholder="email@empresa.com"></div>
+    <div class="fg"><label class="fl">Vínculo <span style="color:var(--tx3);font-weight:400">(clique e escolha)</span></label><select class="fi" id="ax-vinc" onchange="axVincChange()"></select></div>
+    <div class="fg" id="ax-cli-wrap"><label class="fl">Cliente <span style="color:var(--tx3);font-weight:400">(clique e escolha)</span></label><select class="fi" id="ax-cli"></select></div>
+    <div class="fg"><label class="fl">Obras que pode ver</label><div class="acc-chips" id="ax-obras"></div></div>
+    <div id="ax-msg"></div>
+  </div>
+  <div class="mf"><button class="btn" onclick="closeAx()">Cancelar</button><button class="btn btn-p" id="ax-go" onclick="criarAxFora()">Criar acesso e gerar convite</button></div>
+</div></div>
+<div class="modal-bg" id="modalAxLink"><div class="modal" style="width:520px">
+  <div class="mh"><b>Convite pronto</b><button class="x" onclick="closeAxLink()">&times;</button></div>
+  <div class="mb" id="axl-body"></div>
+  <div class="mf"><button class="btn btn-p" onclick="closeAxLink()">Concluir</button></div>
 </div></div>
 
 <!-- MODAL APTIDÃO (SST Fase 2) -->
@@ -2780,6 +2811,10 @@ function colabAcessoHtml(c){
     const items=S.projetos.map(p=>{const on=temAcesso(pf.user_id,p.id);return `<li><label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" style="margin:0" ${on?'checked':''} onchange="toggleAcesso('${pf.user_id}','${p.id}',this.checked)"><span>${p.nome}</span></label></li>`;}).join('');
     return `<div class="acc-sec"><div class="acc-sec-h">🔑 ${pf.email}<span class="lnk" onclick="vincularLogin('${pf.user_id}','')">desvincular</span></div><div style="font-size:11px;color:var(--tx2);margin-bottom:6px">Obras que ele acessa:</div><ol class="acc-list">${items||'<li class="acc-hint">Nenhuma obra cadastrada.</li>'}</ol></div>`;
   }
+  if(axEuAdmin()){
+    const opt=axEuMaster()?`<select class="fi" id="cax-papel" style="max-width:260px;margin:6px 0"><option value="tecnico">Acesso comum</option><option value="adm">Administrador (cria acessos)</option></select>`:'';
+    return `<div class="acc-sec"><div class="acc-sec-h">🔑 Acesso ao sistema</div><div class="acc-hint" style="font-size:12px;margin-bottom:4px">Esta pessoa ainda <b>não tem acesso</b> ao sistema.${c.email?' Login: <b>'+_axEsc(c.email)+'</b>':' Preencha o <b>e-mail</b> acima — ele é o login.'}</div>${opt}<div><button class="btn btn-p btn-s" onclick="criarAcessoColab('${c.id}')" ${c.email?'':'disabled'}>Criar acesso</button></div><div class="acc-hint" style="margin-top:6px">Gera um link de convite para mandar pelo WhatsApp (vale uma vez, 48 h).</div></div>`;
+  }
   const livres=loginsLivres();
   const match=c.email?livres.find(p=>(p.email||'').toLowerCase()===c.email.toLowerCase()):null;
   if(match){
@@ -3860,15 +3895,18 @@ function delProj(i){
 }
 
 /* ===== ACESSOS (quem vê qual obra) ===== */
-let ACESSOS_TEC=[], ACESSOS_PA=[];
+let ACESSOS_TEC=[], ACESSOS_PA=[], ACESSOS_ALL=[], AX_CLIENTES=[], AX_FIL='todos';
 async function carregarVinculos(){
   if(!SB) return;
-  const [t,pa]=await Promise.all([
-    SB.from('perfis').select('user_id,email,papel,colaborador_id').eq('papel','tecnico'),
-    SB.from('projeto_acesso').select('projeto_id,user_id')
+  const [t,pa,cl]=await Promise.all([
+    SB.from('perfis').select('user_id,email,papel,colaborador_id,nome,vinculo,cliente_id,ativo'),
+    SB.from('projeto_acesso').select('projeto_id,user_id'),
+    SB.from('clientes').select('id,nome').eq('tipo','contratante').order('nome')
   ]);
-  ACESSOS_TEC = t.error?[]:(t.data||[]);
+  ACESSOS_ALL = t.error?[]:(t.data||[]);
+  ACESSOS_TEC = ACESSOS_ALL.filter(p=>p.papel==='tecnico');
   ACESSOS_PA = pa.error?[]:(pa.data||[]);
+  AX_CLIENTES = cl.error?[]:(cl.data||[]);
 }
 async function carregarAcessos(){
   const cont=document.getElementById('acessos-list'); if(!cont) return;
@@ -3878,13 +3916,13 @@ async function carregarAcessos(){
   renderAcessos();
 }
 function temAcesso(uid,pid){ return ACESSOS_PA.some(a=>a.user_id===uid&&a.projeto_id===pid); }
-function perfilDoColab(cid){ return ACESSOS_TEC.find(p=>p.colaborador_id===cid); }
+function perfilDoColab(cid){ return ACESSOS_ALL.find(p=>p.colaborador_id===cid); }
 function loginsLivres(){ return ACESSOS_TEC.filter(p=>!p.colaborador_id); }
 async function vincularLogin(userId,colabId){
   if(!SB||!userId) return;
   const r=await SB.from('perfis').update({colaborador_id:colabId||null}).eq('user_id',userId);
   if(r.error){ alert('Erro ao vincular: '+r.error.message); return; }
-  const pf=ACESSOS_TEC.find(p=>p.user_id===userId); if(pf) pf.colaborador_id=colabId||null;
+  const pf=ACESSOS_ALL.find(p=>p.user_id===userId); if(pf) pf.colaborador_id=colabId||null;
   refreshAcessoUI();
 }
 function refreshAcessoUI(){
@@ -3893,13 +3931,86 @@ function refreshAcessoUI(){
   if(typeof modalCOpen==='function'&&modalCOpen()&&CIDX>=0) cModalAcesso(CIDX);
   const mp=document.getElementById('modalP'); if(mp&&mp.classList.contains('show')) renderEquipeObra();
 }
+const AX_VFORA=['Visitante','Visitante cliente','Observador'];
+const _axEsc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function axEuMaster(){ return !!(window._PERFIL&&window._PERFIL.papel==='fundador'); }
+function axEuAdmin(){ const p=window._PERFIL&&window._PERFIL.papel; return p==='fundador'||p==='adm'; }
+function axSetFil(f){ AX_FIL=f; renderAcessos(); }
 function renderAcessos(){
   const cont=document.getElementById('acessos-list'); if(!cont) return;
-  if(!ACESSOS_TEC.length){ cont.innerHTML='<div class="empty">Nenhum técnico cadastrado ainda. (Por enquanto crie técnicos no painel do Supabase; a criação aqui dentro vem em breve.)</div>'; return; }
-  cont.innerHTML=ACESSOS_TEC.map(tc=>{
-    const chips=S.projetos.map(p=>{const on=temAcesso(tc.user_id,p.id);return `<label class="acc-chip ${on?'on':''}"><input type="checkbox" style="margin:0" ${on?'checked':''} onchange="toggleAcesso('${tc.user_id}','${p.id}',this.checked)">${p.nome}</label>`;}).join('');
-    return `<div class="svccard"><div class="acc-tec">👷 ${tc.email||tc.user_id}</div><div class="acc-chips">${chips||'<span class="empty">Nenhuma obra cadastrada.</span>'}</div></div>`;
+  const fil=document.getElementById('ax-fil');
+  if(fil) fil.innerHTML=[['todos','Todos'],['ex','Da eX'],['fora','De fora']].map(([k,n])=>`<span class="acc-chip ${AX_FIL===k?'on':''}" onclick="axSetFil('${k}')">${n}</span>`).join('');
+  let L=ACESSOS_ALL.slice();
+  if(AX_FIL==='ex') L=L.filter(p=>p.colaborador_id); else if(AX_FIL==='fora') L=L.filter(p=>!p.colaborador_id);
+  if(!L.length){ cont.innerHTML='<div class="empty">Nenhum acesso aqui ainda.</div>'; return; }
+  cont.innerHTML=L.map(p=>{
+    const c=p.colaborador_id?(S.colab||[]).find(x=>x.id===p.colaborador_id):null;
+    const cli=p.cliente_id?AX_CLIENTES.find(x=>x.id===p.cliente_id):null;
+    const nome=(c&&c.nome)||p.nome||p.email;
+    const vinc=(c&&c.vinculo)||p.vinculo||'';
+    const org=c?`Colaborador<div class="ax-sub">ficha: ${_axEsc(c.nome)}</div>`:(p.colaborador_id?'Colaborador':`De fora<div class="ax-sub">${cli?'cliente: '+_axEsc(cli.nome):'sem cliente'}</div>`);
+    const nivel=p.papel==='fundador'?'<span class="ax-b">Master</span>':p.papel==='adm'?'<span class="ax-b">Administrador</span>':'<span class="ax-b x">comum</span>';
+    const chips=S.projetos.map(pr=>{const on=temAcesso(p.user_id,pr.id);return `<label class="acc-chip ${on?'on':''}"><input type="checkbox" style="margin:0" ${on?'checked':''} onchange="toggleAcesso('${p.user_id}','${pr.id}',this.checked)">${_axEsc(pr.nome)}</label>`;}).join('');
+    const acoes=(axEuAdmin()&&p.papel!=='fundador')?`<button class="btn btn-s" onclick="axNovoLink('${p.user_id}')">Gerar link de senha</button>`:'';
+    return `<div class="svccard"><div class="ax-row"><div><div class="ax-nm">${_axEsc(nome)}</div><div class="ax-sub">${_axEsc(p.email||'')}</div></div><div style="font-size:12.5px">${org}</div><div>${vinc?`<span class="ax-b">${_axEsc(vinc)}</span>`:'<span class="ax-b x">sem vínculo</span>'}</div><div>${nivel}${p.ativo===false?' <span class="ax-b x">desativado</span>':''}</div><div>${acoes}</div></div>
+      <div class="acc-sec"><div class="acc-sec-h">Obras que pode ver</div><div class="acc-chips">${chips||'<span class="empty">Nenhuma obra cadastrada.</span>'}</div></div></div>`;
   }).join('');
+}
+async function axCall(body){
+  if(!SB) throw new Error('Sem conexão com a nuvem.');
+  const r=await SB.functions.invoke('acesso-convite',{body});
+  if(r.error){ let m=r.error.message; try{ const j=await r.error.context.json(); if(j&&j.error) m=j.error; }catch(e){} throw new Error(m); }
+  if(r.data&&r.data.error) throw new Error(r.data.error);
+  return r.data;
+}
+function axShowLink(nome,d){
+  const dt=new Date(d.expira_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  const msg=`Olá, ${nome}! Este é o seu acesso ao eX Controller. Toque no link para criar a sua senha (vale uma vez, até ${dt}): ${d.link}`;
+  document.getElementById('axl-body').innerHTML=`<div class="note" style="margin-top:0">Acesso criado para <b>${_axEsc(nome)}</b>. Mande este link pelo WhatsApp. Ele vale <b>uma vez</b> e expira em <b>${dt}</b>.</div>
+    <div class="ax-link" id="axl-link">${_axEsc(d.link)}</div>
+    <div class="ax-wa"><button class="btn btn-p" onclick="axCopy()">📋 Copiar link</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">💬 Abrir no WhatsApp</a></div>`;
+  document.getElementById('modalAxLink').classList.add('show');
+}
+function axCopy(){ const t=document.getElementById('axl-link').textContent; (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>alert('Link copiado.')).catch(()=>prompt('Copie o link:',t)); }
+function closeAxLink(){ document.getElementById('modalAxLink').classList.remove('show'); }
+async function axNovoLink(uid){
+  const p=ACESSOS_ALL.find(x=>x.user_id===uid); if(!p) return;
+  if(!confirm('Gerar um novo link para '+(p.nome||p.email)+' criar a senha? O link anterior deixa de valer.')) return;
+  try{ const d=await axCall({action:'novo_link',user_id:uid}); axShowLink(p.nome||p.email,d); }catch(e){ alert('Não foi possível: '+e.message); }
+}
+function openAxFora(){
+  if(!axEuAdmin()){ alert('Só o Master ou um Administrador cria acessos.'); return; }
+  document.getElementById('ax-nome').value=''; document.getElementById('ax-email').value=''; document.getElementById('ax-msg').innerHTML='';
+  const vs=AX_VFORA.filter(v=>v!=='Observador'||axEuMaster());
+  document.getElementById('ax-vinc').innerHTML=vs.map(v=>`<option ${v==='Visitante cliente'?'selected':''}>${v}</option>`).join('');
+  document.getElementById('ax-cli').innerHTML='<option value="">— escolha o cliente —</option>'+AX_CLIENTES.map(c=>`<option value="${c.id}">${_axEsc(c.nome)}</option>`).join('');
+  document.getElementById('ax-obras').innerHTML=S.projetos.map(pr=>`<label class="acc-chip"><input type="checkbox" style="margin:0" value="${pr.id}" onchange="this.parentNode.classList.toggle('on',this.checked)">${_axEsc(pr.nome)}</label>`).join('')||'<span class="empty">Nenhuma obra cadastrada.</span>';
+  axVincChange(); document.getElementById('modalAx').classList.add('show');
+}
+function axVincChange(){ document.getElementById('ax-cli-wrap').style.display=document.getElementById('ax-vinc').value==='Visitante cliente'?'':'none'; }
+function closeAx(){ document.getElementById('modalAx').classList.remove('show'); }
+async function criarAxFora(){
+  const nome=document.getElementById('ax-nome').value.trim(), email=document.getElementById('ax-email').value.trim(), vinculo=document.getElementById('ax-vinc').value;
+  const cliente_id=vinculo==='Visitante cliente'?document.getElementById('ax-cli').value:'';
+  const obras=[...document.querySelectorAll('#ax-obras input:checked')].map(i=>i.value);
+  const msg=document.getElementById('ax-msg');
+  if(!nome||!email){ msg.innerHTML='<div class="note" style="color:#a32d2d">Preencha nome e e-mail.</div>'; return; }
+  if(vinculo==='Visitante cliente'&&!cliente_id){ msg.innerHTML='<div class="note" style="color:#a32d2d">Escolha o cliente.</div>'; return; }
+  const b=document.getElementById('ax-go'); b.disabled=true; b.textContent='Criando…';
+  try{
+    const d=await axCall({action:'criar',nome,email,vinculo,cliente_id:cliente_id||null});
+    for(const pid of obras){ await SB.from('projeto_acesso').insert({user_id:d.user_id,projeto_id:pid}); }
+    closeAx(); await carregarVinculos(); refreshAcessoUI(); axShowLink(nome,d);
+  }catch(e){ msg.innerHTML='<div class="note" style="color:#a32d2d">'+_axEsc(e.message)+'</div>'; }
+  finally{ b.disabled=false; b.textContent='Criar acesso e gerar convite'; }
+}
+async function criarAcessoColab(cid){
+  const c=(S.colab||[]).find(x=>x.id===cid); if(!c) return;
+  if(!c.email){ alert('Preencha o e-mail da pessoa na ficha antes. O e-mail é o login.'); return; }
+  const sel=document.getElementById('cax-papel'); const papel=sel?sel.value:'tecnico';
+  if(!confirm(`Criar acesso para ${c.nome} com o e-mail ${c.email}${papel==='adm'?' como ADMINISTRADOR':''}?`)) return;
+  try{ const d=await axCall({action:'criar',colaborador_id:cid,email:c.email,papel}); await carregarVinculos(); refreshAcessoUI(); axShowLink(c.nome,d); }
+  catch(e){ alert('Não foi possível criar: '+e.message); }
 }
 async function toggleAcesso(uid,pid,on){
   if(on){ const r=await SB.from('projeto_acesso').insert({user_id:uid,projeto_id:pid}); if(r.error){alert('Erro: '+r.error.message);refreshAcessoUI();return;} if(!temAcesso(uid,pid))ACESSOS_PA.push({user_id:uid,projeto_id:pid}); }

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>eX Controller · Criar senha</title>
+<style>
+:root{--bg:#faf9f5;--surf:#fff;--surf2:#f1efe8;--line:rgba(0,0,0,.12);--line2:rgba(0,0,0,.22);--tx:#1a1a18;--tx2:#5f5e5a;--tx3:#888780;--pri:#533ab7;--pri-bg:#eeedfe;--ok:#3b6d11;--err:#a32d2d}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+body{background:var(--bg);color:var(--tx);font-size:16px;line-height:1.5;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:24px 20px;width:100%;max-width:420px;box-shadow:0 8px 28px rgba(0,0,0,.07)}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:16px}.logo img{width:40px;height:40px;border-radius:9px}
+.logo b{font-size:17px}.logo small{display:block;color:var(--tx3);font-size:12px}
+h1{font-size:21px;margin-bottom:6px}.sub{color:var(--tx2);font-size:14.5px;margin-bottom:16px}
+.who{background:var(--pri-bg);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:16px}
+.step{display:flex;gap:10px;align-items:flex-start;margin:0 0 6px;font-size:13px;color:var(--tx2)}
+.step span{width:22px;height:22px;flex:0 0 22px;border-radius:50%;background:var(--pri);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+label{display:block;font-size:13.5px;font-weight:600;color:var(--tx2);margin:12px 0 6px}
+input{width:100%;font-size:17px;padding:13px 12px;border:1.5px solid var(--line2);border-radius:10px;background:#fff}
+input:focus{outline:none;border-color:var(--pri)}
+.show{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--tx2);margin-top:8px;font-weight:400}.show input{width:auto}
+button{width:100%;margin-top:18px;font-size:17px;font-weight:700;padding:14px;border:none;border-radius:11px;background:var(--pri);color:#fff;cursor:pointer}
+button:disabled{opacity:.55}
+.msg{margin-top:12px;font-size:14px;border-radius:9px;padding:10px 12px;display:none}
+.msg.err{display:block;background:#fbeaea;color:var(--err)}.msg.ok{display:block;background:#e8f2dd;color:var(--ok)}
+.go{display:block;text-align:center;margin-top:16px;font-weight:700;color:var(--pri);text-decoration:none;font-size:16px;padding:12px;border:1.5px solid var(--pri);border-radius:11px}
+.hint{font-size:12.5px;color:var(--tx3);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo"><img src="logo_icon.png" alt=""><div><b>eX Controller</b><small>eX Eletric</small></div></div>
+  <div id="box"><h1>Carregando convite…</h1></div>
+</div>
+<script>
+const SB_URL='https://djguxdgaobtminatxkdr.supabase.co';
+const SB_KEY='sb_publishable_ERMLJI78W6ps_5Ppi9V0hg_OCAZwoIf';
+const FN=SB_URL+'/functions/v1/acesso-convite';
+const T=new URLSearchParams(location.search).get('t')||'';
+const box=document.getElementById('box');
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function call(body){
+  const r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json','apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({error:'falha de conexão'}));
+  if(!r.ok||j.error) throw new Error(j.error||('erro '+r.status));
+  return j;
+}
+function invalido(m){
+  box.innerHTML=`<h1>Link sem validade</h1><div class="sub">${esc(m||'Este convite já foi usado ou venceu.')}</div><div class="who">Peça um <b>novo link</b> para quem te convidou. Cada link vale uma vez e por 48 horas.</div>`;
+}
+async function init(){
+  if(!/^[0-9a-f]{48}$/.test(T)) return invalido('Link incompleto. Abra o link exatamente como você recebeu.');
+  let d; try{ d=await call({action:'info',t:T}); }catch(e){ return invalido(e.message); }
+  const ate=new Date(d.expira_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  box.innerHTML=`<h1>Crie a sua senha</h1>
+    <div class="sub">Olá${d.nome?', <b>'+esc(d.nome.split(' ')[0])+'</b>':''}! Falta só um passo para entrar no eX Controller.</div>
+    <div class="who">Seu login é o e-mail:<br><b>${esc(d.email)}</b></div>
+    <div class="step"><span>1</span><div>Digite uma senha com pelo menos 8 caracteres.</div></div>
+    <div class="step"><span>2</span><div>Repita a mesma senha.</div></div>
+    <div class="step"><span>3</span><div>Toque em <b>Criar senha</b>.</div></div>
+    <label for="s1">Nova senha</label><input id="s1" type="password" autocomplete="new-password" minlength="8">
+    <label for="s2">Repita a senha</label><input id="s2" type="password" autocomplete="new-password" minlength="8">
+    <label class="show"><input type="checkbox" onchange="ver(this.checked)"> mostrar a senha</label>
+    <button id="go" onclick="salvar()">Criar senha</button>
+    <div class="hint">Este link vale uma vez, até ${esc(ate)}.</div>
+    <div class="msg" id="msg"></div>`;
+}
+function ver(on){ ['s1','s2'].forEach(i=>document.getElementById(i).type=on?'text':'password'); }
+async function salvar(){
+  const a=document.getElementById('s1').value, b=document.getElementById('s2').value, m=document.getElementById('msg'), g=document.getElementById('go');
+  m.className='msg';
+  if(a.length<8){ m.className='msg err'; m.textContent='A senha precisa ter pelo menos 8 caracteres.'; return; }
+  if(a!==b){ m.className='msg err'; m.textContent='As duas senhas estão diferentes. Digite de novo.'; return; }
+  g.disabled=true; g.textContent='Salvando…';
+  try{
+    const r=await call({action:'senha',t:T,senha:a});
+    box.innerHTML=`<h1>Senha criada ✓</h1><div class="sub">Pronto! Agora entre no eX Controller com:</div>
+      <div class="who">E-mail: <b>${esc(r.email)}</b><br>Senha: a que você acabou de criar.</div>
+      <a class="go" href="index.html">Entrar no eX Controller</a>`;
+  }catch(e){ m.className='msg err'; m.textContent=e.message; g.disabled=false; g.textContent='Criar senha'; }
+}
+init();
+</script>
+</body>
+</html>
