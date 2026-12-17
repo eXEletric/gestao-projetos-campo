@@ -587,8 +587,9 @@ body.papel-tecnico .adm-only{display:none !important}
       </div>
 
       <div class="sb-foot">
-      <div class="sb-grp adm-only" onclick="toggleGrp(this)"><span class="ic"><span class="msr">settings</span></span><span class="lb">Configurações</span><span class="gchev">▶</span></div>
+      <div class="sb-grp adm-only" onclick="toggleGrp(this)"><span class="ic"><span class="msr">settings</span></span><span class="lb">Configurações <span id="sb-sol-dot" style="display:none;background:#c0392b;color:#fff;border-radius:9px;font-size:10px;padding:1px 6px;margin-left:4px"></span></span><span class="gchev">▶</span></div>
       <div class="sb-sub adm-only">
+        <button class="sb-i" onclick="navView('acessos',this)"><span class="ic"><span class="msr">key</span></span><span class="lb">Acessos</span><span class="br" id="sb-sol-badge" style="display:none;background:#c0392b;color:#fff"></span></button>
         <button class="sb-i" onclick="navEmpresa(this)"><span class="ic"><span class="msr">domain</span></span><span class="lb">Perfil da empresa</span></button>
         <button class="sb-i" onclick="navKits(this)"><span class="ic"><span class="msr">key</span></span><span class="lb">Kits de acesso</span></button>
         <div class="sb-pv">
@@ -727,7 +728,7 @@ body.papel-tecnico .adm-only{display:none !important}
 
   <!-- COLABORADORES -->
   <div class="view" id="v-colab">
-    <div class="topbar"><span class="pname">Equipe · Colaboradores</span><button class="btn btn-p btn-s" onclick="novoColab()">+ Novo colaborador</button><div class="obracfg-wrap"><button class="obracfg" style="display:inline-flex" id="equipecfg-btn" onclick="toggleEquipeCfg(event)" title="Configurações da Equipe">settings</button><div class="obracfg-menu" id="equipecfg-menu"><div class="oh">Configurações da Equipe</div><button onclick="equipeCfgGo('cfg')"><span class="oic">tune</span>Parâmetros (funções, níveis)</button><button onclick="equipeCfgGo('acessos')"><span class="oic">key</span>Acessos às obras</button><button disabled><span class="oic" style="color:var(--tx3)">groups</span>Grupos <span style="margin-left:auto;font-size:10px;color:var(--tx3)">em breve</span></button><button disabled><span class="oic" style="color:var(--tx3)">place</span>Localizações <span style="margin-left:auto;font-size:10px;color:var(--tx3)">em breve</span></button></div></div></div>
+    <div class="topbar"><span class="pname">Equipe · Colaboradores</span><button class="btn btn-p btn-s" onclick="novoColab()">+ Novo colaborador</button><div class="obracfg-wrap"><button class="obracfg" style="display:inline-flex" id="equipecfg-btn" onclick="toggleEquipeCfg(event)" title="Configurações da Equipe">settings</button><div class="obracfg-menu" id="equipecfg-menu"><div class="oh">Configurações da Equipe</div><button onclick="equipeCfgGo('cfg')"><span class="oic">tune</span>Parâmetros (funções, níveis)</button><button onclick="equipeCfgGo('acessos')"><span class="oic">key</span>Acessos</button><button disabled><span class="oic" style="color:var(--tx3)">groups</span>Grupos <span style="margin-left:auto;font-size:10px;color:var(--tx3)">em breve</span></button><button disabled><span class="oic" style="color:var(--tx3)">place</span>Localizações <span style="margin-left:auto;font-size:10px;color:var(--tx3)">em breve</span></button></div></div></div>
     <div class="note">Cada linha = Função + Nível + Valor/hora. Um colaborador pode ter várias. Cliente/fabricante: desligue "gera custo".</div>
     <div id="colab-list"></div>
   </div>
@@ -3911,7 +3912,10 @@ async function carregarVinculos(){
   ACESSOS_PA = pa.error?[]:(pa.data||[]);
   AX_CLIENTES = cl.error?[]:(cl.data||[]);
   AX_SOL = (so&&!so.error)?(so.data||[]):[];
+  axBadgePaint(AX_SOL.length);
 }
+function axBadgePaint(n){ ['sb-sol-badge','sb-sol-dot'].forEach(id=>{const e=document.getElementById(id); if(!e) return; e.textContent=n+(id==='sb-sol-badge'?' pendente'+(n>1?'s':''):''); e.style.display=n?'':'none';}); }
+async function axBadge(){ try{ if(!SB||!axEuAdmin()) return axBadgePaint(0); const r=await SB.from('acesso_solicitacoes').select('id',{count:'exact',head:true}).eq('status','pendente'); axBadgePaint(r.count||0); }catch(_){} }
 async function carregarAcessos(){
   const cont=document.getElementById('acessos-list'); if(!cont) return;
   if(!SB){ cont.innerHTML='<div class="empty">Sem conexão com a nuvem.</div>'; return; }
@@ -4614,7 +4618,7 @@ async function sair(){ if(SB) await SB.auth.signOut(); }
 async function carregarPerfil(uid){
   try{ const { data } = await SB.from('perfis').select('*').eq('user_id',uid).maybeSingle(); _PERFIL=data||null; }
   catch(e){ _PERFIL=null; }
-  window._PERFIL=_PERFIL; window._EMPRESA_NOME=''; _EMPRESA=null; window._EMPRESA=null;
+  window._PERFIL=_PERFIL; window._EMPRESA_NOME=''; _EMPRESA=null; window._EMPRESA=null; setTimeout(axBadge,800);
   if(_PERFIL && _PERFIL.empresa_id){
     try{ const { data:emp } = await SB.from('empresas').select('*').eq('id',_PERFIL.empresa_id).maybeSingle(); _EMPRESA=emp||null; window._EMPRESA=_EMPRESA; window._EMPRESA_NOME=emp?emp.nome:''; }catch(e){}
   }
