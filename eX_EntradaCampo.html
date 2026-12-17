@@ -66,11 +66,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,Bl
 </style></head><body>
 <div id="root"><div class="state">Carregando…</div></div>
 <div class="ovl" id="ovl"><div class="sheet" id="sheet"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="eX_LoginCampo.js"></script>
 <script>
 var FN='https://djguxdgaobtminatxkdr.supabase.co/functions/v1/entrada-campo';
 var IA_FN='https://djguxdgaobtminatxkdr.supabase.co/functions/v1/visao-ia';
 var qs=new URLSearchParams(location.search);
-var TOKEN=qs.get('t')||'ex-campo-2026';
 var BQR=qs.get('b')||''; var ESTOQUE=qs.get('e')||'Almox. Móvel · Frente 1';
 var BOLSA=null, ITENS=[], ITMAP={}, BUSCA='', REG={}, IA_LAST=null;
 var COMPARTS=[], SR=[], SRQ='', SRT=null;
@@ -81,7 +82,7 @@ var DKEY='ex_bolsa_'+BQR;
 try{ REG=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}; }catch(e){ REG={}; }
 function saveDraft(){ try{ localStorage.setItem(DKEY,JSON.stringify(REG)); }catch(e){} }
 function esc(s){return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
-function api(path,opt){ opt=opt||{}; opt.headers=Object.assign({'x-token':TOKEN},opt.headers||{}); return fetch(FN+path,opt).then(function(r){return r.json();}); }
+function api(path,opt){ return CAMPO.fetch(FN+path,opt||{}).then(function(r){return r.json();}); }
 function isFerr(id){ return (ITMAP[id]&&ITMAP[id].categoria)==='ferramenta'; }
 function isEpi(id){ var c=ITMAP[id]&&ITMAP[id].categoria; return c==='epi'||c==='uniforme'; }
 function reg(id){ if(!REG[id])REG[id]={}; return REG[id]; }
@@ -106,7 +107,7 @@ function loadPick(){
     if(d.error) throw new Error(d.error); var bs=d.bolsas||[];
     var h='<div class="hd"><div class="t">'+esc(d.estoque.nome)+'</div><div class="m">escolha a bolsa</div></div><div class="pick">';
     if(!bs.length)h+='<div class="state">Nenhuma bolsa criada ainda.</div>';
-    h+=bs.map(function(b){return '<a href="?b='+b.qr+'&t='+TOKEN+'"><span><span class="n">'+esc(b.numero)+'</span> · '+esc(b.rotulo||b.grupo||'')+'</span><span class="go">›</span></a>';}).join('');
+    h+=bs.map(function(b){return '<a href="?b='+b.qr+'"><span><span class="n">'+esc(b.numero)+'</span> · '+esc(b.rotulo||b.grupo||'')+'</span><span class="go">›</span></a>';}).join('');
     document.getElementById('root').innerHTML=h+'</div>';
   }).catch(function(e){ document.getElementById('root').innerHTML='<div class="state">Erro: '+esc(e.message)+'</div>'; });
 }
@@ -114,7 +115,7 @@ function vis(){ return ITENS.filter(function(m){ if(!BUSCA)return true; return (
 var CK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12.5l4 4 10-10"/></svg>';
 function renderList(){
   var b=BOLSA;
-  var h='<div class="hd"><a href="?e='+encodeURIComponent(b.estoque||'')+'&t='+TOKEN+'">‹ bolsas</a>'+
+  var h='<div class="hd"><a href="?e='+encodeURIComponent(b.estoque||'')+'">‹ bolsas</a>'+
     '<div class="t">'+esc(b.numero)+' · '+esc(b.grupo||'')+(b.subgrupo?(' › '+esc(b.subgrupo)):'')+'</div>'+
     '<div class="m">'+esc(b.estoque||'')+' — toque no item para cadastrar</div>'+
     '<div class="prog"><i id="pbar"></i></div><div class="pl"><span>cadastrados</span><span id="pl"></span></div></div>'+
@@ -149,7 +150,7 @@ function foot(){ var it=0,un=0; ITENS.forEach(function(m){ var q=qtd(m.id); if(q
 /* ===== MODO ITEM-FIRST (bag Avulsos) ===== */
 function renderAvulso(){
   var b=BOLSA;
-  var h='<div class="hd"><a href="?e='+encodeURIComponent(b.estoque||'')+'&t='+TOKEN+'">‹ compartimentos</a>'+
+  var h='<div class="hd"><a href="?e='+encodeURIComponent(b.estoque||'')+'">‹ compartimentos</a>'+
     '<div class="t">'+esc(b.numero)+' · '+esc(b.rotulo||'Avulsos')+'</div>'+
     '<div class="m">'+esc(b.estoque||'')+' — busque o item e cadastre</div></div>'+
     '<div class="tools"><input class="srch" id="srch" placeholder="Buscar item no catálogo…" oninput="onSearch(this.value)">'+
@@ -351,7 +352,7 @@ function openSheet(html){ document.getElementById('sheet').innerHTML=html; docum
 function closeSheet(){ document.getElementById('ovl').classList.remove('show'); }
 function iaIdentificar(input){ var f=input.files&&input.files[0]; if(!f)return; input.value='';
   openSheet('<h3>Identificar por foto</h3><div style="text-align:center;padding:16px;color:#5f5d57">Analisando a foto…</div>');
-  compress(f,function(dataUrl){ fetch(IA_FN,{method:'POST',headers:{'Content-Type':'application/json','x-token':TOKEN},body:JSON.stringify({b:BQR,imagem_base64:dataUrl})})
+  compress(f,function(dataUrl){ CAMPO.fetch(IA_FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({b:BQR,imagem_base64:dataUrl})})
     .then(function(r){return r.json();}).then(function(d){ IA_LAST=d; iaResult(d); })
     .catch(function(e){ openSheet('<h3>Identificar por foto</h3><div class="iacampo">Erro: '+esc(e.message)+'</div><div class="iabtns"><button onclick="closeSheet()">Fechar</button></div>'); }); });
 }
@@ -376,6 +377,6 @@ function iaCadastrar(){ var d=IA_LAST,c=(d&&d.campos)||{}; var nome=c.descricao|
     if(r.error)throw new Error(r.error); ITENS.push(r.material); ITMAP[r.material.id]=r.material; var rr=reg(r.material.id); if(c.ca)rr.ca=c.ca; if(c.validade)rr.validade_ca=c.validade; if(c.tamanho)rr.tamanho=c.tamanho; if(!isFerr(r.material.id))rr.qtd=1; saveDraft(); closeSheet(); openFicha(r.material.id);
   }).catch(function(e){ alert('Erro: '+e.message); });
 }
-boot();
+CAMPO.pronto(boot);
 </script>
 </body></html>

@@ -91,9 +91,10 @@ input,select{width:100%;border:1px solid var(--line);border-radius:9px;padding:1
   </div>
   <div class="print" id="lista"><p class="mut">Carregando…</p></div>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="eX_LoginCampo.js"></script>
 <script>
 var FN='https://djguxdgaobtminatxkdr.supabase.co/functions/v1/entrada-campo';
-var TOKEN='ex-campo-2026';
 var GRUPOS=[], COMPS=[];
 var NAT={ material:{categoria:'material',modo:'hierarquia',tipo:'bolsa'},
           ferramenta:{categoria:'ferramenta',modo:'demanda',tipo:'caixa'},
@@ -101,7 +102,7 @@ var NAT={ material:{categoria:'material',modo:'hierarquia',tipo:'bolsa'},
           epi_reposicao:{categoria:'epi',modo:'demanda',uso:'individual',tipo:'caixa'} };
 function esc(s){return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
 function estNome(){ return document.getElementById('estoque').value.trim(); }
-function fieldURL(qr){ var b=location.href.replace(/eX_Bolsas\.html.*$/,''); return b+'eX_EntradaCampo.html?b='+qr+'&t='+TOKEN; }
+function fieldURL(qr){ var b=location.href.replace(/eX_Bolsas\.html.*$/,''); return b+'eX_EntradaCampo.html?b='+qr; }
 
 function onNat(){
   var n=NAT[document.getElementById('natureza').value]||NAT.material;
@@ -111,7 +112,7 @@ function onNat(){
 }
 function carregar(){
   document.getElementById('lista').innerHTML='<p class="mut">Carregando…</p>';
-  fetch(FN+'?action=estrutura&estoque='+encodeURIComponent(estNome()),{headers:{'x-token':TOKEN}})
+  CAMPO.fetch(FN+'?action=estrutura&estoque='+encodeURIComponent(estNome()),{})
    .then(function(r){return r.json();}).then(function(d){
      if(d.error) throw new Error(d.error);
      GRUPOS=d.grupos||[]; COMPS=d.compartimentos||d.bolsas||[];
@@ -137,7 +138,7 @@ function criar(){
     body.nome=document.getElementById('nomeComp').value.trim()||null;
   }
   var btn=document.getElementById('criar'); btn.disabled=true; document.getElementById('msg').textContent='criando…';
-  fetch(FN,{method:'POST',headers:{'Content-Type':'application/json','x-token':TOKEN},body:JSON.stringify(body)})
+  CAMPO.fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
    .then(function(r){return r.json();}).then(function(d){
      btn.disabled=false; if(d.error){ document.getElementById('msg').textContent=''; alert(d.error); return; }
      var c=d.compartimento||d.bolsa; document.getElementById('msg').textContent='criado: '+(c&&c.numero);
@@ -190,7 +191,7 @@ function salvarEdit(id,qr,editable){
   if(editable){ var r=(document.getElementById('er_'+qr)||{}).value; if(r) body.rotulo=r.trim(); }
   body.tipo=(document.getElementById('et_'+qr)||{}).value;
   var m=document.getElementById('em_'+qr); if(m) m.textContent='salvando…';
-  fetch(FN,{method:'POST',headers:{'Content-Type':'application/json','x-token':TOKEN},body:JSON.stringify(body)})
+  CAMPO.fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
    .then(function(r){return r.json();}).then(function(d){
      if(d.error){ if(m) m.textContent=''; alert(d.error); return; } carregar();
    }).catch(function(e){ if(m) m.textContent=''; alert('Erro: '+e.message); });
@@ -198,11 +199,11 @@ function salvarEdit(id,qr,editable){
 function remover(id,comSaldo){
   if(comSaldo>0){ alert('Este compartimento tem '+comSaldo+' item(ns) com saldo. Esvazie ou transfira antes de remover.'); return; }
   if(!confirm('Remover este compartimento? (só é permitido se estiver vazio)')) return;
-  fetch(FN,{method:'POST',headers:{'Content-Type':'application/json','x-token':TOKEN},body:JSON.stringify({action:'remover_compartimento',id:id})})
+  CAMPO.fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'remover_compartimento',id:id})})
    .then(function(r){return r.json();}).then(function(d){
      if(d.error){ alert(d.error); return; } carregar();
    }).catch(function(e){ alert('Erro: '+e.message); });
 }
-onNat(); carregar();
+onNat(); CAMPO.pronto(carregar);
 </script>
 </body></html>
