@@ -52,3 +52,12 @@ create trigger perfis_trava_nivel before update on public.perfis for each row ex
 -- 16/12/2026 — colaboradores.vinculo só com internos (gente de fora fica em perfis.vinculo)
 alter table public.colaboradores drop constraint if exists colaboradores_vinculo_check;
 alter table public.colaboradores add constraint colaboradores_vinculo_check check (vinculo is null or vinculo in ('Proprietário','Diretoria','Administrativo','Operacional','Técnico MEI','Técnico CLT'));
+
+-- 16/12/2026 — Tabelas abertas para qualquer conta logada passam a exigir acesso ativo (perfil aprovado)
+create or replace function public.tem_acesso() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists(select 1 from perfis where user_id = auth.uid() and ativo);
+$$;
+-- policies "acesso_app"/"vinc_rw" (true) -> tem_acesso(); modulos_sel; sst_* sel com empresa;
+-- storage anexos (sel/ins/upd/del) e publico (ins/upd) -> tem_acesso(); pode_ver_projeto exige tem_acesso() no ramo projeto_acesso.
+-- search_path fixo em eh_adm, set_updated_at, orc_proximo_numero, atendimento_eventos_guard.
