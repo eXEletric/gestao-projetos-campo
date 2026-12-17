@@ -2709,7 +2709,7 @@ function cModalRender(ci){
       <div class="fg"><label class="fl">Vínculo com a eX <span style="color:var(--tx3);font-weight:400">(define o acesso ao sistema — clique e escolha)</span></label><div id="c-vinculo"></div><div class="vhint" id="c-vinculo-h"></div></div>
       <div class="fg"><label class="fl">Tipo de contratação <span style="color:var(--tx3);font-weight:400">(clique e escolha)</span></label><div id="c-tipo"></div></div>
       <div class="frow">
-        <div class="fg"><label class="fl">Cargo / função</label><input class="fi" value="${V('cargo')}" placeholder="ex.: Eletricista" onchange="setCF(${ci},'cargo',this.value)"></div>
+        <div class="fg"><label class="fl">Cargo / função <span style="color:var(--tx3);font-weight:400">(clique e escolha)</span></label><select class="fi" onchange="setColabCargo(${ci},this.value)"><option value="" ${c.cargo?'':'selected'}>— escolha —</option>${(c.cargo&&!S.funcoes.includes(c.cargo)?[c.cargo]:[]).concat(S.funcoes).map(f=>`<option value="${_frEsc(f)}" ${c.cargo===f?'selected':''}>${_frEsc(f)}</option>`).join('')}<option value="__nova__">＋ Cadastrar nova função…</option></select></div>
         ${(c.tipo==='mei'||c.tipo==='pj')?'':`<div class="fg"><label class="fl">Admissão</label><input class="fi" type="date" value="${V('admissao')}" onchange="setCF(${ci},'admissao',this.value)"></div>`}
         <div class="fg"><label class="fl">Nascimento</label><input class="fi" type="date" value="${V('nascimento')}" onchange="setCF(${ci},'nascimento',this.value)"></div>
       </div>
@@ -2852,6 +2852,7 @@ async function abrirContrato(ci){ const c=S.colab[ci]; if(!SB||!c.contratoArq)re
   if(sg.data&&sg.data.signedUrl) window.open(sg.data.signedUrl,'_blank'); else alert('Não foi possível abrir o contrato.'); }
 function setColabRegime(ci,v){ const c=S.colab[ci]; c.regime=v||''; save(); pushColab(c); cModalEmpresa(ci); }
 function cTab(ci,t){ window._CTAB=t; cModalRender(ci); }
+async function setColabCargo(ci,v){ const c=S.colab[ci]; if(v==='__nova__'){ const nv=await addFuncInline(); if(nv){ c.cargo=nv; save(); pushColab(c); } cModalRender(ci); return; } c.cargo=v||''; save(); pushColab(c); }
 function setColabVinculo(ci,k){ const c=S.colab[ci]; c.vinculo=k||''; if(V2T[c.vinculo])c.tipo=V2T[c.vinculo]; save(); pushColab(c); cModalRender(ci); renderColab(); }
 const C_VLINKS=[['health_and_safety','SST · NRs, ASO, PGR','aptidão da equipe'],['folder_shared','Documentos','RG, CNH, certificados'],['masks','EPI · Ficha NR-6','entrega + verif.'],['inventory_2','Ferramentas & uniformes','estoque'],['local_shipping','Veículos','frota'],['contract','Contratos','registro / aditivos'],['apartment','Obras & alocação','onde atua'],['badge','Empresa / PJ','vínculo societário']];
 function cModalTipo(ci){ const box=document.getElementById('c-tipo'); if(!box)return; const c=S.colab[ci];
