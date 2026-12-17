@@ -526,8 +526,7 @@ body.papel-tecnico .adm-only{display:none !important}
       <div class="sb-sub show">
         <button class="sb-i on" onclick="navObras(this)"><span class="ic"><span class="msr">apartment</span></span><span class="lb">Obras</span></button>
         <button class="sb-i" onclick="navView('servicos',this)"><span class="ic"><span class="msr">handyman</span></span><span class="lb">Serviços</span></button>
-        <button class="sb-i" onclick="window.open('eX_Onda2.html','_blank')" title="Acompanhamento das 16 lojas Atacadão (abre em outra aba)"><span class="ic"><span class="msr">storefront</span></span><span class="lb">Onda 2 · Copeland</span></button>
-        <button class="sb-i fut" onclick="navSoon('Visitas',this)"><span class="ic"><span class="msr">location_on</span></span><span class="lb">Visitas</span><span class="br">em breve</span></button>
+                <button class="sb-i fut" onclick="navSoon('Visitas',this)"><span class="ic"><span class="msr">location_on</span></span><span class="lb">Visitas</span><span class="br">em breve</span></button>
       </div>
 
       <div class="sb-grp" onclick="toggleGrp(this)" title="Segurança do Trabalho"><span class="ic"><span class="msr">health_and_safety</span></span><span class="lb">Segurança do Trabalho</span><span class="gchev">▶</span></div>
@@ -635,7 +634,6 @@ body.papel-tecnico .adm-only{display:none !important}
     <div class="um-sec">
       <div class="um-item soon"><span class="um-ic">lock</span><span>Segurança (2FA)</span><span class="um-badge">em breve</span></div>
       <div class="um-item adm-only" onclick="abrirDev()"><span class="um-ic">construction</span><span>Área do Desenvolvedor</span></div>
-      <div class="um-item" onclick="window.open('eX_Onda2.html','_blank')"><span class="um-ic">storefront</span><span>Onda 2 · Copeland/Atacadão</span></div>
     </div>
     <div class="um-sec">
       <div class="um-item" onclick="trocarEmpresa()"><span class="um-ic">swap_horiz</span><span>Trocar de empresa</span></div>
@@ -1979,7 +1977,7 @@ async function carregarDaNuvem(){
       if(!vars){ vars = sCat&&sCat.vars.length ? sCat.vars.map(v=>[v[0],Number(v[1])]) : (vNome?[[vNome,Number(t.tempo_atual)]]:[['Padrão',Number(t.tempo_atual)]]); } // fallback p/ tarefas antigas
       return {id:t.id,grupo:t.grupo_id,nivel:t.nivel,header:t.is_header,svc:t.servico_id,un:t.unidade||'',vars,varNome:vNome||(vars[0]&&vars[0][0])||'',nome:t.nome,qtd:Number(t.quantidade),tempo:Number(t.tempo_atual),tempoPrev:Number(t.tempo_previsto),exec:t.executor_id||'',execLinha:execLinha,resp:t.responsavel_id||'',prioridade:PRI2APP[t.prioridade]||'Média',prog:t.progresso,status:ST2APP[t.status]||'todo',ini:t.data_inicio||'',iniReal:t.data_inicio_real||'',fim:t.data_fim_prevista||'',fimReal:t.data_fim_real||'',notas:t.notas||'',req:t.requisitos||undefined,fase:t.fase||undefined,orcado:t.orcado||undefined,fotos:(Array.isArray(t.fotos)?t.fotos:[]).concat(_pend[t.id]||[])};
     });
-    return {id:p.id,numero:p.numero_externo||'',nome:p.nome,contratante:p.contratante||'',contemplado:p.contemplado||'',local:p.local||'',cidade:p.cidade||'',uf:p.uf||'',endereco:p.endereco||'',localizacao:p.localizacao||'',lider:p.lider_id||'',gestor:p.gestor||'',dataIni:p.data_inicio||'',dataFim:p.data_fim_prevista||'',status:PJ2APP[p.status]||'Em andamento',prioridade:PRI2APP[p.prioridade]||'Média',obs:p.observacoes||'',modelo:!!p.modelo,grupos:grupos,tarefas:tarefas};
+    return {id:p.id,numero:p.numero_externo||'',nome:p.nome,contratante:p.contratante||'',contemplado:p.contemplado||'',local:p.local||'',cidade:p.cidade||'',uf:p.uf||'',endereco:p.endereco||'',localizacao:p.localizacao||'',lider:p.lider_id||'',gestor:p.gestor||'',dataIni:p.data_inicio||'',dataFim:p.data_fim_prevista||'',status:PJ2APP[p.status]||'Em andamento',prioridade:PRI2APP[p.prioridade]||'Média',obs:p.observacoes||'',modelo:!!p.modelo,tipo:p.tipo||'obra',arquivado:!!p.arquivado,pagina:p.pagina||'',grupos:grupos,tarefas:tarefas};
   });
   return {funcoes:fR.data.map(f=>f.nome),niveis:nR.data.map(n=>n.nome),categorias:cR.data.map(c=>[c.id,c.nome]),catalogo,colab,projetos,padroes,ativo:projetos.length?projetos[0].id:null};
 }
@@ -3751,7 +3749,7 @@ function renderProjetos(){
   const sortEl=document.getElementById('pf-sort'); const ord=sortEl?sortEl.checked:true;
   let arr=S.projetos.map((p,i)=>({p,i}));
   arr=arr.filter(({p})=>{
-    if(p.modelo) return false;
+    if(p.modelo||p.arquivado) return false;
     const prio=p.prioridade||'Média';
     if(fst&&(p.status||'')!==fst) return false;
     if(fpr&&prio!==fpr) return false;
@@ -3759,7 +3757,14 @@ function renderProjetos(){
     return true;
   });
   if(ord) arr.sort((a,b)=>(PRIO_ORD[a.p.prioridade||'Média']-PRIO_ORD[b.p.prioridade||'Média']));
+  const _arq=S.projetos.filter(p=>p.arquivado);
   document.getElementById('proj-list').innerHTML=arr.map(({p,i})=>{
+    if(p.tipo==='contrato') return `<div class="projrow" style="cursor:pointer" onclick="abrirOnda2('${p.pagina||''}')">
+      <div class="pr-bar" style="background:#533ab7" title="Contrato"></div>
+      <div class="pr-main"><div class="pr-nome">${p.nome} <span class="pr-pchip" style="background:#eeedfe;color:#533ab7">CONTRATO</span></div>
+        <div class="pr-sub">${p.numero||''}${p.contratante?' · '+p.contratante:''}${p.contemplado?' → '+p.contemplado:''} · acompanhamento das lojas</div></div>
+      <button class="btn btn-s btn-p" onclick="event.stopPropagation();abrirOnda2('${p.pagina||''}')">Abrir</button>
+    </div>`;
     const ativo=p.id===S.ativo;
     const lider=(S.colab.find(c=>c.id===p.lider)||{}).nome||'—';
     const work=(p.tarefas||[]).filter(t=>!t.header);
@@ -3779,10 +3784,19 @@ function renderProjetos(){
       <button class="ib del adm-only" onclick="event.stopPropagation();delProj(${i})" title="excluir">×</button>
     </div>`;
   }).join('') || '<div class="empty">'+((q||fst||fpr)?'Nenhum projeto com esse filtro.':'Nenhum projeto. Clique em "+ Novo projeto".')+'</div>';
+  if(_arq.length&&axEuAdmin()) document.getElementById('proj-list').innerHTML+=`<details style="margin-top:12px"><summary style="cursor:pointer;color:var(--tx3);font-size:13px">🗄 Arquivadas (${_arq.length}) · só consulta</summary>${_arq.map(p=>`<div class="projrow" style="cursor:pointer;opacity:.7" onclick="abrirProj('${p.id}')"><div class="pr-bar" style="background:#999"></div><div class="pr-main"><div class="pr-nome">${p.nome}</div><div class="pr-sub">${p.modelo?'modelo de cronograma':'cronograma antigo'} · ${(p.tarefas||[]).filter(t=>!t.header).length} tarefas</div></div></div>`).join('')}</details>`;
 }
+function abrirOnda2(pg){
+  let o=document.getElementById('onda2-frame');
+  if(!o){ o=document.createElement('div'); o.id='onda2-frame'; o.style.cssText='position:fixed;inset:0;z-index:9000;background:#fff;display:flex;flex-direction:column';
+    o.innerHTML='<button onclick="fecharOnda2()" style="all:unset;cursor:pointer;background:#0b1320;color:#fff;padding:12px 14px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px"><span class="msr" style="font-size:20px">arrow_back</span>Voltar ao eX Controller</button><iframe src="'+(pg||'eX_Onda2.html')+'" style="flex:1;border:0;width:100%" title="Onda 2"></iframe>';
+    document.body.appendChild(o); }
+  o.style.display='flex';
+}
+function fecharOnda2(){ const o=document.getElementById('onda2-frame'); if(o) o.remove(); }
 function renderModelos(){
   const cont=document.getElementById('modelos-list'); if(!cont) return;
-  const mods=S.projetos.map((p,i)=>({p,i})).filter(({p})=>p.modelo);
+  const mods=S.projetos.map((p,i)=>({p,i})).filter(({p})=>p.modelo&&!p.arquivado);
   if(!mods.length){ cont.innerHTML='<div class="empty">Nenhum modelo ainda. Crie um em "+ Novo modelo", ou marque uma obra como modelo no botão ✎.</div>'; return; }
   cont.innerHTML=mods.map(({p,i})=>{
     const ng=(p.grupos||[]).length; const nt=(p.tarefas||[]).filter(t=>!t.header).length;
@@ -3959,10 +3973,10 @@ function renderAcessos(){
     const vinc=(c&&c.vinculo)||p.vinculo||'';
     const org=c?`Colaborador<div class="ax-sub">ficha: ${_axEsc(c.nome)}</div>`:(p.colaborador_id?'Colaborador':`De fora<div class="ax-sub">${cli?'cliente: '+_axEsc(cli.nome):'sem cliente'}</div>`);
     const nivel=p.papel==='fundador'?'<span class="ax-b">Master</span>':p.papel==='adm'?'<span class="ax-b">Administrador</span>':'<span class="ax-b x">comum</span>';
-    const chips=S.projetos.map(pr=>{const on=temAcesso(p.user_id,pr.id);return `<label class="acc-chip ${on?'on':''}"><input type="checkbox" style="margin:0" ${on?'checked':''} onchange="toggleAcesso('${p.user_id}','${pr.id}',this.checked)">${_axEsc(pr.nome)}</label>`;}).join('');
+    const chips=S.projetos.filter(pr=>!pr.arquivado&&!pr.modelo).map(pr=>{const on=temAcesso(p.user_id,pr.id);return `<label class="acc-chip ${on?'on':''}"><input type="checkbox" style="margin:0" ${on?'checked':''} onchange="toggleAcesso('${p.user_id}','${pr.id}',this.checked)">${_axEsc(pr.nome)}</label>`;}).join('');
     const acoes=(axEuAdmin()&&p.papel!=='fundador')?`<button class="btn btn-s" onclick="axNovoLink('${p.user_id}')">Gerar link de senha</button>`:'';
     return `<div class="svccard"><div class="ax-row"><div><div class="ax-nm">${_axEsc(nome)}</div><div class="ax-sub">${_axEsc(p.email||'')}</div></div><div style="font-size:12.5px">${org}</div><div>${vinc?`<span class="ax-b">${_axEsc(vinc)}</span>`:'<span class="ax-b x">sem vínculo</span>'}</div><div>${nivel}${p.ativo===false?' <span class="ax-b x">desativado</span>':''}</div><div>${acoes}</div></div>
-      <div class="acc-sec"><div class="acc-sec-h">Obras que pode ver</div><div class="acc-chips">${chips||'<span class="empty">Nenhuma obra cadastrada.</span>'}</div></div></div>`;
+      <div class="acc-sec"><div class="acc-sec-h">Obras e contratos que pode ver</div><div class="acc-chips">${chips||'<span class="empty">Nenhuma obra cadastrada.</span>'}</div></div></div>`;
   }).join('');
 }
 const AX_TIPO={pf:'Pessoa física',mei:'MEI',empresa:'Empresa'};
@@ -4034,7 +4048,7 @@ function openAxFora(){
   const vs=AX_VFORA.filter(v=>v!=='Observador'||axEuMaster());
   document.getElementById('ax-vinc').innerHTML=vs.map(v=>`<option ${v==='Visitante cliente'?'selected':''}>${v}</option>`).join('');
   document.getElementById('ax-cli').innerHTML='<option value="">— escolha o cliente —</option>'+AX_CLIENTES.map(c=>`<option value="${c.id}">${_axEsc(c.nome)}</option>`).join('');
-  document.getElementById('ax-obras').innerHTML=S.projetos.map(pr=>`<label class="acc-chip"><input type="checkbox" style="margin:0" value="${pr.id}" onchange="this.parentNode.classList.toggle('on',this.checked)">${_axEsc(pr.nome)}</label>`).join('')||'<span class="empty">Nenhuma obra cadastrada.</span>';
+  document.getElementById('ax-obras').innerHTML=S.projetos.filter(pr=>!pr.arquivado&&!pr.modelo).map(pr=>`<label class="acc-chip"><input type="checkbox" style="margin:0" value="${pr.id}" onchange="this.parentNode.classList.toggle('on',this.checked)">${_axEsc(pr.nome)}</label>`).join('')||'<span class="empty">Nenhuma obra cadastrada.</span>';
   axVincChange(); document.getElementById('modalAx').classList.add('show');
 }
 function axVincChange(){ document.getElementById('ax-cli-wrap').style.display=document.getElementById('ax-vinc').value==='Visitante cliente'?'':'none'; }
@@ -4288,7 +4302,7 @@ function frenteSelObra(id){
 function renderFrente(){
   var body=document.getElementById('sst-body'); if(!body) return;
   var pn=document.getElementById('sst-pname'); if(pn)pn.textContent='SST · Frente de serviço';
-  var projs=((typeof S!=='undefined'&&S)&&S.projetos||[]).filter(function(p){return !p.modelo;});
+  var projs=((typeof S!=='undefined'&&S)&&S.projetos||[]).filter(function(p){return !p.modelo&&!p.arquivado&&p.tipo!=='contrato';});
   if(!projs.length){ body.innerHTML='<div class="note">Cadastre uma obra primeiro (menu Obras) para emitir a documentação de campo.</div>'; return; }
   if(!_frenteObra || !projs.find(function(p){return p.id===_frenteObra;})){ var a=(typeof P==='function'&&P()&&!P().modelo)?P().id:projs[0].id; _frenteObra=a; }
   var chips=projs.map(function(p){ return '<button class="frchip'+(p.id===_frenteObra?' on':'')+'" data-id="'+p.id+'" onclick="frenteSelObra(\''+p.id+'\')">'+_frEsc(p.nome)+'</button>'; }).join('');
@@ -4716,7 +4730,7 @@ async function entrarApp(session){
   await carregarPerfil(_USER.id); pintarUsuario();
   await bootNuvem();
   await carregarVinculos();
-  if(_PERFIL && _PERFIL.papel==='tecnico' && S.projetos.length===1){ S.ativo=S.projetos[0].id; S.emProjeto=true; aplicarModoNav(); tab('acomp',document.getElementById('tab-acomp')); }
+  if(_PERFIL && _PERFIL.papel==='tecnico' && S.projetos.length===1 && S.projetos[0].tipo!=='contrato' && !S.projetos[0].arquivado){ S.ativo=S.projetos[0].id; S.emProjeto=true; aplicarModoNav(); tab('acomp',document.getElementById('tab-acomp')); }
   else { try{ restoreView(); }catch(e){} }   // app pronto (_CBV/S ok) → restaura a seção da URL, ou início
 }
 function aoDeslogar(){ _USER=null;_PERFIL=null;window._PERFIL=null; pintarUsuario(); nuvemStatus('faça login','load'); loginVisivel(true); }
@@ -5324,9 +5338,11 @@ function renderInicio(){
   var ver = (papel==='tecnico') ? '' : '<div class="ini-ver" onclick="iniToggle()"><span class="msr">visibility</span><span class="cx">Ver como:</span> '+(master?'Master':'Técnico')+' ▾</div>';
   hd.innerHTML='<div class="r1"><span class="ini-av">'+ini+'</span><div style="flex:1;min-width:0"><div class="ini-gr">'+g+(nome?(', '+_iniEsc(nome.split(' ')[0])):'')+'</div><div class="ini-em"><span class="msr">apartment</span>'+_iniEsc(emp)+' · '+roleLbl+'</div></div><span class="ini-seal"><span class="msr">cloud_done</span>sincronizado</span></div>'+ver;
   // cartão do dia
-  var p=(typeof S!=='undefined'&&S&&S.emProjeto&&P())?P():((typeof S!=='undefined'&&S&&S.projetos&&S.projetos[0])?S.projetos[0]:null);
+  var _vis=(typeof S!=='undefined'&&S&&S.projetos||[]).filter(function(x){return !x.modelo&&!x.arquivado;});
+  var p=(typeof S!=='undefined'&&S&&S.emProjeto&&P()&&!P().arquivado&&!P().modelo)?P():(_vis.find(function(x){return x.tipo!=='contrato';})||_vis[0]||null);
   var resumo;
-  if(p){ var nt=(p.tarefas||[]).filter(function(t){return !t.header;}).length;
+  if(p&&p.tipo==='contrato'){ resumo='<div class="ini-resumo" onclick="abrirOnda2(\''+(p.pagina||'')+'\')"><span class="ic"><span class="msr">storefront</span></span><div style="flex:1;min-width:0"><div class="l">Contrato em andamento</div><div class="n">'+_iniEsc(p.nome)+'</div></div><span class="chip">Abrir</span></div>'; }
+  else if(p){ var nt=(p.tarefas||[]).filter(function(t){return !t.header;}).length;
     resumo='<div class="ini-resumo" onclick="iniGo(\'obras\')"><span class="ic"><span class="msr">bolt</span></span><div style="flex:1;min-width:0"><div class="l">Obra de hoje</div><div class="n">'+_iniEsc(p.nome||('Obra '+(p.numero||'')))+'</div></div><span class="chip">'+nt+' tarefa'+(nt===1?'':'s')+'</span></div>';
   } else {
     resumo='<div class="ini-resumo"><span class="ic"><span class="msr">bolt</span></span><div style="flex:1;min-width:0"><div class="l">Obra de hoje</div><div class="n">Nenhuma obra ainda</div></div></div>';

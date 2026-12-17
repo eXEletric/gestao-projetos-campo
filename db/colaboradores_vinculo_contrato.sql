@@ -80,3 +80,10 @@ alter table public.acesso_solicitacoes
   add column if not exists perfil text not null default 'colab' check (perfil in ('colab','cliente')),
   add column if not exists empresa_cliente text,
   add column if not exists cargo text;
+
+-- 17/12/2026 — Obras: tipo contrato + arquivado; Onda 2 como contrato; acesso à Onda 2 pelo contrato
+alter table public.projetos
+  add column if not exists tipo text not null default 'obra' check (tipo in ('obra','contrato')),
+  add column if not exists arquivado boolean not null default false,
+  add column if not exists pagina text;
+-- contrato "Onda 2 · Copeland / Atacadão" (pagina eX_Onda2.html); Perimetral antiga e model_250626 arquivados; Robson liberado no contrato

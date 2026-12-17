@@ -640,6 +640,7 @@ async function pull(force){if(!force&&(Date.now()-lastLocal<4000))return;const a
   try{const j=await call("GET");{const b=document.getElementById("semdados");if(b)b.remove()}if(j.usuario){USR=j.usuario;if(USR.nome)LS.s("onda2_nome",USR.nome);userChip()}
     if(j.lote)window.__LOTE=j.lote;C.lojas={};(j.lojas||[]).forEach(l=>C.lojas[l.cod]=l.dados||{});C.transf=j.transf||[];C.hist=j.hist||[];ok=true;emit()}
   catch(e){err=String(e.message||e);if(e.code===401){if(K){semDados("Este link antigo foi desligado. Entre com seu usuário e senha.")}LS.s("onda2_tok","");showLogin(K?"":"Sua sessão terminou — entre de novo.");return}
+    if(e.code===403){semDados(err);return}
     const s=document.getElementById("sync");if(s)s.textContent="Sem conexão com o sistema — tentando de novo…";semDados("Sem conexão com o sistema agora. Os dados aparecem assim que a conexão voltar.")}}
 function semDados(msg){let b=document.getElementById("semdados");if(!b){b=document.createElement("div");b.id="semdados";b.style.cssText="position:sticky;top:0;z-index:98;background:#b42318;color:#fff;font:700 15px Inter,sans-serif;padding:12px 16px;text-align:center";document.body.prepend(b)}b.textContent="⚠ DADOS NÃO CARREGADOS — "+msg}
 const NAME=()=>LS.g("onda2_nome");

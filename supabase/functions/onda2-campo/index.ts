@@ -9,6 +9,7 @@
 //   - vínculo Visitante / Visitante cliente / Observador                          -> leitor (só vê; nenhuma gravação)
 //   - demais (técnicos)                                                            -> campo (grava lojas, sem administração)
 //   - (v7) quem é de fora não tem ficha: o vínculo vem de perfis.vinculo
+//   - (v8) quem não é administrador precisa estar liberado no contrato Onda 2 (projeto_acesso)
 //   - conta sem perfil ativo                                                       -> sem acesso
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
@@ -63,6 +64,13 @@ async function sessaoApp(db: any, jw: string) {
   const nome = nomeC || p.nome || m.nome || m.name || m.full_name || (user.email || '').split('@')[0];
   const admin = p.papel === 'fundador' || V_ADMIN.includes(vinculo);
   const leitor = !admin && V_LEITOR.includes(vinculo);
+  // v8 (17/12/2026): quem não é administrador só entra se estiver liberado no CONTRATO Onda 2 (Acessos → obras e contratos)
+  if (!admin) {
+    const { data: ct } = await db.from('projetos').select('id').eq('tipo', 'contrato').eq('pagina', 'eX_Onda2.html').is('deleted_at', null);
+    const ids = (ct || []).map((x: any) => x.id);
+    const { data: ac } = ids.length ? await db.from('projeto_acesso').select('projeto_id').eq('user_id', user.id).in('projeto_id', ids) : { data: [] };
+    if (!ac || !ac.length) return { semContrato: true, nome };
+  }
   return { nome, login: '', email: user.email || '', admin, leitor, vinculo, app: true };
 }
 
@@ -93,6 +101,7 @@ Deno.serve(async (req: Request) => {
     const jw = String(body.j || url.searchParams.get('j') || '');
     let ses: any = null;
     if (jw) ses = await sessaoApp(db, jw);
+    if (ses && ses.semContrato) return json({ error: 'você ainda não está liberado no contrato Onda 2 — peça ao administrador' }, 403);
     if (!ses) ses = await sessao(db, k);
     if (!ses) return json({ error: 'sessao invalida — entre de novo' }, 401);
 

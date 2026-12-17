@@ -1,7 +1,7 @@
 {
-  "name": "eX Cronograma",
-  "short_name": "eX Crono",
-  "description": "Gestão e acompanhamento de cronogramas de obras — eX Eletric",
+  "name": "eX Controller",
+  "short_name": "eX Controller",
+  "description": "eX Controller — gestão de obras e campo da eX Eletric",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
