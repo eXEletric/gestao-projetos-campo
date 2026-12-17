@@ -24,3 +24,27 @@ create table if not exists public.acesso_convites (
   usado_em timestamptz
 );
 alter table public.acesso_convites enable row level security;  -- sem políticas: só a função acesso-convite (service role)
+
+-- 16/12/2026 — Trava de nível: ninguém muda o próprio nível; só o Master (fundador) dá ou tira Master/Administrador
+create or replace function public.perfis_trava_nivel() returns trigger
+language plpgsql security invoker set search_path = public as $$
+begin
+  if auth.uid() is null then return new; end if;
+  if new.user_id = auth.uid() then
+    if new.papel is distinct from old.papel or new.empresa_id is distinct from old.empresa_id
+       or new.ativo is distinct from old.ativo or new.vinculo is distinct from old.vinculo
+       or new.cliente_id is distinct from old.cliente_id or new.colaborador_id is distinct from old.colaborador_id then
+      raise exception 'Você não pode alterar o seu próprio nível de acesso.';
+    end if;
+    return new;
+  end if;
+  if (new.papel is distinct from old.papel or new.empresa_id is distinct from old.empresa_id) and not eh_fundador() then
+    raise exception 'Só o Master muda o nível de acesso.';
+  end if;
+  if old.papel = 'fundador' and not eh_fundador() then
+    raise exception 'Só o Master altera o acesso do Master.';
+  end if;
+  return new;
+end $$;
+drop trigger if exists perfis_trava_nivel on public.perfis;
+create trigger perfis_trava_nivel before update on public.perfis for each row execute function public.perfis_trava_nivel();
