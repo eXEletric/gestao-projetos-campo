@@ -863,6 +863,7 @@ body.papel-tecnico .adm-only{display:none !important}
     <div class="note"><span>Quem entra no eX Controller. Gente da eX tem o acesso ligado à <b>ficha de colaborador</b> (crie pela ficha, botão "Criar acesso"). Gente de fora (cliente, visitante, observador) é cadastrada <b>só aqui</b>. Marque as obras que cada pessoa pode ver.</span></div>
     <div class="ax-bar"><button class="btn btn-p" onclick="openAxFora()">＋ Novo acesso (pessoa de fora)</button>
       <div class="ax-fil" id="ax-fil"></div></div>
+    <div id="ax-sol"></div>
     <div id="acessos-list"></div>
   </div>
   <div class="view" id="v-politica">
@@ -3896,18 +3897,20 @@ function delProj(i){
 }
 
 /* ===== ACESSOS (quem vê qual obra) ===== */
-let ACESSOS_TEC=[], ACESSOS_PA=[], ACESSOS_ALL=[], AX_CLIENTES=[], AX_FIL='todos';
+let ACESSOS_TEC=[], ACESSOS_PA=[], ACESSOS_ALL=[], AX_CLIENTES=[], AX_FIL='todos', AX_SOL=[];
 async function carregarVinculos(){
   if(!SB) return;
-  const [t,pa,cl]=await Promise.all([
+  const [t,pa,cl,so]=await Promise.all([
     SB.from('perfis').select('user_id,email,papel,colaborador_id,nome,vinculo,cliente_id,ativo'),
     SB.from('projeto_acesso').select('projeto_id,user_id'),
-    SB.from('clientes').select('id,nome').eq('tipo','contratante').order('nome')
+    SB.from('clientes').select('id,nome').eq('tipo','contratante').order('nome'),
+    SB.from('acesso_solicitacoes').select('*').eq('status','pendente').order('created_at')
   ]);
   ACESSOS_ALL = t.error?[]:(t.data||[]);
   ACESSOS_TEC = ACESSOS_ALL.filter(p=>p.papel==='tecnico');
   ACESSOS_PA = pa.error?[]:(pa.data||[]);
   AX_CLIENTES = cl.error?[]:(cl.data||[]);
+  AX_SOL = (so&&!so.error)?(so.data||[]):[];
 }
 async function carregarAcessos(){
   const cont=document.getElementById('acessos-list'); if(!cont) return;
@@ -3939,6 +3942,7 @@ function axEuAdmin(){ const p=window._PERFIL&&window._PERFIL.papel; return p==='
 function axSetFil(f){ AX_FIL=f; renderAcessos(); }
 function renderAcessos(){
   const cont=document.getElementById('acessos-list'); if(!cont) return;
+  renderSolicitacoes();
   const fil=document.getElementById('ax-fil');
   if(fil) fil.innerHTML=[['todos','Todos'],['ex','Da eX'],['fora','De fora']].map(([k,n])=>`<span class="acc-chip ${AX_FIL===k?'on':''}" onclick="axSetFil('${k}')">${n}</span>`).join('');
   let L=ACESSOS_ALL.slice();
@@ -3957,6 +3961,43 @@ function renderAcessos(){
       <div class="acc-sec"><div class="acc-sec-h">Obras que pode ver</div><div class="acc-chips">${chips||'<span class="empty">Nenhuma obra cadastrada.</span>'}</div></div></div>`;
   }).join('');
 }
+const AX_TIPO={pf:'Pessoa física',mei:'MEI',empresa:'Empresa'};
+function axNorm(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim(); }
+function axSugereColab(nome){ const n=axNorm(nome).split(/\s+/)[0]; if(!n) return ''; const livres=(S.colab||[]).filter(c=>c.ativo!==false&&!ACESSOS_ALL.some(p=>p.colaborador_id===c.id)); const m=livres.find(c=>axNorm(c.nome).split(/\s+/)[0]===n); return m?m.id:''; }
+function renderSolicitacoes(){
+  const box=document.getElementById('ax-sol'); if(!box) return;
+  if(!AX_SOL.length||!axEuAdmin()){ box.innerHTML=''; return; }
+  const livres=(S.colab||[]).filter(c=>c.ativo!==false&&!ACESSOS_ALL.some(p=>p.colaborador_id===c.id));
+  box.innerHTML=`<div class="acc-sec-h" style="font-size:14px;margin:4px 0 8px">📥 Solicitações de acesso <span class="ax-b" style="background:#fdf1dc;color:#8a5200">${AX_SOL.length}</span></div>`+AX_SOL.map(r=>{
+    const sug=axSugereColab(r.nome);
+    const dt=new Date(r.created_at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+    const emp=r.tipo&&r.tipo!=='pf'?` · ${AX_TIPO[r.tipo]}${r.razao_social?' · '+_axEsc(r.razao_social):''}${r.cnpj?' · CNPJ '+_axEsc(r.cnpj):''}`:' · Pessoa física';
+    return `<div class="svccard" id="sol-${r.id}" style="border-left:4px solid #e6b45a">
+      <div class="ax-nm">${_axEsc(r.nome)} ${r.email_confirmado_em?'<span class="ax-b g">e-mail confirmado ✓</span>':'<span class="ax-b" style="background:#fdf1dc;color:#8a5200">aguardando confirmar o e-mail</span>'}</div><div class="ax-sub">${_axEsc(r.email)} · ${_axEsc(r.celular||'')} · pediu em ${dt}${emp}</div>
+      <div class="frow" style="margin-top:10px">
+        <div class="fg" style="margin:0"><label class="fl">É da eX? Ligar à ficha</label><select class="fi" data-k="colab" onchange="axSolTipo('${r.id}')"><option value="">— é de fora —</option>${livres.map(c=>`<option value="${c.id}" ${c.id===sug?'selected':''}>${_axEsc(c.nome)}${c.vinculo?' ('+_axEsc(c.vinculo)+')':''}</option>`).join('')}</select></div>
+        <div class="fg" style="margin:0" data-w="fora"><label class="fl">Vínculo (de fora)</label><select class="fi" data-k="vinc">${AX_VFORA.filter(v=>v!=='Observador'||axEuMaster()).map(v=>`<option ${v==='Visitante cliente'?'selected':''}>${v}</option>`).join('')}</select></div>
+        <div class="fg" style="margin:0" data-w="fora"><label class="fl">Cliente</label><select class="fi" data-k="cli"><option value="">— escolha —</option>${AX_CLIENTES.map(c=>`<option value="${c.id}">${_axEsc(c.nome)}</option>`).join('')}</select></div>
+        <div class="fg" style="margin:0" data-w="ex"><label class="fl">Nível</label><select class="fi" data-k="papel"><option value="tecnico">Acesso comum</option>${axEuMaster()?'<option value="adm">Administrador</option>':''}</select></div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button class="btn btn-s" style="color:#a32d2d" onclick="axSolDecide('${r.id}','recusar')">Recusar</button><button class="btn btn-p btn-s" ${r.email_confirmado_em?'':'disabled title="a pessoa ainda não confirmou o e-mail"'} onclick="axSolDecide('${r.id}','aprovar')">${r.email_confirmado_em?'Aprovar':'Aprovar (falta confirmar o e-mail)'}</button></div></div>`;
+  }).join('');
+  AX_SOL.forEach(r=>axSolTipo(r.id));
+}
+function axSolTipo(id){ const c=document.getElementById('sol-'+id); if(!c) return; const ex=!!c.querySelector('[data-k=colab]').value; c.querySelectorAll('[data-w=fora]').forEach(e=>e.style.display=ex?'none':''); c.querySelectorAll('[data-w=ex]').forEach(e=>e.style.display=ex?'':'none'); }
+async function axSolDecide(id,acao){
+  const c=document.getElementById('sol-'+id); const r=AX_SOL.find(x=>x.id===id); if(!c||!r) return;
+  const colab=c.querySelector('[data-k=colab]').value;
+  const body={action:acao,id};
+  if(acao==='aprovar'){
+    if(colab){ body.colaborador_id=colab; body.papel=c.querySelector('[data-k=papel]').value; }
+    else { body.vinculo=c.querySelector('[data-k=vinc]').value; body.cliente_id=c.querySelector('[data-k=cli]').value||null; if(body.vinculo==='Visitante cliente'&&!body.cliente_id){ alert('Escolha o cliente.'); return; } }
+    const quem=colab?('a ficha de '+((S.colab||[]).find(x=>x.id===colab)||{}).nome):(body.vinculo);
+    if(!confirm(`Aprovar o acesso de ${r.nome} (${r.email}) ligado a ${quem}?`)) return;
+  } else if(!confirm(`Recusar a solicitação de ${r.nome}? O cadastro dela é apagado.`)) return;
+  try{ await axCall(body); await carregarVinculos(); refreshAcessoUI(); if(acao==='aprovar') alert('Acesso aprovado. Avise '+r.nome.split(' ')[0]+' pelo WhatsApp que já pode entrar com o e-mail e a senha que cadastrou. Marque as obras que ele pode ver na lista abaixo.'); }
+  catch(e){ alert('Não foi possível: '+e.message); }
+}
 async function axCall(body){
   if(!SB) throw new Error('Sem conexão com a nuvem.');
   const r=await SB.functions.invoke('acesso-convite',{body});
@@ -3967,7 +4008,7 @@ async function axCall(body){
 function axShowLink(nome,d){
   const dt=new Date(d.expira_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
   const msg=`Olá, ${nome}! Este é o seu acesso ao eX Controller. Toque no link para criar a sua senha (vale uma vez, até ${dt}): ${d.link}`;
-  document.getElementById('axl-body').innerHTML=`<div class="note" style="margin-top:0">Acesso criado para <b>${_axEsc(nome)}</b>. Mande este link pelo WhatsApp. Ele vale <b>uma vez</b> e expira em <b>${dt}</b>.</div>
+  document.getElementById('axl-body').innerHTML=`<div class="note" style="margin-top:0">Acesso criado para <b>${_axEsc(nome)}</b>. ${d.email_enviado?'✉️ O link já foi enviado por <b>e-mail</b>. Se quiser, mande também pelo WhatsApp.':'Mande este link pelo WhatsApp.'} Ele vale <b>uma vez</b> e expira em <b>${dt}</b>.</div>
     <div class="ax-link" id="axl-link">${_axEsc(d.link)}</div>
     <div class="ax-wa"><button class="btn btn-p" onclick="axCopy()">📋 Copiar link</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">💬 Abrir no WhatsApp</a></div>`;
   document.getElementById('modalAxLink').classList.add('show');

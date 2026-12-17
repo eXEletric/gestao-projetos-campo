@@ -61,3 +61,16 @@ $$;
 -- policies "acesso_app"/"vinc_rw" (true) -> tem_acesso(); modulos_sel; sst_* sel com empresa;
 -- storage anexos (sel/ins/upd/del) e publico (ins/upd) -> tem_acesso(); pode_ver_projeto exige tem_acesso() no ramo projeto_acesso.
 -- search_path fixo em eh_adm, set_updated_at, orc_proximo_numero, atendimento_eventos_guard.
+
+-- 17/12/2026 — Solicitar acesso (página pública) + confirmação de e-mail
+create table if not exists public.acesso_solicitacoes (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users(id) on delete set null,
+  nome text not null, celular text, email text not null,
+  tipo text check (tipo in ('pf','mei','empresa')), razao_social text, cnpj text,
+  status text not null default 'pendente' check (status in ('pendente','aprovada','recusada')),
+  created_at timestamptz not null default now(), decidido_por uuid references auth.users(id), decidido_em timestamptz,
+  email_token text, email_confirmado_em timestamptz
+);
+alter table public.acesso_solicitacoes enable row level security;
+-- policy sol_adm_sel: select para eh_fundador() or eh_adm()
