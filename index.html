@@ -233,6 +233,14 @@ table.db td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:
 .cchip:hover{background:var(--surf2)}
 .cchip.on{background:var(--pri);border-color:var(--pri);color:#fff}
 .cchip .msr{font-size:15px}
+.ctabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin:-4px 0 16px}
+.ctab{font-size:13px;font-weight:600;padding:9px 14px;border:none;background:none;color:var(--tx3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.ctab.on{color:var(--pri);border-bottom-color:var(--pri)}
+.intg{display:flex;flex-direction:column;gap:6px}
+.intg-i{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:13px}
+.intg-i .st{margin-left:auto;font-size:10px;font-weight:600;padding:2px 7px;border-radius:8px;background:var(--surf2);color:var(--tx3)}
+.intg-n{width:22px;height:22px;border-radius:50%;background:var(--surf2);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--tx2)}
+.vhint{font-size:12px;color:var(--tx2);margin-top:7px;display:flex;align-items:center;gap:6px}.vhint .msr{font-size:15px}
 .cchip.on .msr{-webkit-text-fill-color:#fff;color:#fff;background:none}
 .cnote{font-size:12px;color:var(--tx2);background:var(--pri-bg);border-radius:8px;padding:9px 12px;line-height:1.5;display:flex;gap:8px;align-items:flex-start;margin-top:10px}
 .cnote .msr{font-size:16px;flex-shrink:0;margin-top:1px}
@@ -1770,7 +1778,7 @@ function _emp(){ return (window._PERFIL && window._PERFIL.empresa_id) || null; }
 async function pushColab(c){ if(!SB||!c) return; const nz=(v)=>(v===''||v===undefined?null:v);
   _pr(await SB.from('colaboradores').upsert({id:c.id,nome:c.nome,gera_custo:!!c.custo,ativo:c.ativo!==false,email:c.email||null,telefone:c.telefone||null,empresa_id:_emp(),
     email_comercial:nz(c.emailComercial),telefone_comercial:nz(c.telComercial),
-    tipo:nz(c.tipo),cargo:nz(c.cargo),empresa:nz(c.empresa),empresa_cnpj:nz(c.empresaCnpj),admissao:nz(c.admissao),nascimento:nz(c.nascimento),cpf:nz(c.cpf),rg:nz(c.rg),cnh_cat:nz(c.cnhCat),cnh_venc:nz(c.cnhVenc),endereco:nz(c.endereco),emerg_nome:nz(c.emergNome),emerg_tel:nz(c.emergTel),obs:nz(c.obs),fin_meio:nz(c.finMeio),fin_inst:nz(c.finInst),fin_cod:nz(c.finCod),fin_benef:nz(c.finBenef),medidas:c.medidas||{}}),'pushColab'); }
+    vinculo:nz(c.vinculo),contrato_num:nz(c.contratoNum),contrato_arquivo:nz(c.contratoArq),regime:nz(c.regime),empresa_email:nz(c.empEmail),empresa_email_fin:nz(c.empEmailFin),empresa_resp_nome:nz(c.empRespNome),empresa_resp_cpf:nz(c.empRespCpf),empresa_resp_tel:nz(c.empRespTel),tipo:nz(c.tipo),cargo:nz(c.cargo),empresa:nz(c.empresa),empresa_cnpj:nz(c.empresaCnpj),admissao:nz(c.admissao),nascimento:nz(c.nascimento),cpf:nz(c.cpf),rg:nz(c.rg),cnh_cat:nz(c.cnhCat),cnh_venc:nz(c.cnhVenc),endereco:nz(c.endereco),emerg_nome:nz(c.emergNome),emerg_tel:nz(c.emergTel),obs:nz(c.obs),fin_meio:nz(c.finMeio),fin_inst:nz(c.finInst),fin_cod:nz(c.finCod),fin_benef:nz(c.finBenef),medidas:c.medidas||{}}),'pushColab'); }
 async function pushLinha(c,l){ if(!SB||!c||!l) return; if(!l._id)l._id=uid();
   _pr(await SB.from('colaborador_funcoes').upsert({id:l._id,colaborador_id:c.id,funcao_id:window._FUNC_ID[l.funcao]||null,nivel_id:window._NIV_ID[l.nivel]||null,valor_hora:(l.vh===''||l.vh==null?null:l.vh),base:l.base||'hora'}),'pushLinha'); }
 /* --- write-through: catálogo (serviços + variações) --- */
@@ -1914,7 +1922,7 @@ async function carregarDaNuvem(){
   const colab = coR.data.map(c=>({
     id:c.id, nome:c.nome, custo:c.gera_custo, ativo:c.ativo, email:c.email||'', telefone:c.telefone||'',
     emailComercial:c.email_comercial||'', telComercial:c.telefone_comercial||'',
-    tipo:c.tipo||'', cargo:c.cargo||'', empresa:c.empresa||'', empresaCnpj:c.empresa_cnpj||'',
+    vinculo:c.vinculo||'', contratoNum:c.contrato_num||'', contratoArq:c.contrato_arquivo||'', regime:c.regime||'', empEmail:c.empresa_email||'', empEmailFin:c.empresa_email_fin||'', empRespNome:c.empresa_resp_nome||'', empRespCpf:c.empresa_resp_cpf||'', empRespTel:c.empresa_resp_tel||'', tipo:c.tipo||'', cargo:c.cargo||'', empresa:c.empresa||'', empresaCnpj:c.empresa_cnpj||'',
     admissao:c.admissao||'', nascimento:c.nascimento||'', cpf:c.cpf||'', rg:c.rg||'',
     cnhCat:c.cnh_cat||'', cnhVenc:c.cnh_venc||'', endereco:c.endereco||'',
     emergNome:c.emerg_nome||'', emergTel:c.emerg_tel||'', obs:c.obs||'',
@@ -2628,6 +2636,7 @@ function renderColab(){
   const rows=lista.map(({c,ci})=>`
     <tr onclick="openColab(${ci})" style="${c.ativo===false?'opacity:.55':''}">
       <td><div class="desc">${c.nome||'(sem nome)'}</div>${c.email?`<div class="sub">${c.email}</div>`:''}</td>
+      <td>${c.vinculo?`<span class="badge">${c.vinculo}</span>`:'<span class="badge gray">sem vínculo</span>'}</td>
       <td class="sub">${resumoFuncoes(c)}</td>
       <td>${c.ativo===false?'<span class="badge red">desativado</span>':'<span class="badge green">ativo</span>'}</td>
       <td>${c.custo?'<span class="badge">gera custo</span>':'<span class="badge gray">sem custo</span>'}</td>
@@ -2635,7 +2644,7 @@ function renderColab(){
       <td class="acts"><button class="ib" onclick="event.stopPropagation();openColab(${ci})" title="editar">✎</button><button class="ib del" onclick="event.stopPropagation();delColab(${ci})" title="excluir do banco (destrutivo)">×</button></td>
     </tr>`).join('');
   const filtro=inativos?`<label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--tx2);margin:0 0 8px"><input type="checkbox" ${colabVerInativos?'checked':''} onchange="toggleVerInativos(this.checked)"> ver desativados (${inativos})</label>`:'';
-  cont.innerHTML=filtro+`<div class="mtbl-wrap"><table class="mtbl"><thead><tr><th>Nome</th><th>Funções</th><th>Status</th><th>Custo</th>${showAcc?'<th>Acesso</th>':''}<th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  cont.innerHTML=filtro+`<div class="mtbl-wrap"><table class="mtbl"><thead><tr><th>Nome</th><th>Vínculo</th><th>Funções</th><th>Status</th><th>Custo</th>${showAcc?'<th>Acesso</th>':''}<th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 let CIDX=-1;
 function modalCOpen(){ const m=document.getElementById('modalC'); return !!(m&&m.classList.contains('show')); }
@@ -2643,25 +2652,39 @@ function novoColab(){ const c={id:uid(),nome:"Novo colaborador",email:"",custo:t
 let colabVerInativos=false;
 function setColabAtivo(ci,v){ const c=S.colab[ci]; c.ativo=v; save(); renderColab(); render(); pushColab(c); }
 function toggleVerInativos(v){ colabVerInativos=v; renderColab(); }
-function openColab(ci){ CIDX=ci; cModalRender(ci); document.getElementById('modalC').classList.add('show'); }
+function openColab(ci){ CIDX=ci; window._CTAB='basico'; cModalRender(ci); document.getElementById('modalC').classList.add('show'); }
 function closeColab(){ document.getElementById('modalC').classList.remove('show'); CIDX=-1; }
 function cModalRender(ci){
   const c=S.colab[ci];
   const V=(k)=>_frEsc(c[k]||'');
   const M=(k)=>_frEsc((c.medidas&&c.medidas[k])||'');
+  const tabB=(window._CTAB||'basico')==='basico';
   document.getElementById('c-body').innerHTML=`
+    <div class="ctabs"><button class="ctab ${tabB?'on':''}" onclick="cTab(${ci},'basico')">1 · Cadastro básico</button><button class="ctab ${tabB?'':'on'}" onclick="cTab(${ci},'integ')">2 · Cadastro de integração</button></div>
+    <div id="c-tab-integ" style="${tabB?'display:none':''}">
+      <div class="cnote"><span class="msr">construction</span><div><b>Em estruturação.</b> Aqui vai ficar a integração (onboarding) de quem entra na eX, montada a partir do modelo do Pipefy.</div></div>
+      <div class="fl" style="margin:14px 0 8px">Etapas previstas</div>
+      <div class="intg">${['Documentos pessoais','Contrato assinado (pasta privada)','EPI e medidas de uniforme','Treinamentos e NRs','Aceite das regras da eX','Acesso ao sistema e kit'].map((t,i)=>`<div class="intg-i"><span class="intg-n">${i+1}</span>${t}<span class="st">em breve</span></div>`).join('')}</div>
+    </div>
+    <div id="c-tab-basico" style="${tabB?'':'display:none'}">
     <div class="csec first">
       <div class="csec-h"><span class="msr">person</span> Identidade <small>o núcleo — digitado aqui</small></div>
       <div class="frow">
         <div class="fg" style="grid-column:span 2"><label class="fl">Nome</label><input class="fi" value="${V('nome')}" onchange="setColabNome(${ci},this.value)"></div>
         <div class="fg"><label class="fl">Status</label><div style="display:flex;flex-direction:column;gap:4px;padding-top:4px"><label style="font-size:13px;color:var(--tx2);display:flex;align-items:center;gap:6px"><input type="checkbox" ${c.custo?'checked':''} onchange="toggleCusto(${ci},this.checked)"> gera custo</label><label style="font-size:13px;color:var(--tx2);display:flex;align-items:center;gap:6px"><input type="checkbox" ${c.ativo!==false?'checked':''} onchange="setColabAtivo(${ci},this.checked)"> ativo</label></div></div>
       </div>
-      <div class="fg"><label class="fl">Tipo de contratação</label><div class="cchips" id="c-tipo"></div></div>
+      <div class="fg"><label class="fl">Vínculo com a eX <span style="color:var(--tx3);font-weight:400">(define o acesso ao sistema — clique e escolha)</span></label><div id="c-vinculo"></div><div class="vhint" id="c-vinculo-h"></div></div>
+      <div class="fg"><label class="fl">Tipo de contratação <span style="color:var(--tx3);font-weight:400">(clique e escolha)</span></label><div id="c-tipo"></div></div>
       <div class="frow">
         <div class="fg"><label class="fl">Cargo / função</label><input class="fi" value="${V('cargo')}" placeholder="ex.: Eletricista" onchange="setCF(${ci},'cargo',this.value)"></div>
-        <div class="fg"><label class="fl">Admissão</label><input class="fi" type="date" value="${V('admissao')}" onchange="setCF(${ci},'admissao',this.value)"></div>
+        ${(c.tipo==='mei'||c.tipo==='pj')?'':`<div class="fg"><label class="fl">Admissão</label><input class="fi" type="date" value="${V('admissao')}" onchange="setCF(${ci},'admissao',this.value)"></div>`}
         <div class="fg"><label class="fl">Nascimento</label><input class="fi" type="date" value="${V('nascimento')}" onchange="setCF(${ci},'nascimento',this.value)"></div>
       </div>
+      ${(c.tipo==='mei'||c.tipo==='pj')?`<div class="frow">
+        <div class="fg"><label class="fl">Nº do contrato</label><input class="fi" value="${V('contratoNum')}" placeholder="ex.: CT-2026-014" onchange="setCF(${ci},'contratoNum',this.value)"></div>
+        <div class="fg"><label class="fl">Início do contrato</label><input class="fi" type="date" value="${V('admissao')}" onchange="setCF(${ci},'admissao',this.value)"></div>
+        <!-- anexo do contrato: vai para o Cadastro de integração (pasta privada) --><div class="fg"></div>
+      </div>`:''}
       <div class="frow">
         <div class="fg"><label class="fl">CPF</label><input class="fi" value="${V('cpf')}" placeholder="000.000.000-00" onchange="setCF(${ci},'cpf',this.value)"></div>
         <div class="fg"><label class="fl">RG + órgão</label><input class="fi" value="${V('rg')}" onchange="setCF(${ci},'rg',this.value)"></div>
@@ -2726,8 +2749,9 @@ function cModalRender(ci){
     <div class="csec">
       <div class="csec-h"><span class="msr">key</span> Acesso ao app</div>
       <div id="c-acesso"></div>
+    </div>
     </div>`;
-  cModalTipo(ci); cModalEmpresa(ci); cModalLines(ci); cModalVlinks(ci); cModalAcesso(ci); cModalCustoVis(ci);
+  cModalVinculo(ci); cModalCtArq(ci); cModalTipo(ci); cModalEmpresa(ci); cModalLines(ci); cModalVlinks(ci); cModalAcesso(ci); cModalCustoVis(ci);
 }
 function cModalLines(ci){
   const box=document.getElementById('c-flines'); if(!box) return; const c=S.colab[ci];
@@ -2764,19 +2788,56 @@ function colabAcessoHtml(c){
   }
   return `<div class="acc-sec"><div class="acc-sec-h">🔑 Acesso ao app</div><span class="acc-hint">Nenhuma conta de login livre. Crie um técnico (por ora no painel) e ele aparecerá aqui para vincular.</span></div>`;
 }
-const C_TIPOS=[['socio','Sócio','handshake'],['clt','CLT','badge'],['mei','MEI próprio','store'],['pj','PJ terceiro','groups']];
+const C_TIPOS=[['socio','Sócio','handshake'],['clt','CLT','badge'],['mei','MEI','store'],['pj','Empresa terceira (CNPJ)','groups']];
+const C_REGIMES=[['simples','Simples Nacional'],['presumido','Lucro Presumido'],['real','Lucro Real']];
+const V2T={'Técnico MEI':'mei','Técnico CLT':'clt'};
+const C_VINCULOS=[['Proprietário','workspace_premium','Dona da empresa'],['Diretoria','star','Dirige a empresa (kit Master)'],['Administrativo','desk','Pessoal do escritório'],['Operacional','hub','Cuida da operação geral'],['Técnico MEI','construction','Técnico com nota fiscal mensal'],['Técnico CLT','engineering','Técnico registrado'],['Visitante','person_pin','Vê só o que for liberado'],['Visitante cliente','storefront','Cliente que acompanha a obra dele'],['Observador','visibility','Vê tudo, não mexe (só o Master cria)']];
+function cModalVinculo(ci){ const box=document.getElementById('c-vinculo'); if(!box)return; const c=S.colab[ci];
+  box.innerHTML=`<select class="fi" style="max-width:340px" onchange="setColabVinculo(${ci},this.value)"><option value="" ${c.vinculo?'':'selected'}>— escolha o vínculo —</option>${C_VINCULOS.map(v=>`<option value="${v[0]}" ${c.vinculo===v[0]?'selected':''}>${v[0]}</option>`).join('')}</select>`;
+  const sel=C_VINCULOS.find(v=>v[0]===c.vinculo); const h=document.getElementById('c-vinculo-h');
+  if(h) h.innerHTML=sel?`<span class="msr">info</span> ${sel[2]}`:`<span class="msr">arrow_upward</span> <b>Sem vínculo.</b> Clique e escolha um para esta pessoa.`; }
+function cModalCtArq(ci){ const box=document.getElementById('c-ctarq'); if(!box)return; const c=S.colab[ci];
+  const nome=c.contratoArq?c.contratoArq.split('/').pop().replace(/^\d+_/,''):'';
+  box.innerHTML=(c.contratoArq?`<button class="btn btn-s" onclick="abrirContrato(${ci})">📄 Ver contrato</button> `:'')
+    +`<label class="btn btn-s ${c.contratoArq?'':'btn-p'}" style="cursor:pointer">📎 ${c.contratoArq?'Trocar':'Anexar contrato'}<input type="file" accept=".pdf,image/*" style="display:none" onchange="anexarContrato(${ci},this.files[0])"></label>`
+    +(nome?`<div class="acc-hint" style="margin-top:4px">${_frEsc(nome)}</div>`:''); }
+async function anexarContrato(ci,f){ if(!f)return; const c=S.colab[ci];
+  if(!SB){ alert('Entre no sistema para anexar o contrato.'); return; }
+  try{ const rs=await SB.auth.getSession(); if(!(rs.data&&rs.data.session)){ alert('Faça login para anexar o contrato.'); return; }
+    const safe=(f.name||'contrato').normalize('NFD').replace(/[^\w.\-]+/g,'_');
+    const path='contratos/'+c.id+'/'+Date.now()+'_'+safe;
+    const up=await SB.storage.from('anexos').upload(path,f,{upsert:true,contentType:f.type||'application/octet-stream'});
+    if(up.error) throw up.error;
+    c.contratoArq=path; save(); pushColab(c); cModalCtArq(ci);
+  }catch(e){ alert('O contrato não subiu: '+((e&&e.message)||e)); } }
+async function abrirContrato(ci){ const c=S.colab[ci]; if(!SB||!c.contratoArq)return;
+  const sg=await SB.storage.from('anexos').createSignedUrl(c.contratoArq,600);
+  if(sg.data&&sg.data.signedUrl) window.open(sg.data.signedUrl,'_blank'); else alert('Não foi possível abrir o contrato.'); }
+function setColabRegime(ci,v){ const c=S.colab[ci]; c.regime=v||''; save(); pushColab(c); cModalEmpresa(ci); }
+function cTab(ci,t){ window._CTAB=t; cModalRender(ci); }
+function setColabVinculo(ci,k){ const c=S.colab[ci]; c.vinculo=k||''; if(V2T[c.vinculo])c.tipo=V2T[c.vinculo]; save(); pushColab(c); cModalRender(ci); renderColab(); }
 const C_VLINKS=[['health_and_safety','SST · NRs, ASO, PGR','aptidão da equipe'],['folder_shared','Documentos','RG, CNH, certificados'],['masks','EPI · Ficha NR-6','entrega + verif.'],['inventory_2','Ferramentas & uniformes','estoque'],['local_shipping','Veículos','frota'],['contract','Contratos','registro / aditivos'],['apartment','Obras & alocação','onde atua'],['badge','Empresa / PJ','vínculo societário']];
 function cModalTipo(ci){ const box=document.getElementById('c-tipo'); if(!box)return; const c=S.colab[ci];
-  box.innerHTML=C_TIPOS.map(t=>`<button class="cchip ${c.tipo===t[0]?'on':''}" onclick="setColabTipo(${ci},'${t[0]}')"><span class="msr">${t[2]}</span>${t[1]}</button>`).join(''); }
-function setColabTipo(ci,k){ const c=S.colab[ci]; c.tipo=k; save(); pushColab(c); cModalTipo(ci); cModalEmpresa(ci); }
+  const trav=!!V2T[c.vinculo];
+  box.innerHTML=`<select class="fi" style="max-width:340px" ${trav?'disabled':''} onchange="setColabTipo(${ci},this.value)"><option value="" ${c.tipo?'':'selected'}>— escolha o tipo de contratação —</option>${C_TIPOS.map(t=>`<option value="${t[0]}" ${c.tipo===t[0]?'selected':''}>${t[1]}</option>`).join('')}</select>`+(trav?`<div class="vhint"><span class="msr">lock</span> Definido pelo vínculo (${c.vinculo}).</div>`:''); }
+function setColabTipo(ci,k){ const c=S.colab[ci]; c.tipo=k; save(); pushColab(c); cModalRender(ci); }
 function cModalEmpresa(ci){ const box=document.getElementById('c-empresa'); if(!box)return; const c=S.colab[ci];
   const emp=_frEsc(c.empresa||''), cnpj=_frEsc(c.empresaCnpj||''); let h='';
+  const PROP=`<div class="fl" style="margin:12px 0 6px">Proprietário da empresa</div>
+       <div class="frow"><div class="fg" style="margin:0"><label class="fl">Nome</label><input class="fi" value="${_frEsc(c.empRespNome||'')}" onchange="setCF(${ci},'empRespNome',this.value)"></div>
+       <div class="fg" style="margin:0"><label class="fl">CPF</label><input class="fi" value="${_frEsc(c.empRespCpf||'')}" placeholder="000.000.000-00" onchange="setCF(${ci},'empRespCpf',this.value)"></div>
+       <div class="fg" style="margin:0"><label class="fl">Telefone</label><input class="fi" value="${_frEsc(c.empRespTel||'')}" placeholder="(00) 00000-0000" onchange="setCF(${ci},'empRespTel',this.value)"></div></div>`;
   if(c.tipo==='mei'){
-    h=`<div class="cnote"><span class="msr">store</span><div>Nesta modalidade o colaborador <b>é a própria empresa</b> (MEI) — o CNPJ é dele.</div></div>
-       <div class="fg" style="margin:10px 0 0"><label class="fl">CNPJ da MEI</label><input class="fi" value="${cnpj}" placeholder="00.000.000/0001-00" onchange="setCF(${ci},'empresaCnpj',this.value)"></div>`;
+    h=`<div class="cnote"><span class="msr">store</span><div><b>MEI:</b> o técnico é a própria empresa e o titular — CPF e endereço vêm da identidade acima.</div></div>
+       <div class="frow" style="margin-top:10px"><div class="fg" style="grid-column:span 2;margin:0"><label class="fl">Razão social da MEI</label><input class="fi" value="${emp}" placeholder="nome no CNPJ" onchange="setCF(${ci},'empresa',this.value)"></div>
+       <div class="fg" style="margin:0"><label class="fl">CNPJ da MEI</label><input class="fi" value="${cnpj}" placeholder="00.000.000/0001-00" onchange="setCF(${ci},'empresaCnpj',this.value)"></div></div><div class="frow" style="margin-top:10px"><div class="fg" style="grid-column:span 2;margin:0"><label class="fl">E-mail de contato da empresa</label><input class="fi" type="email" value="${_frEsc(c.empEmail||'')}" placeholder="contato@empresa.com" onchange="setCF(${ci},'empEmail',this.value)"></div>
+       <div class="fg" style="margin:0"><label class="fl">E-mail financeiro <span style="color:var(--tx3);font-weight:400">(nota e pagamento)</span></label><input class="fi" type="email" value="${_frEsc(c.empEmailFin||'')}" placeholder="financeiro@empresa.com" onchange="setCF(${ci},'empEmailFin',this.value)"></div></div>`;
   } else if(c.tipo==='pj'){
-    h=`<div class="frow"><div class="fg" style="grid-column:span 2;margin:0"><label class="fl">Empresa contratada (externa)</label><input class="fi" value="${emp}" placeholder="razão social do terceiro" onchange="setCF(${ci},'empresa',this.value)"></div>
-       <div class="fg" style="margin:0"><label class="fl">CNPJ</label><input class="fi" value="${cnpj}" onchange="setCF(${ci},'empresaCnpj',this.value)"></div></div>`;
+    h=`<div class="cnote"><span class="msr">groups</span><div><b>Empresa terceira:</b> empresa contratada, que pode ter os próprios funcionários.</div></div>
+       <div class="frow" style="margin-top:10px"><div class="fg" style="margin:0"><label class="fl">Razão social</label><input class="fi" value="${emp}" placeholder="nome da empresa" onchange="setCF(${ci},'empresa',this.value)"></div>
+       <div class="fg" style="margin:0"><label class="fl">CNPJ</label><input class="fi" value="${cnpj}" placeholder="00.000.000/0001-00" onchange="setCF(${ci},'empresaCnpj',this.value)"></div>
+       <div class="fg" style="margin:0"><label class="fl">Regime <span style="color:var(--tx3);font-weight:400">(clique e escolha)</span></label><select class="fi" onchange="setColabRegime(${ci},this.value)"><option value="" ${c.regime?'':'selected'}>— escolha —</option>${C_REGIMES.map(r=>`<option value="${r[0]}" ${c.regime===r[0]?'selected':''}>${r[1]}</option>`).join('')}</select></div></div><div class="frow" style="margin-top:10px"><div class="fg" style="grid-column:span 2;margin:0"><label class="fl">E-mail de contato da empresa</label><input class="fi" type="email" value="${_frEsc(c.empEmail||'')}" placeholder="contato@empresa.com" onchange="setCF(${ci},'empEmail',this.value)"></div>
+       <div class="fg" style="margin:0"><label class="fl">E-mail financeiro <span style="color:var(--tx3);font-weight:400">(nota e pagamento)</span></label><input class="fi" type="email" value="${_frEsc(c.empEmailFin||'')}" placeholder="financeiro@empresa.com" onchange="setCF(${ci},'empEmailFin',this.value)"></div></div>`+PROP;
   } else if(c.tipo==='socio'||c.tipo==='clt'){
     h=`<div class="frow"><div class="fg" style="grid-column:span 2;margin:0"><label class="fl">Empresa do grupo</label><input class="fi" list="c-emp-list" value="${emp}" placeholder="empresa do grupo" onchange="setCF(${ci},'empresa',this.value)"><datalist id="c-emp-list"><option>eX Automação e Controle</option><option>Pro-W Energia Eficiente (PW)</option><option>DIEL Service</option></datalist></div>
        <div class="fg" style="margin:0"><label class="fl">CNPJ</label><input class="fi" value="${cnpj}" onchange="setCF(${ci},'empresaCnpj',this.value)"></div></div>`;
