@@ -8,6 +8,7 @@
 //   - fundador, ou vínculo Proprietário / Diretoria / Administrativo / Operacional  -> administrador
 //   - vínculo Visitante / Visitante cliente / Observador                          -> leitor (só vê; nenhuma gravação)
 //   - demais (técnicos)                                                            -> campo (grava lojas, sem administração)
+//   - (v7) quem é de fora não tem ficha: o vínculo vem de perfis.vinculo
 //   - conta sem perfil ativo                                                       -> sem acesso
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
@@ -50,13 +51,13 @@ async function sessaoApp(db: any, jw: string) {
   const { data, error } = await db.auth.getUser(jw);
   if (error || !data || !data.user) return null;
   const user = data.user;
-  const { data: p } = await db.from('perfis').select('papel,ativo,colaborador_id,nome').eq('user_id', user.id).maybeSingle();
+  const { data: p } = await db.from('perfis').select('papel,ativo,colaborador_id,nome,vinculo').eq('user_id', user.id).maybeSingle();
   if (!p || p.ativo === false) return null;
-  let vinculo = '', nomeC = '';
+  let vinculo = p.vinculo || '', nomeC = '';  // quem é de fora: vínculo vem do acesso
   if (p.colaborador_id) {
     const { data: c } = await db.from('colaboradores').select('nome,vinculo,ativo').eq('id', p.colaborador_id).maybeSingle();
     if (c && c.ativo === false) return null;
-    vinculo = (c && c.vinculo) || ''; nomeC = (c && c.nome) || '';
+    vinculo = (c && c.vinculo) || vinculo; nomeC = (c && c.nome) || '';
   }
   const m: any = user.user_metadata || {};
   const nome = nomeC || p.nome || m.nome || m.name || m.full_name || (user.email || '').split('@')[0];
