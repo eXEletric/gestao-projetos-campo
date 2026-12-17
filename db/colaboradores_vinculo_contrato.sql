@@ -48,3 +48,7 @@ begin
 end $$;
 drop trigger if exists perfis_trava_nivel on public.perfis;
 create trigger perfis_trava_nivel before update on public.perfis for each row execute function public.perfis_trava_nivel();
+
+-- 16/12/2026 — colaboradores.vinculo só com internos (gente de fora fica em perfis.vinculo)
+alter table public.colaboradores drop constraint if exists colaboradores_vinculo_check;
+alter table public.colaboradores add constraint colaboradores_vinculo_check check (vinculo is null or vinculo in ('Proprietário','Diretoria','Administrativo','Operacional','Técnico MEI','Técnico CLT'));
