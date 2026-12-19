@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>eX Cronograma</title>
+<title>eX Controller</title>
 <meta name="theme-color" content="#533ab7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="eX Crono">
@@ -450,6 +450,19 @@ body.papel-tecnico .adm-only{display:none !important}
 .ex-switch .kb{position:absolute;top:3px;left:3px;width:20px;height:19px;border-radius:10px;transition:.16s;background:linear-gradient(#ffffff,#d4d4cf);box-shadow:0 2px 2px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 2px rgba(0,0,0,.1);display:flex;align-items:center;justify-content:center}
 .ex-switch.on .kb{left:27px}
 .ex-switch .pin{width:3px;height:11px;border-radius:2px;background:linear-gradient(#9a9a92,#565650);box-shadow:0 1px 1px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.5)}
+
+.kt-alc{margin:12px 0 4px;padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg)}
+.kt-alc-t{font-size:12px;font-weight:700;color:var(--tx2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.03em}
+.kt-alc-op{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kt-alc-b{text-align:left;padding:10px 12px;border:1.5px solid var(--bd);border-radius:10px;background:var(--sf,#fff);cursor:pointer;display:flex;flex-direction:column;gap:3px;font:inherit;color:var(--tx)}
+.kt-alc-b b{font-size:13.5px}.kt-alc-b span{font-size:11.5px;color:var(--tx3);line-height:1.35}
+.kt-alc-b.on{border-color:var(--ac,#533ab7);box-shadow:0 0 0 3px rgba(83,58,183,.12)}
+.kt-alc-b.on b::before{content:'● ';color:var(--ac,#533ab7)}
+.kt-alc-n{font-size:11.5px;color:var(--tx3);margin-top:8px}
+@media(max-width:640px){.kt-alc-op{grid-template-columns:1fr}}
+.kt-sub-st{font-size:11px;color:var(--grn,#127a55);margin-top:1px}.kt-sub-st.parc{color:#ba7517}
+.kt-sub-tg{background:none;border:1px solid var(--line);border-radius:6px;font-size:11px;padding:2px 7px;margin-right:8px;cursor:pointer;color:var(--tx2)}
+.kt-subs{margin:0 0 6px 38px;border-left:2px solid var(--line);padding-left:8px}.kt-subl{padding:5px 0}.kt-subl .n{font-size:13px}
 </style>
 </head>
 <body>
@@ -457,7 +470,7 @@ body.papel-tecnico .adm-only{display:none !important}
   <div class="logincard" id="logincard">
     <img src="logo_ex.png" alt="eX Eletric" style="height:42px;border-radius:8px;margin-bottom:14px">
     <h2>Entrar</h2>
-    <div class="lsub">eX Cronograma · acesso restrito</div>
+    <div class="lsub">eX Controller · acesso restrito</div>
     <div class="lerr" id="login-erro"></div>
     <label>E-mail</label>
     <input id="login-email" type="email" autocomplete="username" placeholder="voce@exeletric.com" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('login-senha').focus();}">
@@ -484,7 +497,7 @@ body.papel-tecnico .adm-only{display:none !important}
 </div>
 <div class="app">
   <aside class="sidebar" id="sidebar">
-    <div class="sb-logo"><img src="logo_ex.png" class="sb-mark" alt="eX"><span class="sb-name">eX Cronograma</span><span class="sb-coll" onclick="toggleSidebar()" title="recolher">&#171;</span></div>
+    <div class="sb-logo"><img src="logo_ex.png" class="sb-mark" alt="eX"><span class="sb-name">eX Controller</span><span class="sb-coll" onclick="toggleSidebar()" title="recolher">&#171;</span></div>
     <style>
       .sb-unit{margin:8px 8px 4px;background:rgba(255,255,255,.05);border:1px solid #2a2350;border-radius:10px;padding:6px}
       .sidebar.mini .sb-unit{display:none}
@@ -522,67 +535,78 @@ body.papel-tecnico .adm-only{display:none !important}
       <button class="sb-i fut" onclick="navSoon('Agenda',this)"><span class="ic"><span class="msr">calendar_month</span></span><span class="lb">Agenda</span><span class="br">em breve</span></button>
       <button class="sb-i" onclick="navView('chat',this)"><span class="ic"><span class="msr">forum</span></span><span class="lb">Chat</span></button>
 
-      <div class="sb-grp open" onclick="toggleGrp(this)"><span class="ic"><span class="msr">construction</span></span><span class="lb">Operação</span><span class="gchev">▶</span></div>
+      <div class="sb-grp open" onclick="toggleGrp(this)"><span class="ic"><span class="msr">apartment</span></span><span class="lb">Obras</span><span class="gchev">▶</span></div>
       <div class="sb-sub show">
-        <button class="sb-i on" onclick="navObras(this)"><span class="ic"><span class="msr">apartment</span></span><span class="lb">Obras</span></button>
-        <button class="sb-i" onclick="navView('servicos',this)"><span class="ic"><span class="msr">handyman</span></span><span class="lb">Serviços</span></button>
-                <button class="sb-i fut" onclick="navSoon('Visitas',this)"><span class="ic"><span class="msr">location_on</span></span><span class="lb">Visitas</span><span class="br">em breve</span></button>
+        <button data-mod="obras.obras_e_contratos" class="sb-i on" onclick="navObras(this)"><span class="ic"><span class="msr">apartment</span></span><span class="lb">Obras e contratos</span></button>
+        <button class="sb-i fut" onclick="navSoon('Visitas',this)"><span class="ic"><span class="msr">location_on</span></span><span class="lb">Visitas</span><span class="br">em breve</span></button>
+      </div>
+
+      <div class="sb-grp" onclick="toggleGrp(this)"><span class="ic"><span class="msr">handyman</span></span><span class="lb">Serviços</span><span class="gchev">▶</span></div>
+      <div class="sb-sub">
+        <button data-mod="servicos.chamados_e_servicos" class="sb-i" onclick="navView('servicos',this)"><span class="ic"><span class="msr">handyman</span></span><span class="lb">Chamados e serviços</span></button>
+      </div>
+
+      <div class="sb-grp" onclick="toggleGrp(this)"><span class="ic"><span class="msr">account_tree</span></span><span class="lb">Operação</span><span class="gchev">▶</span></div>
+      <div class="sb-sub">
+        <button class="sb-i fut" onclick="navSoon('Visão geral da operação',this)"><span class="ic"><span class="msr">monitoring</span></span><span class="lb">Visão geral</span><span class="br">em breve</span></button>
+        <button class="sb-i fut" onclick="navSoon('Mobilização',this)"><span class="ic"><span class="msr">directions_car</span></span><span class="lb">Mobilização</span><span class="br">em breve</span></button>
       </div>
 
       <div class="sb-grp" onclick="toggleGrp(this)" title="Segurança do Trabalho"><span class="ic"><span class="msr">health_and_safety</span></span><span class="lb">Segurança do Trabalho</span><span class="gchev">▶</span></div>
       <div class="sb-sub">
-        <button class="sb-i" onclick="navSST('painel',this)"><span class="ic"><span class="msr">speed</span></span><span class="lb">Painel SST</span></button>
-        <button class="sb-i" onclick="navSST('risco',this)"><span class="ic"><span class="msr">shield</span></span><span class="lb">Risco &amp; conformidade</span></button>
-        <button class="sb-i" onclick="navSST('aptidao',this)"><span class="ic"><span class="msr">verified_user</span></span><span class="lb">Aptidão da equipe</span></button>
-        <button class="sb-i" onclick="navSST('frente',this)"><span class="ic"><span class="msr">engineering</span></span><span class="lb">Frente de serviço</span></button>
-        <button class="sb-i" onclick="navSST('ocorrencias',this)"><span class="ic"><span class="msr">report</span></span><span class="lb">Ocorrências</span></button>
-        <button class="sb-i" onclick="navSST('entrega',this)"><span class="ic"><span class="msr">forward_to_inbox</span></span><span class="lb">Entrega ao cliente</span></button>
-        <button class="sb-i" onclick="navSST('rt',this)"><span class="ic"><span class="msr">badge</span></span><span class="lb">Responsável técnico</span></button>
+        <button data-mod="sst.painel_sst" class="sb-i" onclick="navSST('painel',this)"><span class="ic"><span class="msr">speed</span></span><span class="lb">Painel SST</span></button>
+        <button data-mod="sst.risco_e_conformidade" class="sb-i" onclick="navSST('risco',this)"><span class="ic"><span class="msr">shield</span></span><span class="lb">Risco &amp; conformidade</span></button>
+        <button data-mod="sst.aptidao_da_equipe" class="sb-i" onclick="navSST('aptidao',this)"><span class="ic"><span class="msr">verified_user</span></span><span class="lb">Aptidão da equipe</span></button>
+        <button data-mod="sst.frente_de_servico" class="sb-i" onclick="navSST('frente',this)"><span class="ic"><span class="msr">engineering</span></span><span class="lb">Frente de serviço</span></button>
+        <button data-mod="sst.ocorrencias" class="sb-i" onclick="navSST('ocorrencias',this)"><span class="ic"><span class="msr">report</span></span><span class="lb">Ocorrências</span></button>
+        <button data-mod="sst.entrega_ao_cliente" class="sb-i" onclick="navSST('entrega',this)"><span class="ic"><span class="msr">forward_to_inbox</span></span><span class="lb">Entrega ao cliente</span></button>
+        <button data-mod="sst.responsavel_tecnico" class="sb-i" onclick="navSST('rt',this)"><span class="ic"><span class="msr">badge</span></span><span class="lb">Responsável técnico</span></button>
       </div>
 
       <div class="sb-grp" onclick="toggleGrp(this)"><span class="ic"><span class="msr">sell</span></span><span class="lb">Comercial</span><span class="gchev">▶</span></div>
       <div class="sb-sub">
-        <button class="sb-i" onclick="navView('funil',this)"><span class="ic"><span class="msr">view_kanban</span></span><span class="lb">Funil &amp; Propostas</span></button>
+        <button data-mod="comercial.funil_e_propostas" class="sb-i" onclick="navView('funil',this)"><span class="ic"><span class="msr">view_kanban</span></span><span class="lb">Funil &amp; Propostas</span></button>
         <div class="sb-grp sb-grp-nest" onclick="toggleGrp(this)"><span class="ic"><span class="msr">electrical_services</span></span><span class="lb">Oficina de Quadros</span><span class="gchev">▶</span></div>
         <div class="sb-sub sb-sub-nest">
-          <button class="sb-i" onclick="navView('barramento',this);carregarBarramento()"><span class="ic"><span class="msr">bolt</span></span><span class="lb">Orç. de barramento</span></button>
+          <button data-mod="comercial.orc_de_barramento" class="sb-i" onclick="navView('barramento',this);carregarBarramento()"><span class="ic"><span class="msr">bolt</span></span><span class="lb">Orç. de barramento</span></button>
           <button class="sb-i fut" onclick="navSoon('Montagem de quadros',this)"><span class="ic"><span class="msr">grid_view</span></span><span class="lb">Montagem de quadros</span><span class="br">em breve</span></button>
+        </div>
+        <div class="sb-grp sb-grp-nest" onclick="toggleGrp(this)"><span class="ic"><span class="msr">folder</span></span><span class="lb">Cadastros do comercial</span><span class="gchev">▶</span></div>
+        <div class="sb-sub sb-sub-nest">
+          <button data-mod="comercial.clientes" class="sb-i" onclick="navView('clientes',this)"><span class="ic"><span class="msr">contacts</span></span><span class="lb">Clientes</span></button>
+          <button data-mod="comercial.categorias_comerciais" class="sb-i" onclick="navView('catoferta',this)"><span class="ic"><span class="msr">sell</span></span><span class="lb">Categorias Comerciais</span></button>
+          <button data-mod="comercial.servicos_comerciais" class="sb-i" onclick="navView('catservico',this)"><span class="ic"><span class="msr">build</span></span><span class="lb">Serviços Comerciais</span></button>
+          <button data-mod="comercial.equipamentos_custo" class="sb-i" onclick="navView('catequip',this)"><span class="ic"><span class="msr">construction</span></span><span class="lb">Equipamentos · custo</span></button>
+          <button data-mod="comercial.deslocamento_e_despesas" class="sb-i" onclick="navView('catdespesa',this)"><span class="ic"><span class="msr">local_shipping</span></span><span class="lb">Deslocamento &amp; Despesas</span></button>
+          <button data-mod="comercial.mao_de_obra_valores" class="sb-i" onclick="navView('catmaobra',this)"><span class="ic"><span class="msr">badge</span></span><span class="lb">Mão de obra · valores</span></button>
+          <button data-mod="comercial.abrangencia" class="sb-i" onclick="navView('abrangencia',this)"><span class="ic"><span class="msr">public</span></span><span class="lb">Abrangência</span></button>
         </div>
       </div>
 
       <div class="sb-grp" onclick="toggleGrp(this)"><span class="ic"><span class="msr">business_center</span></span><span class="lb">Gestão</span><span class="gchev">▶</span></div>
       <div class="sb-sub">
-        <button class="sb-i" onclick="navView('colab',this)"><span class="ic"><span class="msr">groups</span></span><span class="lb">Equipe</span></button>
+        <button data-mod="gestao.equipe" class="sb-i" onclick="navView('colab',this)"><span class="ic"><span class="msr">groups</span></span><span class="lb">Equipe</span></button>
         <button class="sb-i fut" onclick="navSoon('Atividades',this)"><span class="ic"><span class="msr">history</span></span><span class="lb">Atividades</span><span class="br">em breve</span></button>
         <button class="sb-i fut" onclick="navSoon('Financeiro',this)"><span class="ic"><span class="msr">monitoring</span></span><span class="lb">Financeiro</span><span class="br">em breve</span></button>
-        <button class="sb-i fut" onclick="navSoon('Frota',this)"><span class="ic"><span class="msr">local_shipping</span></span><span class="lb">Frota</span><span class="br">em breve</span></button>
       </div>
 
-      <!-- CADASTROS · base/fonte-mãe (tudo que o Orçamento consome) -->
-      <div class="sb-grp" onclick="toggleGrp(this)"><span class="ic"><span class="msr">folder</span></span><span class="lb">Cadastros</span><span class="gchev">▶</span></div>
+      <div class="sb-grp" onclick="toggleGrp(this)"><span class="ic"><span class="msr">warehouse</span></span><span class="lb">Almoxarifado e Frota</span><span class="gchev">▶</span></div>
       <div class="sb-sub">
-        <button class="sb-i" onclick="navView('mat',this)"><span class="ic"><span class="msr">category</span></span><span class="lb">Materiais · catálogo</span></button>
-        <button class="sb-i" onclick="navView('clientes',this)"><span class="ic"><span class="msr">contacts</span></span><span class="lb">Clientes</span></button>
-        <button class="sb-i" onclick="navView('catoferta',this)"><span class="ic"><span class="msr">sell</span></span><span class="lb">Categorias Comerciais</span></button>
-        <button class="sb-i" onclick="navView('catservico',this)"><span class="ic"><span class="msr">build</span></span><span class="lb">Serviços Comerciais</span></button>
-        <button class="sb-i" onclick="navView('catequip',this)"><span class="ic"><span class="msr">construction</span></span><span class="lb">Equipamentos</span></button>
-        <button class="sb-i" onclick="navView('catdespesa',this)"><span class="ic"><span class="msr">local_shipping</span></span><span class="lb">Deslocamento &amp; Despesas</span></button>
-        <button class="sb-i" onclick="navView('catmaobra',this)"><span class="ic"><span class="msr">badge</span></span><span class="lb">Mão de obra · valores</span></button>
-        <button class="sb-i" onclick="navView('abrangencia',this)"><span class="ic"><span class="msr">public</span></span><span class="lb">Abrangência</span></button>
-      </div>
-
-      <div class="sb-grp" onclick="toggleGrp(this)"><span class="ic"><span class="msr">warehouse</span></span><span class="lb">Almoxarifado</span><span class="gchev">▶</span></div>
-      <div class="sb-sub">
-        <button class="sb-i" onclick="navView('almox',this)"><span class="ic"><span class="msr">inventory</span></span><span class="lb">Estoque · saldo</span></button>
-        <button class="sb-i" onclick="navView('nf',this)"><span class="ic"><span class="msr">receipt_long</span></span><span class="lb">Entrada / Notas</span></button>
-        <button class="sb-i" onclick="navGaveta('ferramenta',this)"><span class="ic"><span class="msr">build</span></span><span class="lb">Ferramentas</span></button>
-        <button class="sb-i" onclick="navGaveta('epi',this)"><span class="ic"><span class="msr">masks</span></span><span class="lb">EPIs</span></button>
-        <button class="sb-i" onclick="navGaveta('uniforme',this)"><span class="ic"><span class="msr">checkroom</span></span><span class="lb">Uniformes</span></button>
+        <button data-mod="almoxarifado.estoque_saldo" class="sb-i" onclick="navView('almox',this)"><span class="ic"><span class="msr">inventory</span></span><span class="lb">Estoque · saldo</span></button>
+        <button data-mod="almoxarifado.entrada_notas" class="sb-i" onclick="navView('nf',this)"><span class="ic"><span class="msr">receipt_long</span></span><span class="lb">Entrada / Notas</span></button>
+        <button data-mod="almoxarifado.ferramentas" class="sb-i" onclick="navGaveta('ferramenta',this)"><span class="ic"><span class="msr">build</span></span><span class="lb">Ferramentas</span></button>
+        <button data-mod="almoxarifado.epis" class="sb-i" onclick="navGaveta('epi',this)"><span class="ic"><span class="msr">masks</span></span><span class="lb">EPIs</span></button>
+        <button data-mod="almoxarifado.uniformes" class="sb-i" onclick="navGaveta('uniforme',this)"><span class="ic"><span class="msr">checkroom</span></span><span class="lb">Uniformes</span></button>
+        <button class="sb-i fut" onclick="navSoon('Frota',this)"><span class="ic"><span class="msr">local_shipping</span></span><span class="lb">Frota · veículos</span><span class="br">em breve</span></button>
+        <div class="sb-grp sb-grp-nest" onclick="toggleGrp(this)"><span class="ic"><span class="msr">folder</span></span><span class="lb">Cadastros do almoxarifado</span><span class="gchev">▶</span></div>
+        <div class="sb-sub sb-sub-nest">
+          <button data-mod="almoxarifado.materiais_catalogo" class="sb-i" onclick="navView('mat',this)"><span class="ic"><span class="msr">category</span></span><span class="lb">Materiais · catálogo</span></button>
+        </div>
       </div>
 
       <div class="sb-grp" onclick="toggleGrp(this)"><span class="ic"><span class="msr">storefront</span></span><span class="lb">Lojas</span><span class="gchev">▶</span></div>
       <div class="sb-sub">
-        <button class="sb-i" onclick="navView('lojas',this)"><span class="ic"><span class="msr">sell</span></span><span class="lb">Catálogo vendável</span></button>
+        <button data-mod="estoque.catalogo_vendavel" class="sb-i" onclick="navView('lojas',this)"><span class="ic"><span class="msr">sell</span></span><span class="lb">Catálogo vendável</span></button>
       </div>
 
       <div class="sb-foot">
@@ -1838,7 +1862,7 @@ function _trim(s,n){ s=String(s||''); return s.length>n ? s.slice(0,n-1).trim()+
 function aplicarPapel(){ const tec=!!(window._PERFIL && window._PERFIL.papel==='tecnico'); document.body.classList.toggle('papel-tecnico',tec); }
 /* ===== GATING por Kits (barra lê v_colaborador_modulos) — Camada 2 ===== */
 function _gatingTag(){
-  var MAP={'Painel Inicial':'painel','Tarefas':'tarefas','Agenda':'agenda','Chat':'chat','Operação':'operacao','Segurança do Trabalho':'sst','Comercial':'comercial','Gestão':'gestao','Almoxarifado':'almoxarifado','Configurações':'config'};
+  var MAP={'Painel Inicial':'painel','Tarefas':'tarefas','Agenda':'agenda','Chat':'chat','Obras':'obras','Serviços':'servicos','Operação':'operacao','Almoxarifado e Frota':'almoxarifado','Segurança do Trabalho':'sst','Comercial':'comercial','Gestão':'gestao','Almoxarifado':'almoxarifado','Configurações':'config','Lojas':'estoque'};
   var nav=document.querySelector('.sb-nav'); if(!nav)return;
   var els=[].slice.call(nav.children).filter(function(c){return c.classList&&c.classList.contains('sb-i');});
   els=els.concat([].slice.call(nav.querySelectorAll('.sb-grp:not(.sb-grp-nest)')));
@@ -1847,10 +1871,19 @@ function _gatingTag(){
 function _gatingApply(allowed,papel){
   _gatingTag();
   var tudo=(allowed===null)||papel==='adm'||papel==='fundador';
+  function pode(id){ if(tudo) return true; if(allowed.indexOf(id)>=0) return true; var pai=id.split('.')[0]; return id.indexOf('.')>0 && allowed.indexOf(pai)>=0; }
+  function algumFilho(g){ return !tudo && allowed.some(function(a){ return a.indexOf(g+'.')===0; }); }
   [].slice.call(document.querySelectorAll('.sb-nav [data-mod]')).forEach(function(el){
-    var ok=tudo||(allowed.indexOf(el.getAttribute('data-mod'))>=0);
+    var id=el.getAttribute('data-mod');
+    var ok = id.indexOf('.')>0 ? pode(id) : (pode(id)||algumFilho(id));   // grupo aparece se liberado inteiro ou se algum item dele foi liberado
     el.style.display=ok?'':'none';
     if(el.classList.contains('sb-grp')){ var sub=el.nextElementSibling; if(sub&&sub.classList&&sub.classList.contains('sb-sub'))sub.style.display=ok?'':'none'; }
+  });
+  // subgrupos internos (ex.: Cadastros do comercial) somem se nenhum item deles ficou visível
+  [].slice.call(document.querySelectorAll('.sb-nav .sb-grp-nest')).forEach(function(n){
+    var sub=n.nextElementSibling; if(!sub) return;
+    var vis=[].slice.call(sub.querySelectorAll('.sb-i')).some(function(b){ return b.style.display!=='none' && !b.classList.contains('fut'); });
+    n.style.display=vis?'':'none'; sub.style.display=vis?'':'none';
   });
 }
 /* ===== VER POR NÍVEL (pré-visualização de hierarquia, só admin/fundador) ===== */
@@ -1858,7 +1891,7 @@ var _PREVIEW_PAPEL=null;
 function _papelRank(p){ return p==='fundador'?3:(p==='adm'?2:1); }
 function _tecMods(){ // teto do nível técnico = módulos com papel_min<=tecnico (do catálogo alinhado)
   try{ var L=(typeof KT_MODULOS_DEFAULT!=='undefined'?KT_MODULOS_DEFAULT:[]).filter(function(m){return !m.futuro && _papelRank(m.papel_min)<=_papelRank('tecnico');}).map(function(m){return m.id;}); if(L.length) return L; }catch(e){}
-  return ['painel','chat','operacao','almoxarifado','sst'];
+  return ['painel','chat','obras','servicos','operacao','almoxarifado','sst'];
 }
 function _previewBanner(){
   var b=document.getElementById('preview-banner'); if(!b) return;
@@ -1922,6 +1955,7 @@ function save(){ try{ localStorage.setItem(STORE_KEY,JSON.stringify(S)); return 
   catch(e){ console.warn('save: cache local cheio',e); if(typeof nuvemStatus==='function') nuvemStatus('cache local cheio','err'); return false; } }
 
 /* ===== CARREGAR DA NUVEM ===== */
+function _veFichaToda(){ var p=window._PERFIL&&window._PERFIL.papel; return p==='adm'||p==='fundador'; }
 async function carregarDaNuvem(){
   if(!SB) return null;
   /* O boot faz S=dados (troca o estado INTEIRO). Fotos ainda não sincronizadas
@@ -1932,7 +1966,7 @@ async function carregarDaNuvem(){
     SB.from('funcoes').select('*').is('deleted_at',null).order('ordem'),
     SB.from('niveis').select('*').is('deleted_at',null).order('ordem'),
     SB.from('categorias').select('*').is('deleted_at',null).order('ordem'),
-    SB.from('colaboradores').select('*').is('deleted_at',null).order('created_at'),
+    SB.from(_veFichaToda()?'colaboradores':'v_colaboradores').select('*').is('deleted_at',null).order('created_at'),
     SB.from('colaborador_funcoes').select('*'),
     SB.from('servicos').select('*').is('deleted_at',null).order('created_at'),
     SB.from('servico_variacoes').select('*').order('ordem'),
@@ -4468,7 +4502,7 @@ async function renderAptidao(){
   if(!body) return;
   body.innerHTML='<div class="note">Carregando…</div>';
   if(!SB){ body.innerHTML='<div class="note">Sem conexão com a nuvem — abra o app logado.</div>'; return; }
-  var cR=await SB.from('colaboradores').select('id,nome,ativo').is('deleted_at',null).order('nome');
+  var cR=await SB.from('v_colaboradores').select('id,nome,ativo').is('deleted_at',null).order('nome');
   if(cR.error){ body.innerHTML=aptErr(cR.error); return; }
   var iR=await SB.from('sst_aptidoes').select('*').is('deleted_at',null);
   if(iR.error){ body.innerHTML=aptErr(iR.error); return; }
@@ -5106,8 +5140,10 @@ var KT_MODULOS_DEFAULT=[
  {id:'tarefas',nome:'Tarefas',icone:'checklist',area:'principal',ordem:20,papel_min:'tecnico',futuro:true},
  {id:'agenda',nome:'Agenda',icone:'calendar_month',area:'principal',ordem:30,papel_min:'tecnico',futuro:true},
  {id:'chat',nome:'Chat',icone:'forum',area:'principal',ordem:40,papel_min:'tecnico'},
+ {id:'obras',nome:'Obras',icone:'apartment',area:'operacao',ordem:46,papel_min:'tecnico'},
+ {id:'servicos',nome:'Serviços',icone:'handyman',area:'operacao',ordem:48,papel_min:'tecnico'},
  {id:'operacao',nome:'Operação',icone:'account_tree',area:'operacao',ordem:50,papel_min:'tecnico'},
- {id:'almoxarifado',nome:'Almoxarifado',icone:'warehouse',area:'operacao',ordem:55,papel_min:'tecnico'},
+ {id:'almoxarifado',nome:'Almoxarifado e Frota',icone:'warehouse',area:'operacao',ordem:55,papel_min:'tecnico'},
  {id:'sst',nome:'Segurança do Trabalho',icone:'health_and_safety',area:'operacao',ordem:60,papel_min:'tecnico'},
  {id:'comercial',nome:'Comercial',icone:'handshake',area:'gestao',ordem:70,papel_min:'adm'},
  {id:'gestao',nome:'Gestão',icone:'insights',area:'gestao',ordem:80,papel_min:'adm'},
@@ -5145,11 +5181,11 @@ async function renderKits(){
     if(gmR.error){ grid.innerHTML=_ktErr(gmR.error,'kit_modulos'); return; }
     var cgR=await SB.from('colaborador_kits').select('*');
     if(cgR.error){ grid.innerHTML=_ktErr(cgR.error,'colaborador_kits'); return; }
-    var cR=await SB.from('colaboradores').select('id,nome,ativo').is('deleted_at',null).order('nome');
+    var cR=await SB.from('v_colaboradores').select('id,nome,ativo').is('deleted_at',null).order('nome');
     KT.colabs=(cR.error?[]:(cR.data||[])).filter(function(c){return c.ativo!==false;});
     var byG={}; (gmR.data||[]).forEach(function(x){ (byG[x.kit_id]=byG[x.kit_id]||new Set()).add(x.modulo_id); });
     var mbG={}; (cgR.data||[]).forEach(function(x){ (mbG[x.kit_id]=mbG[x.kit_id]||new Set()).add(x.colaborador_id); });
-    KT.grupos=(gR.data||[]).map(function(g){ return {id:g.id,nome:g.nome,icone:g.icone||'groups',cor:g.cor||'#533ab7',preset:!!g.preset,ordem:g.ordem||0,mods:byG[g.id]||new Set(),membros:mbG[g.id]||new Set()}; });
+    KT.grupos=(gR.data||[]).map(function(g){ return {id:g.id,nome:g.nome,icone:g.icone||'groups',cor:g.cor||'#533ab7',preset:!!g.preset,ordem:g.ordem||0,alcance:g.alcance||'obras',mods:byG[g.id]||new Set(),membros:mbG[g.id]||new Set()}; });
   } else {
     KT.modulos=KT_MODULOS_DEFAULT.slice();
     KT.grupos=_ktLocalLoad();
@@ -5183,16 +5219,23 @@ function paintKitDetail(){
   var g=KT.grupos.find(function(x){return x.id===KT_SEL;});
   if(!g){ d.classList.remove('on'); d.innerHTML=''; return; }
   d.classList.add('on');
-  var areas={}; KT.modulos.forEach(function(m){ (areas[m.area]=areas[m.area]||[]).push(m); });
+  var areas={}; KT.modulos.filter(function(m){return !m.parent_id;}).forEach(function(m){ (areas[m.area]=areas[m.area]||[]).push(m); });
   var ordemAreas=['principal','operacao','gestao','config'];
   var chaves=Object.keys(areas).sort(function(a,b){return ordemAreas.indexOf(a)-ordemAreas.indexOf(b);});
   var modHtml=chaves.map(function(a){
     var lines=areas[a].sort(function(x,y){return x.ordem-y.ordem;}).map(function(m){
       var on=g.mods.has(m.id);
       var admBadge=(m.papel_min&&m.papel_min!=='tecnico')?'<span class="kt-badge-adm" title="Só abre para quem tem papel Admin/Master">'+(m.papel_min==='fundador'?'Master':'Admin')+'</span>':'';
+      var filhos=KT.modulos.filter(function(x){return x.parent_id===m.id;}).sort(function(x,y){return x.ordem-y.ordem;});
+      var nParc=filhos.filter(function(f){return g.mods.has(f.id);}).length;
+      var est = on ? '<span class="kt-sub-st">inteiro</span>' : (nParc? '<span class="kt-sub-st parc">parcial · '+nParc+' de '+filhos.length+'</span>' : '');
+      var aberto=(window._KT_ABERTO||{})[g.id+'|'+m.id];
+      var seta=filhos.length? '<button class="kt-sub-tg" onclick="kitAbreSub(\''+g.id+'\',\''+m.id+'\')" title="Liberar só alguns itens">'+(aberto?'▾':'▸')+' itens</button>' : '';
+      var sub = (filhos.length && aberto) ? '<div class="kt-subs">'+filhos.map(function(f){ var fon=on||g.mods.has(f.id);
+          return '<div class="kt-line kt-subl"><div class="kt-lt"><div class="n">'+_ktEsc(f.nome)+'</div></div>'+_ktSwitch(fon,'kitToggleSub(\''+g.id+'\',\''+m.id+'\',\''+f.id+'\')')+'</div>'; }).join('')+'</div>' : '';
       return '<div class="kt-line"><span class="kt-li"><span class="msr">'+m.icone+'</span></span>'+
-        '<div class="kt-lt"><div class="n">'+_ktEsc(m.nome)+admBadge+'</div></div>'+
-        _ktSwitch(on,'kitToggleMod(\''+g.id+'\',\''+m.id+'\')')+'</div>';
+        '<div class="kt-lt"><div class="n">'+_ktEsc(m.nome)+admBadge+'</div>'+est+'</div>'+seta+
+        _ktSwitch(on,'kitToggleMod(\''+g.id+'\',\''+m.id+'\')')+'</div>'+sub;
     }).join('');
     return '<div class="sstk-lbl" style="margin:12px 2px 2px">'+(KT_AREA_LBL[a]||a)+'</div>'+lines;
   }).join('');
@@ -5206,16 +5249,44 @@ function paintKitDetail(){
     '<div style="flex:1;min-width:0"><div class="kt-nm" style="font-size:17px">'+_ktEsc(g.nome)+'</div><div style="font-size:12px;color:var(--tx3)">'+_ktPlur(g.mods.size,'módulo','módulos')+' · '+_ktPlur(g.membros.size,'pessoa','pessoas')+'</div></div>'+
     '<button class="btn" onclick="openKitEdit(\''+g.id+'\')" style="padding:5px 10px;font-size:12px">Editar</button>'+
     '<button class="btn" onclick="kitExcluir(\''+g.id+'\')" style="padding:5px 10px;font-size:12px;color:var(--red)">Excluir</button></div>'+
-    '<div class="kt-dcols"><div class="kt-col"><h4>Módulos que este kit abre</h4>'+modHtml+'</div>'+
+    '<div class="kt-alc"><div class="kt-alc-t">O que as pessoas deste kit enxergam dentro das telas</div>'+'<div class="kt-alc-op">'+'<button class="kt-alc-b'+(g.alcance!=='empresa'?' on':'')+'" onclick="kitAlcance(\''+g.id+'\',\'obras\')"><b>Só das obras dela</b><span>Equipe, SST e ordens de serviço só das obras liberadas para a pessoa. Padrão.</span></button>'+'<button class="kt-alc-b'+(g.alcance==='empresa'?' on':'')+'" onclick="kitAlcance(\''+g.id+'\',\'empresa\')"><b>Tudo da empresa</b><span>Vê todas as obras. Só para supervisor e escritório.</span></button>'+'</div><div class="kt-alc-n">Dados pessoais (CPF, RG, banco) continuam só para o administrador.</div></div>'+'<div class="kt-dcols"><div class="kt-col"><h4>Módulos que este kit abre</h4>'+modHtml+'</div>'+
     '<div class="kt-col"><h4>Pessoas neste kit</h4>'+pessoas+'</div></div>';
+}
+async function kitAlcance(gid,v){
+  var g=KT.grupos.find(function(x){return x.id===gid;}); if(!g||g.alcance===v)return;
+  if(v==='empresa' && !confirm('Este kit vai ver TODAS as obras e a equipe inteira da empresa (sem dados pessoais). Confirmar?')) return;
+  var ant=g.alcance; g.alcance=v; paintKitDetail();
+  if(_ktCloud()){ var r=await SB.from('acesso_kits').update({alcance:v}).eq('id',gid); if(r.error){ g.alcance=ant; paintKitDetail(); alert('Erro: '+r.error.message); return; } if(typeof nuvemStatus==='function')nuvemStatus('salvo ✓','ok'); }
 }
 async function kitToggleMod(gid,mid){
   var g=KT.grupos.find(function(x){return x.id===gid;}); if(!g)return;
-  var on=g.mods.has(mid); if(on)g.mods.delete(mid); else g.mods.add(mid); paintKits();
+  var on=g.mods.has(mid); if(on)g.mods.delete(mid); else g.mods.add(mid);
+  var filhos=KT.modulos.filter(function(x){return x.parent_id===mid;}).map(function(x){return x.id;});
+  if(!on){ filhos.forEach(function(f){ g.mods.delete(f); }); }   // grupo inteiro: os itens soltos deixam de ser necessários
+  paintKits();
   if(_ktCloud()){
+    if(!on && filhos.length) await SB.from('kit_modulos').delete().eq('kit_id',gid).in('modulo_id',filhos);
     var r = on? await SB.from('kit_modulos').delete().eq('kit_id',gid).eq('modulo_id',mid)
               : await SB.from('kit_modulos').insert({kit_id:gid,modulo_id:mid});
     if(r&&r.error){ alert('Erro ao salvar chave: '+r.error.message); if(on)g.mods.add(mid); else g.mods.delete(mid); paintKits(); return; }
+    if(typeof nuvemStatus==='function')nuvemStatus('salvo ✓','ok');
+  } else _ktLocalSave();
+}
+function kitAbreSub(gid,mid){ window._KT_ABERTO=window._KT_ABERTO||{}; var k=gid+'|'+mid; window._KT_ABERTO[k]=!window._KT_ABERTO[k]; paintKitDetail(); }
+// liberação por item: grupo inteiro ligado + desligar um item = passa a liberar só os outros itens
+async function kitToggleSub(gid,pid,fid){
+  var g=KT.grupos.find(function(x){return x.id===gid;}); if(!g)return;
+  var filhos=KT.modulos.filter(function(x){return x.parent_id===pid;}).map(function(x){return x.id;});
+  var add=[], del=[];
+  if(g.mods.has(pid)){ del.push(pid); filhos.forEach(function(f){ if(f!==fid) add.push(f); }); }
+  else if(g.mods.has(fid)) del.push(fid); else add.push(fid);
+  del.forEach(function(x){g.mods.delete(x);}); add.forEach(function(x){g.mods.add(x);});
+  paintKits();
+  if(_ktCloud()){
+    var e=null;
+    if(del.length){ var r1=await SB.from('kit_modulos').delete().eq('kit_id',gid).in('modulo_id',del); e=r1.error; }
+    if(!e&&add.length){ var r2=await SB.from('kit_modulos').insert(add.map(function(x){return {kit_id:gid,modulo_id:x};})); e=r2.error; }
+    if(e){ alert('Erro ao salvar: '+e.message); renderKits(); return; }
     if(typeof nuvemStatus==='function')nuvemStatus('salvo ✓','ok');
   } else _ktLocalSave();
 }
