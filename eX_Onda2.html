@@ -142,7 +142,7 @@ body:has(.ftc) #uchip,body:has(.cnav) #uchip{display:none!important}
 .lcfg .lca{color-scheme:light;color:var(--ink);display:flex;gap:8px;justify-content:flex-end;position:sticky;bottom:0;background:#fff;padding-top:8px}
 .lcfg .lca button{color-scheme:light;color:var(--ink);min-height:44px;border-radius:10px;padding:0 18px;font:800 14px Inter,sans-serif;cursor:pointer;border:1px solid #cbd5e1;background:#fff}
 .lcfg .lca button.pr{background:#121212;color:#fff;border-color:#121212}
-</style>
+.entro{display:block;font:700 15px Inter,system-ui,sans-serif;color:#0f172a;margin-top:4px}.entgo{margin-left:10px;align-self:flex-end;border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:6px 10px;font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer;color:#1e3a8a}.entgo:hover{background:#eef2ff}</style>
 </head><body>
 
 <style>
@@ -806,7 +806,7 @@ function renderStore(){
   <button type="button" class="back" data-back="1" hidden>← Todas as lojas</button>
   ${(()=>{const c=fCount(l);return c.n?`<div class="copb"><b>⚠ Faltam dispositivos — responsabilidade do cliente contratante (Copeland)</b><span>${c.qa?`${c.qa} QA${c.qa>1?"s":""}`:""}${c.qa&&c.d?" e ":""}${c.d?`${c.d} dispositivo(s)`:""} sem chegar à loja${s.ent&&s.ent<hoje()?" — <b>entrega já vencida</b>":""}. Isso compromete a entrega.</span><small>${c.f.map(esc).join(" · ")}</small></div>`:""})()}
   <div class="kp" style="margin-top:10px"><span>Boletim 18/11: <b>${fm(l.ref)}</b></span><span>Prazo estimado: <b>${String(l.prazo).replace(".",",")} d</b></span><span>Restam: <b>~${resta(l).toFixed(1).replace(".",",")} d</b></span><span>Equipe <b>${l.eq}</b></span></div>
-  <div class="dts"><label class="ent">Entrega da unidade<input type="date" data-dt="ent" value="${esc(s.ent||"")}"></label>${s.ent&&s.ent<hoje()&&storePc(l)<99.95?`<span class="flg">Entrega vencida</span>`:""}</div>`;
+  <div class="dts"><label class="ent">Entrega da unidade<span class="entro">${s.ent?esc(dmy(s.ent)):"— sem data"}</span></label>${CAMPO?"":`<button type="button" class="entgo" data-goent="${esc(l.cod)}">📅 Alterar no Gantt</button>`}${s.ent&&s.ent<hoje()&&storePc(l)<99.95?`<span class="flg">Entrega vencida</span>`:""}</div>`;
   {const its=recOf(l),rc=s.rec||{},nr=its.filter(i=>recOk(l,i)).length;
    h+=`<div class="blk rec g-rec"><h3 data-rect="1" style="cursor:pointer"><span>Recebimento de QAs, sensores e medidores <span class="mut" style="font-weight:400;font-size:13px">· controle, não entra no avanço</span></span><span class="bar"><i style="width:${its.length?nr/its.length*100:0}%"></i></span><span>${nr}/${its.length} ${recOpen?"▲":"▼"}</span></h3>`;
    if(recOpen){
@@ -1314,7 +1314,7 @@ function renderCampo(){const el=$("#vcampo");el.classList.toggle("cwide",!!cm.wi
   if(["rec","lev"].includes(g))h+=`<div class="cmodes"><div class="cseg c2 mode"><button type="button" class="${cm.mode!=="passo"?"on b2":""}" data-cmode="grupo">☰ Grupo todo</button><button type="button" class="${cm.mode==="passo"?"on b2":""}" data-cmode="passo">▶ Passo a passo</button></div><label class="fl"><input type="checkbox" data-copt="falta" ${cm.falta?"checked":""}> Só o que falta</label></div>`;
   h+=`</div>`;
   if(g==="dados"){const s=ST[l.cod]||{};h+=lcorBox(l);
-    h+=`<div class="csec" style="--gc:#121212"><div class="cst">Datas</div><div class="dts"><label class="ent">Entrega da unidade<input type="date" data-dt="ent" value="${esc(s.ent||"")}"></label></div></div>`;
+    h+=`<div class="csec" style="--gc:#121212"><div class="cst">Datas</div><div class="dts"><label class="ent">Entrega da unidade<span class="entro">${s.ent?esc(dmy(s.ent)):"— sem data"}</span></label><small class="mut">Definida no Gantt pelo escritório</small></div></div>`;
     {const sk=senOf(arKey(l)).map(x=>x[0]),mm=mmsOf(l).filter(m=>["CH","FC"].includes(m)||m.startsWith("SPL")),s2=ST[l.cod]||{},gp=(s2.gp||{}).ar,ob=(s2.gobs||{}).ar;
     h+=`<div class="csec" style="--gc:${CG.ar}"><div class="cst">Ar-condicionado</div><div class="cd">Tipo de ar da loja</div>
     <div class="cseg c3"><button type="button" class="b2 ${l.ar==="ch"?"on":""}" data-artype="ch">Chiller</button><button type="button" class="b2 ${l.ar==="spl"?"on":""}" data-artype="spl">Splitão</button><button type="button" class="b2 ${l.ar==="mod"?"on":""}" data-artype="mod">Splitão Modbus</button></div>
@@ -1595,6 +1595,7 @@ const on=!!cur;$("#vloja").hidden=!on;document.querySelector("header").hidden=on
   const np=LOJAS.reduce((a,l)=>a+obraAb(l).length,0);$("#npend").textContent=np;
   document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("on",b.dataset.mode===mode));
   try{if(on)renderStore();else if(mode==="gantt")renderGantt();else if(mode==="pend")renderPend();else if(mode==="cal")renderCal();else if(mode==="painel")renderPainel();else if(mode==="pdf")renderPdf();else renderList()}catch(err){const t=on?"#vloja":"#v"+(mode==="lista"?"list":mode);const el=$(t);if(el)el.innerHTML=`<p class="flg" style="padding:10px">Erro ao montar esta tela: ${esc(err&&err.message||err)} — recarregue a página.</p>`;console.error(err)}}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-goent]");if(!t||CAMPO)return;e.preventDefault();e.stopPropagation();const c=t.dataset.goent;mode="gantt";geEd=c;go("");setTimeout(()=>{const x=document.querySelector(`[data-ged="${c}"]`);if(x)x.scrollIntoView({behavior:"smooth",block:"center"})},150)},true);
 document.addEventListener("click",e=>{const t=e.target.closest("[data-pl]");if(!t||CAMPO)return;e.preventDefault();e.stopPropagation();pendL=t.dataset.pl==="*"?"":t.dataset.pl;mode="pend";go("")},true);
 function go(c){cur=c;try{history.replaceState(null,"",c?"#l"+c:(mode!=="painel"?"#"+mode:location.pathname))}catch(_){}show();window.scrollTo(0,0)}
 const iDraft={},oOpen=new Set();let trPick="";let trOpen=true;try{trOpen=localStorage.getItem("onda2_tr")!=="0"}catch(_){}let recOpen=true;try{recOpen=localStorage.getItem("onda2_rec")!=="0"}catch(_){}
