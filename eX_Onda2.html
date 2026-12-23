@@ -1075,7 +1075,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-pls]");if(
   box.querySelectorAll(`[data-pld][data-pc="${cod}"]`).forEach(i=>{pl[i.dataset.pld]=i.value});
   if(pMove&&old&&pl.ii&&pl.at){const dlt=Math.round((new Date(pl.ii+"T12:00")-new Date(old+"T12:00"))/864e5);if(dlt){const at={};Object.entries(pl.at).forEach(([k,v])=>{at[k]={i:v.i?addD(v.i,dlt):v.i,f:v.f?addD(v.f,dlt):v.f}});pl.at=at}}
   const lb=box.querySelector(".limb");if(lb){pl.lim=[...lb.querySelectorAll(".limr")].map(r=>({o:r.querySelector(".li-o").value.trim(),r:r.querySelector(".li-r").value,d:r.querySelector(".li-d").value,ok:r.querySelector(".li-ok").checked})).filter(x=>x.o&&x.d)}
-  s.plano=pl;if(pl.vd)s.ent=pl.vd;save(cod);geEd="";toast("Datas salvas");renderGantt()},true);
+  s.plano=pl;s.ent=pl.vd||"";save(cod);geEd="";toast("Datas salvas");renderGantt()},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&gsel&&mode==="gantt"&&!cur){gsel="";renderGantt()}});
 const lgOpen=new Set();
 document.addEventListener("click",e=>{const t=e.target.closest("[data-lgt],[data-lga]");if(!t)return;e.stopPropagation();
